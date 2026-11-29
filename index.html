@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080b1c">
 
-    <meta name="description" content="SanaDemo یک پروژه مستقل و آزمایشی برای نمایش قابلیت‌های وب، اطلاعات دستگاه و امکانات هوشمند است.">
+    <meta name="description"
+          content="SanaDemo یک تجربه هوشمند، پویا و مدرن در دنیای فناوری وب است.">
 
     <title>SanaDemo | داشبورد هوشمند</title>
 
@@ -56,28 +57,32 @@
 
             <div class="hero-content">
 
-                <span class="hero-badge">
+                <span class="hero-badge" id="home-hero-badge">
                     ULTIMATE SMART WEB EXPERIENCE
                 </span>
 
-                <h1>
+                <h1 id="home-hero-title">
                     به دنیای
                     <span>SanaDemo</span>
                     خوش آمدید
                 </h1>
 
-                <p>
+                <p id="home-hero-text">
                     تجربه‌ای هوشمند، پویا و سه‌بعدی
                     در دنیای فناوری وب
                 </p>
 
                 <div class="hero-buttons">
 
-                    <a href="#dashboard" class="btn-primary">
+                    <a href="#dashboard"
+                       class="btn-primary"
+                       id="home-hero-primary-button">
                         ورود به داشبورد
                     </a>
 
-                    <a href="features.html" class="btn-secondary">
+                    <a href="features.html"
+                       class="btn-secondary"
+                       id="home-hero-secondary-button">
                         امکانات سایت
                     </a>
 
@@ -98,6 +103,15 @@
                 </div>
 
             </div>
+
+        </section>
+
+        <!-- CMS Extra Features -->
+        <section id="home-cms-extra"
+                 class="dashboard-section"
+                 hidden>
+
+            <div id="home-cms-features"></div>
 
         </section>
 
@@ -202,6 +216,226 @@
         </div>
 
     </footer>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- SanaDemo CMS Connection -->
+    <script>
+    (async function () {
+
+        const SUPABASE_URL =
+            "https://qtuhpiybzgaepdndjlvf.supabase.co";
+
+        const SUPABASE_KEY =
+            "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
+
+        const supabaseClient =
+            window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_KEY
+            );
+
+        const heroTitle =
+            document.getElementById("home-hero-title");
+
+        const heroBadge =
+            document.getElementById("home-hero-badge");
+
+        const heroText =
+            document.getElementById("home-hero-text");
+
+        const primaryButton =
+            document.getElementById("home-hero-primary-button");
+
+        const secondaryButton =
+            document.getElementById("home-hero-secondary-button");
+
+        function setButton(button, text, url) {
+
+            if (typeof text === "string" && text.trim()) {
+                button.textContent = text;
+            }
+
+            if (typeof url === "string" && url.trim()) {
+                button.href = url;
+            }
+
+        }
+
+        function renderHero(content) {
+
+            if (!content || typeof content !== "object") {
+                return;
+            }
+
+            // Badge
+            if (content.badge || content.eyebrow) {
+                heroBadge.textContent =
+                    content.badge || content.eyebrow;
+            }
+
+            // Title
+            if (typeof content.title === "string") {
+
+                heroTitle.replaceChildren();
+
+                const titleText =
+                    document.createTextNode(content.title + " ");
+
+                heroTitle.appendChild(titleText);
+
+                if (typeof content.highlight === "string"
+                    && content.highlight.trim()) {
+
+                    const highlight =
+                        document.createElement("span");
+
+                    highlight.textContent = content.highlight;
+
+                    heroTitle.appendChild(highlight);
+                }
+            }
+
+            // Description
+            if (typeof content.text === "string") {
+                heroText.textContent = content.text;
+            }
+
+            // Primary button
+            if (content.button_text || content.button_url) {
+
+                setButton(
+                    primaryButton,
+                    content.button_text,
+                    content.button_url
+                );
+
+                primaryButton.href =
+                    content.button_url || "features.html";
+            }
+
+            // Secondary button
+            if (content.secondary_button_text
+                || content.secondary_button_url) {
+
+                setButton(
+                    secondaryButton,
+                    content.secondary_button_text,
+                    content.secondary_button_url
+                );
+
+                secondaryButton.hidden = false;
+            }
+
+        }
+
+        function renderExtraContent(content) {
+
+            const extraSection =
+                document.getElementById("home-cms-extra");
+
+            const featuresContainer =
+                document.getElementById("home-cms-features");
+
+            if (!Array.isArray(content.features)
+                || content.features.length === 0) {
+                return;
+            }
+
+            const heading =
+                document.createElement("h2");
+
+            heading.textContent = "ویژگی‌های SanaDemo";
+
+            featuresContainer.replaceChildren(heading);
+
+            const grid =
+                document.createElement("div");
+
+            grid.className = "dashboard-grid";
+
+            content.features.forEach(function (feature) {
+
+                if (typeof feature !== "string") {
+                    return;
+                }
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "dashboard-card";
+
+                const title =
+                    document.createElement("h3");
+
+                title.textContent = feature;
+
+                card.appendChild(title);
+                grid.appendChild(card);
+
+            });
+
+            featuresContainer.appendChild(grid);
+
+            extraSection.hidden = grid.children.length === 0;
+        }
+
+        async function loadHomeContent() {
+
+            try {
+
+                const { data, error } = await supabaseClient
+                    .from("page_sections")
+                    .select("section_key, section_type, content, sort_order")
+                    .eq("page_slug", "home")
+                    .eq("section_key", "home-hero")
+                    .eq("is_published", true)
+                    .eq("is_visible", true)
+                    .order("sort_order", { ascending: true })
+                    .maybeSingle();
+
+                if (error) {
+                    throw error;
+                }
+
+                if (!data) {
+                    console.info(
+                        "SanaDemo CMS: No published home-hero section found."
+                    );
+                    return;
+                }
+
+                const content = data.content || {};
+
+                renderHero(content);
+                renderExtraContent(content);
+
+                console.info(
+                    "SanaDemo CMS: Home page content loaded successfully."
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "SanaDemo CMS Error:",
+                    error
+                );
+
+            }
+
+        }
+
+        if (window.supabase) {
+            await loadHomeContent();
+        } else {
+            console.error(
+                "SanaDemo CMS: Supabase library failed to load."
+            );
+        }
+
+    })();
+    </script>
 
 </body>
 </html>
