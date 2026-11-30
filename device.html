@@ -599,6 +599,8 @@
         .ai-resource-name { min-width:0; overflow-wrap:anywhere; }
         .ai-resource-time,.ai-history-score { color:var(--dc-cyan); white-space:nowrap; font-weight:700; }
         .ai-empty { color:#8796b7; font-size:12px; line-height:1.9; }
+        .ai-history-delta { margin-top:12px; padding:11px 12px; border:1px solid rgba(0,229,255,.16); border-radius:11px; background:rgba(0,229,255,.045); color:#aebbd8; font-size:11px; line-height:1.9; }
+        .ai-history-delta strong { color:var(--dc-cyan); }
         .ai-analyzer-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:17px; }
         .ai-analyzer-foot { color:#8290b1; font-size:11px; line-height:1.9; margin:14px 0 0; }
         .ai-run-status { color:#9eaccb; font-size:11px; margin-top:10px; }
@@ -1047,6 +1049,7 @@
                 <div class="ai-history-panel">
                     <h3>📈 تاریخچه تست‌های همین نشست</h3>
                     <div class="ai-history-list" id="ai-history-list"><div class="ai-empty">نتیجه تست‌ها تا زمان بسته‌شدن یا تازه‌سازی صفحه نگهداری می‌شوند.</div></div>
+                    <div class="ai-history-delta" id="ai-history-delta" aria-live="polite">برای مقایسه، حداقل دو تست اجرا کن.</div>
                 </div>
             </div>
 
@@ -1808,6 +1811,18 @@
                 const score=document.createElement("span"); score.className="ai-history-score"; score.textContent=item.score===null?"—":item.score+"/100";
                 row.append(label,score); box.append(row);
             });
+            const delta=el("ai-history-delta");
+            if(history.length<2) {
+                delta.textContent="برای مقایسه با تست قبلی، یک بار دیگر «اجرای تحلیل» را بزن.";
+            } else {
+                const previous=history[history.length-2];
+                const latest=history[history.length-1];
+                const scoreDiff=latest.score===null||previous.score===null?null:latest.score-previous.score;
+                const loadDiff=latest.load===null||previous.load===null?null:Math.round(latest.load-previous.load);
+                const scoreText=scoreDiff===null?"امتیاز قابل مقایسه نیست":scoreDiff===0?"امتیاز بدون تغییر":(scoreDiff>0?"امتیاز "+scoreDiff+" واحد بهتر شد":"امتیاز "+Math.abs(scoreDiff)+" واحد کمتر شد");
+                const loadText=loadDiff===null?"زمان بارگذاری قابل مقایسه نیست":loadDiff===0?"زمان بارگذاری بدون تغییر":(loadDiff<0?"بارگذاری "+Math.abs(loadDiff)+" ms سریع‌تر شد":"بارگذاری "+loadDiff+" ms کندتر شد");
+                delta.textContent=scoreText+" • "+loadText+" • مقایسه فقط بین دو تست اخیر همین نشست است.";
+            }
         }
         function render(recordHistory = true) {
             const r=analyze(),m=r.metrics;
@@ -1836,7 +1851,7 @@
             const now=new Date();
             const time=now.toLocaleTimeString("fa-IR");
             if(recordHistory) {
-                history.push({time,score:r.score});
+                history.push({time,score:r.score,load:m.load>0?m.load:null});
                 if(history.length>5) history.shift();
             }
             renderHistory();
