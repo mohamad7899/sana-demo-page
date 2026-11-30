@@ -565,9 +565,9 @@
         const formatMbps = bps => {
             if (!Number.isFinite(bps) || bps <= 0) return "نامشخص";
             const value = bps / 1000000;
-            return value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2);
+            return value.toFixed(3);
         };
-        const formatMs = value => Number.isFinite(value) && value >= 0 ? value.toFixed(2) + " ms" : "نامشخص";
+        const formatMs = value => Number.isFinite(value) && value >= 0 ? value.toFixed(3) + " ms" : "نامشخص";
 
         startButton.addEventListener("click", async () => {
             if (running) return;
