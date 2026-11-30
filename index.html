@@ -93,13 +93,15 @@
             <div class="hero-visual">
 
                 <div class="float-3d">
-
                     <div class="hero-visual-inner">
-                        <div class="visual-icon">🌐</div>
-                        <h2>SanaDemo</h2>
-                        <p>SMART DIGITAL EXPERIENCE</p>
-                    </div>
 
+                        <div class="visual-icon">🌐</div>
+
+                        <h2>SanaDemo</h2>
+
+                        <p>SMART DIGITAL EXPERIENCE</p>
+
+                    </div>
                 </div>
 
             </div>
@@ -133,7 +135,18 @@
                    class="dashboard-card device-link-card">
 
                     <div class="card-icon">📱</div>
+
                     <h3>دستگاه</h3>
+
+                </a>
+
+                <!-- Music -->
+                <a href="music.html"
+                   class="dashboard-card">
+
+                    <div class="card-icon">🎵</div>
+
+                    <h3>موزیک</h3>
 
                 </a>
 
@@ -142,6 +155,7 @@
                    class="dashboard-card">
 
                     <div class="card-icon">📡</div>
+
                     <h3>اتصالات</h3>
 
                 </a>
@@ -151,6 +165,7 @@
                    class="dashboard-card">
 
                     <div class="card-icon">⚙️</div>
+
                     <h3>وضعیت سیستم</h3>
 
                 </a>
@@ -160,6 +175,7 @@
                    class="dashboard-card">
 
                     <div class="card-icon">🌦️</div>
+
                     <h3>آب‌وهوا</h3>
 
                 </a>
@@ -230,6 +246,13 @@
         const SUPABASE_KEY =
             "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
 
+        if (!window.supabase) {
+            console.error(
+                "SanaDemo CMS: Supabase library failed to load."
+            );
+            return;
+        }
+
         const supabaseClient =
             window.supabase.createClient(
                 SUPABASE_URL,
@@ -285,8 +308,10 @@
 
                 heroTitle.appendChild(titleText);
 
-                if (typeof content.highlight === "string"
-                    && content.highlight.trim()) {
+                if (
+                    typeof content.highlight === "string" &&
+                    content.highlight.trim()
+                ) {
 
                     const highlight =
                         document.createElement("span");
@@ -316,8 +341,10 @@
             }
 
             // Secondary button
-            if (content.secondary_button_text
-                || content.secondary_button_url) {
+            if (
+                content.secondary_button_text ||
+                content.secondary_button_url
+            ) {
 
                 setButton(
                     secondaryButton,
@@ -338,8 +365,10 @@
             const featuresContainer =
                 document.getElementById("home-cms-features");
 
-            if (!Array.isArray(content.features)
-                || content.features.length === 0) {
+            if (
+                !Array.isArray(content.features) ||
+                content.features.length === 0
+            ) {
                 return;
             }
 
@@ -372,13 +401,15 @@
                 title.textContent = feature;
 
                 card.appendChild(title);
+
                 grid.appendChild(card);
 
             });
 
             featuresContainer.appendChild(grid);
 
-            extraSection.hidden = grid.children.length === 0;
+            extraSection.hidden =
+                grid.children.length === 0;
         }
 
         async function loadHomeContent() {
@@ -400,15 +431,18 @@
                 }
 
                 if (!data) {
+
                     console.info(
                         "SanaDemo CMS: No published home-hero section found."
                     );
+
                     return;
                 }
 
                 const content = data.content || {};
 
                 renderHero(content);
+
                 renderExtraContent(content);
 
                 console.info(
@@ -426,13 +460,7 @@
 
         }
 
-        if (window.supabase) {
-            await loadHomeContent();
-        } else {
-            console.error(
-                "SanaDemo CMS: Supabase library failed to load."
-            );
-        }
+        await loadHomeContent();
 
     })();
     </script>
