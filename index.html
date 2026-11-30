@@ -270,7 +270,7 @@
                 <div class="sd-speedtest-progress" aria-hidden="true"><span id="sd-speedtest-progress"></span></div>
 
                 <p class="sd-speedtest-note">
-                    تست با سرورهای لبه Cloudflare انجام می‌شود و برای اجرای کامل حدود ۲۳ مگابایت داده جابه‌جا می‌کند.
+                    تست چندمرحله‌ای با سرورهای لبه Cloudflare انجام می‌شود و ممکن است حدود ۴۲ مگابایت داده جابه‌جا کند.
                     نتایج به سرور انتخابی، شلوغی شبکه و Wi‑Fi وابسته‌اند و تضمین «دقت مطلق» نیستند.
                     Cloudflare اعلام کرده داده‌های اندازه‌گیری پس از پایان برای آمار تجمیعی کیفیت اتصال جمع‌آوری می‌شوند.
                 </p>
@@ -567,7 +567,7 @@
             const value = bps / 1000000;
             return value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2);
         };
-        const formatMs = value => Number.isFinite(value) && value >= 0 ? Math.round(value) + " ms" : "نامشخص";
+        const formatMs = value => Number.isFinite(value) && value >= 0 ? value.toFixed(2) + " ms" : "نامشخص";
 
         startButton.addEventListener("click", async () => {
             if (running) return;
@@ -589,15 +589,22 @@
 
                 const engine = new SpeedTest({
                     autoStart: false,
-                    abortTestDuration: 45000,
+                    abortTestDuration: 90000,
+                    bandwidthFinishRequestDuration: 1200,
+                    bandwidthMinRequestDuration: 10,
+                    bandwidthPercentile: 0.9,
+                    latencyPercentile: 0.5,
+                    measureDownloadLoadedLatency: true,
+                    measureUploadLoadedLatency: true,
+                    loadedLatencyThrottle: 400,
                     measurements: [
-                        { type: "latency", numPackets: 10 },
-                        { type: "download", bytes: 100000, count: 5, bypassMinDuration: true },
-                        { type: "download", bytes: 1000000, count: 4 },
-                        { type: "download", bytes: 10000000, count: 1 },
-                        { type: "upload", bytes: 100000, count: 4 },
-                        { type: "upload", bytes: 1000000, count: 3 },
-                        { type: "upload", bytes: 5000000, count: 1 }
+                        { type: "latency", numPackets: 20 },
+                        { type: "download", bytes: 100000, count: 6, bypassMinDuration: true },
+                        { type: "download", bytes: 1000000, count: 5 },
+                        { type: "download", bytes: 10000000, count: 2 },
+                        { type: "upload", bytes: 100000, count: 5 },
+                        { type: "upload", bytes: 1000000, count: 4 },
+                        { type: "upload", bytes: 5000000, count: 2 }
                     ]
                 });
 
@@ -618,6 +625,9 @@
                     const upload = results.getUploadBandwidth();
                     const ping = results.getUnloadedLatency();
                     const jitter = results.getUnloadedJitter();
+                    const downloadSamples = results.getDownloadBandwidthPoints().length;
+                    const uploadSamples = results.getUploadBandwidthPoints().length;
+                    const duration = results.getTotalDurationMs();
 
                     downloadBox.textContent = formatMbps(download);
                     uploadBox.textContent = formatMbps(upload);
@@ -625,10 +635,14 @@
                     jitterBox.textContent = formatMs(jitter);
 
                     const hasBandwidth = Number.isFinite(download) || Number.isFinite(upload);
+                    const sampleInfo = "نمونه معتبر: دانلود " + downloadSamples +
+                        "، آپلود " + uploadSamples +
+                        " • مدت تست: " + (Number.isFinite(duration) ? (duration / 1000).toFixed(1) + " ثانیه" : "نامشخص");
                     setStatus(
-                        hasBandwidth
-                            ? "تست تمام شد؛ برای نتیجه پایدارتر، در شرایط شبکه ثابت دوباره آزمایش کن."
-                            : "تست پایان یافت اما نمونه کافی برای محاسبه سرعت دریافت نشد. دوباره تلاش کن.",
+                        (hasBandwidth
+                            ? "تست تمام شد؛ برای نتیجه قابل‌اتکاتر، در شرایط شبکه ثابت دوباره آزمایش کن. "
+                            : "تست پایان یافت اما نمونه کافی برای محاسبه سرعت دریافت نشد. دوباره تلاش کن. ") +
+                            sampleInfo,
                         100
                     );
                     startButton.disabled = false;
