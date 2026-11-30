@@ -5,25 +5,338 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080b1c">
+    <meta name="description" content="داشبورد حرفه‌ای اطلاعات دستگاه در SanaDemo">
 
-    <meta name="description" content="نمای کلی دستگاه در SanaDemo">
-
-    <title>SanaDemo | دستگاه من</title>
+    <title>SanaDemo | داشبورد دستگاه</title>
 
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
+
+    <style>
+        :root {
+            --device-cyan: #00e5ff;
+            --device-purple: #875cff;
+            --device-pink: #ff3cac;
+            --device-card: rgba(17, 25, 55, .78);
+            --device-border: rgba(0, 229, 255, .18);
+        }
+
+        .device-page {
+            width: min(1200px, 92%);
+            margin: auto;
+            padding: 55px 0 90px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .device-hero {
+            text-align: center;
+            padding: 45px 15px 55px;
+        }
+
+        .device-badge {
+            display: inline-block;
+            padding: 9px 18px;
+            border: 1px solid var(--device-border);
+            border-radius: 30px;
+            color: var(--device-cyan);
+            background: rgba(0, 229, 255, .07);
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+
+        .device-main-icon {
+            width: 90px;
+            height: 90px;
+            display: grid;
+            place-items: center;
+            margin: 25px auto;
+            border-radius: 28px;
+            font-size: 42px;
+            background: linear-gradient(135deg, rgba(0,229,255,.16), rgba(135,92,255,.2));
+            border: 1px solid var(--device-border);
+            box-shadow: 0 0 35px rgba(0,229,255,.15);
+            animation: deviceFloat 4s ease-in-out infinite;
+        }
+
+        .device-hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            margin: 15px 0;
+        }
+
+        .device-hero h1 span {
+            color: var(--device-cyan);
+            text-shadow: 0 0 20px rgba(0,229,255,.45);
+        }
+
+        .device-hero p {
+            color: #aab5d3;
+            line-height: 2;
+        }
+
+        .device-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .device-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            border: 1px solid var(--device-border);
+            background: rgba(0,229,255,.08);
+            transition: .3s;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .device-action:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 22px rgba(0,229,255,.2);
+            border-color: var(--device-cyan);
+        }
+
+        .device-action.primary {
+            background: linear-gradient(120deg, #087eaa, #6745c8);
+            border: none;
+        }
+
+        .device-status {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 0 auto 30px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.045);
+            border: 1px solid rgba(255,255,255,.09);
+            color: #dce5ff;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #00df9a;
+            box-shadow: 0 0 12px #00df9a;
+        }
+
+        .status-dot.offline {
+            background: #ff5577;
+            box-shadow: 0 0 12px #ff5577;
+        }
+
+        .device-section {
+            margin-top: 35px;
+        }
+
+        .device-section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .device-section-title span {
+            font-size: 25px;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .device-card {
+            min-width: 0;
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            border-radius: 19px;
+            background: var(--device-card);
+            border: 1px solid var(--device-border);
+            backdrop-filter: blur(15px);
+            transition: transform .3s, border-color .3s, box-shadow .3s;
+            animation: deviceAppear .7s both;
+        }
+
+        .device-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0,229,255,.55);
+            box-shadow: 0 12px 35px rgba(0,0,0,.2), 0 0 20px rgba(0,229,255,.08);
+        }
+
+        .device-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            left: -55px;
+            top: -55px;
+            border-radius: 50%;
+            background: rgba(0,229,255,.07);
+            filter: blur(20px);
+            pointer-events: none;
+        }
+
+        .device-card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .device-card-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: rgba(0,229,255,.1);
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .device-card-label {
+            color: #aebbd8;
+            font-size: 13px;
+        }
+
+        .device-card-value {
+            display: block;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+        }
+
+        .device-card small {
+            display: block;
+            color: #8290b1;
+            font-size: 11px;
+            margin-top: 7px;
+            line-height: 1.8;
+        }
+
+        .device-progress {
+            height: 6px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.09);
+            margin-top: 14px;
+            overflow: hidden;
+        }
+
+        .device-progress span {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--device-cyan), var(--device-purple));
+            transition: width .8s;
+        }
+
+        .device-note {
+            margin-top: 25px;
+            padding: 17px 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(135,92,255,.25);
+            background: rgba(135,92,255,.07);
+            color: #bfc9e7;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .device-note strong {
+            color: #c7b5ff;
+        }
+
+        .device-footer {
+            text-align: center;
+            padding: 25px 10px;
+            color: #8995b5;
+            font-size: 13px;
+        }
+
+        @keyframes deviceFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        @keyframes deviceAppear {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .device-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .device-page {
+                width: 94%;
+                padding-top: 25px;
+            }
+
+            .device-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .device-card {
+                padding: 18px;
+            }
+
+            .device-hero {
+                padding: 30px 8px 35px;
+            }
+
+            .device-section-title {
+                font-size: 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .device-main-icon,
+            .device-card {
+                animation: none;
+            }
+
+            .device-card,
+            .device-action {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body data-page="device">
 
-    <!-- Background Effects -->
     <div class="background-effects">
         <div class="hero-orb orb-one"></div>
         <div class="hero-orb orb-two"></div>
         <div class="hero-orb orb-three"></div>
     </div>
 
-    <!-- Navigation -->
     <header class="navbar">
         <div class="nav-content">
 
@@ -48,107 +361,595 @@
         </div>
     </header>
 
-    <!-- Main Device Page -->
     <main class="device-page">
 
-        <!-- Hero -->
         <section class="device-hero">
 
-            <span class="hero-badge">
-                DEVICE INFORMATION
-            </span>
+            <span class="device-badge">SANADEMO • DEVICE CENTER</span>
 
-            <div class="device-hero-icon">
-                📱
-            </div>
+            <div class="device-main-icon">📱</div>
 
-            <h1>
-                دستگاه
-                <span>من</span>
-            </h1>
+            <h1>داشبورد <span>دستگاه من</span></h1>
 
             <p>
-                نمای کلی اطلاعات دستگاه متصل به SanaDemo
+                مرکز نمایش اطلاعات فنی دستگاه و وضعیت مرورگر شما
             </p>
 
-            <a href="index.html#dashboard" class="btn-secondary">
-                ← بازگشت به داشبورد
-            </a>
+            <div class="device-actions">
+                <a href="index.html#dashboard" class="device-action primary">
+                    ← بازگشت به داشبورد
+                </a>
+
+                <button class="device-action" id="device-refresh" type="button">
+                    ↻ به‌روزرسانی اطلاعات
+                </button>
+            </div>
 
         </section>
 
-        <!-- Device Overview Card -->
-        <section class="device-overview dashboard-card">
+        <div class="device-status">
 
-            <div class="card-icon">🖥️</div>
+            <div class="status-pill">
+                <span class="status-dot" id="internet-dot"></span>
+                <span id="internet-status">در حال بررسی اینترنت...</span>
+            </div>
 
-            <h2>مشخصات دستگاه</h2>
+            <div class="status-pill">
+                <span>🕒</span>
+                <span id="device-current-time">در حال دریافت ساعت...</span>
+            </div>
 
-            <p>
-                اطلاعات عمومی دستگاه شما
-            </p>
+            <div class="status-pill">
+                <span>🔄</span>
+                <span id="device-update-time">آماده‌سازی اطلاعات</span>
+            </div>
+
+        </div>
+
+        <!-- Device -->
+        <section class="device-section">
+
+            <h2 class="device-section-title">
+                <span>🖥️</span>
+                مشخصات اصلی دستگاه
+            </h2>
 
             <div class="device-grid">
 
-                <div class="device-card">
-                    <span>نوع دستگاه</span>
-                    <strong id="device-type">
-                        در حال بررسی...
-                    </strong>
-                </div>
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">📱</div>
+                        <span class="device-card-label">نوع دستگاه</span>
+                    </div>
+                    <strong class="device-card-value" id="device-type">در حال بررسی...</strong>
+                    <small>بر اساس اطلاعات مرورگر</small>
+                </article>
 
-                <div class="device-card">
-                    <span>سیستم‌عامل</span>
-                    <strong id="device-os">
-                        در حال بررسی...
-                    </strong>
-                </div>
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">💻</div>
+                        <span class="device-card-label">سیستم‌عامل</span>
+                    </div>
+                    <strong class="device-card-value" id="device-os">در حال بررسی...</strong>
+                    <small>سیستم‌عامل قابل تشخیص</small>
+                </article>
 
-                <div class="device-card">
-                    <span>مدل دستگاه</span>
-                    <strong id="device-model">
-                        در حال بررسی...
-                    </strong>
-                </div>
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🔍</div>
+                        <span class="device-card-label">مرورگر</span>
+                    </div>
+                    <strong class="device-card-value" id="device-browser">در حال بررسی...</strong>
+                    <small id="device-browser-detail">اطلاعات مرورگر</small>
+                </article>
 
-                <div class="device-card">
-                    <span>مرورگر</span>
-                    <strong id="device-browser">
-                        در حال بررسی...
-                    </strong>
-                </div>
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🏷️</div>
+                        <span class="device-card-label">مدل دستگاه</span>
+                    </div>
+                    <strong class="device-card-value" id="device-model">در حال بررسی...</strong>
+                    <small>مدل دقیق در همه مرورگرها قابل دسترسی نیست</small>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🌐</div>
+                        <span class="device-card-label">پلتفرم مرورگر</span>
+                    </div>
+                    <strong class="device-card-value" id="device-platform">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🗣️</div>
+                        <span class="device-card-label">زبان مرورگر</span>
+                    </div>
+                    <strong class="device-card-value" id="device-language">در حال بررسی...</strong>
+                </article>
 
             </div>
-
         </section>
 
-        <!-- Back Button -->
-        <div class="device-back">
-            <a href="index.html#dashboard" class="btn-primary">
-                بازگشت به داشبورد
+        <!-- Display -->
+        <section class="device-section">
+
+            <h2 class="device-section-title">
+                <span>🖥️</span>
+                نمایشگر و صفحه
+            </h2>
+
+            <div class="device-grid">
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">📐</div>
+                        <span class="device-card-label">رزولوشن نمایشگر</span>
+                    </div>
+                    <strong class="device-card-value" id="device-resolution">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🪟</div>
+                        <span class="device-card-label">اندازه پنجره مرورگر</span>
+                    </div>
+                    <strong class="device-card-value" id="device-viewport">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🔎</div>
+                        <span class="device-card-label">تراکم پیکسل</span>
+                    </div>
+                    <strong class="device-card-value" id="device-pixel-ratio">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🎨</div>
+                        <span class="device-card-label">عمق رنگ</span>
+                    </div>
+                    <strong class="device-card-value" id="device-color-depth">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🔄</div>
+                        <span class="device-card-label">جهت نمایشگر</span>
+                    </div>
+                    <strong class="device-card-value" id="device-orientation">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">👆</div>
+                        <span class="device-card-label">قابلیت لمس</span>
+                    </div>
+                    <strong class="device-card-value" id="device-touch">در حال بررسی...</strong>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Hardware -->
+        <section class="device-section">
+
+            <h2 class="device-section-title">
+                <span>⚙️</span>
+                سخت‌افزار و منابع
+            </h2>
+
+            <div class="device-grid">
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🧠</div>
+                        <span class="device-card-label">هسته‌های پردازنده</span>
+                    </div>
+                    <strong class="device-card-value" id="device-cores">در حال بررسی...</strong>
+                    <small>تعداد هسته‌های گزارش‌شده به مرورگر</small>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">💾</div>
+                        <span class="device-card-label">حافظه تقریبی دستگاه</span>
+                    </div>
+                    <strong class="device-card-value" id="device-memory">در حال بررسی...</strong>
+                    <small>در صورت پشتیبانی مرورگر</small>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🔋</div>
+                        <span class="device-card-label">وضعیت باتری</span>
+                    </div>
+                    <strong class="device-card-value" id="device-battery">در حال بررسی...</strong>
+                    <div class="device-progress">
+                        <span id="battery-progress"></span>
+                    </div>
+                    <small id="battery-detail">اطلاعات باتری ممکن است پشتیبانی نشود</small>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Network -->
+        <section class="device-section">
+
+            <h2 class="device-section-title">
+                <span>🌐</span>
+                وضعیت شبکه و اینترنت
+            </h2>
+
+            <div class="device-grid">
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">📡</div>
+                        <span class="device-card-label">وضعیت اینترنت</span>
+                    </div>
+                    <strong class="device-card-value" id="device-network">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🔗</div>
+                        <span class="device-card-label">نوع اتصال</span>
+                    </div>
+                    <strong class="device-card-value" id="device-connection">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">⚡</div>
+                        <span class="device-card-label">سرعت تخمینی اتصال</span>
+                    </div>
+                    <strong class="device-card-value" id="device-speed">در حال بررسی...</strong>
+                    <small>در صورت پشتیبانی مرورگر</small>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Browser and privacy -->
+        <section class="device-section">
+
+            <h2 class="device-section-title">
+                <span>🔐</span>
+                اطلاعات مرورگر و محیط
+            </h2>
+
+            <div class="device-grid">
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🕰️</div>
+                        <span class="device-card-label">منطقه زمانی</span>
+                    </div>
+                    <strong class="device-card-value" id="device-timezone">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🍪</div>
+                        <span class="device-card-label">وضعیت کوکی‌ها</span>
+                    </div>
+                    <strong class="device-card-value" id="device-cookies">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">⏱️</div>
+                        <span class="device-card-label">زمان بارگذاری صفحه</span>
+                    </div>
+                    <strong class="device-card-value" id="device-load-time">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🛡️</div>
+                        <span class="device-card-label">وضعیت اتصال امن</span>
+                    </div>
+                    <strong class="device-card-value" id="device-security">در حال بررسی...</strong>
+                    <small>بررسی HTTPS</small>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">🌙</div>
+                        <span class="device-card-label">ترجیح حالت تاریک</span>
+                    </div>
+                    <strong class="device-card-value" id="device-dark-mode">در حال بررسی...</strong>
+                </article>
+
+                <article class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-card-icon">♿</div>
+                        <span class="device-card-label">تنظیمات حرکت</span>
+                    </div>
+                    <strong class="device-card-value" id="device-motion">در حال بررسی...</strong>
+                </article>
+
+            </div>
+        </section>
+
+        <div class="device-note">
+            <strong>نکته مهم:</strong>
+            اطلاعات این صفحه از قابلیت‌های استاندارد مرورگر دریافت می‌شوند.
+            برخی مرورگرها برای حفظ حریم خصوصی، دسترسی به اطلاعات سخت‌افزاری
+            یا باتری را محدود می‌کنند. بنابراین همه مقادیر لزوماً در تمام دستگاه‌ها
+            قابل نمایش نیستند. اطلاعات سخت‌افزاری نیز ممکن است تقریبی باشند.
+        </div>
+
+        <div class="device-actions">
+            <a href="index.html#dashboard" class="device-action primary">
+                بازگشت به داشبورد اصلی
             </a>
         </div>
 
     </main>
 
-    <!-- Footer -->
     <footer>
-
         <div class="footer-content">
-
             <a href="index.html" class="logo">
                 Sana<span>Demo</span>
             </a>
-
             <p>Independent Smart Web Demo</p>
-
-            <p class="copyright">
-                © 2026 SanaDemo
-            </p>
-
+            <p class="copyright">© 2026 SanaDemo</p>
         </div>
-
     </footer>
+
+    <script>
+    (() => {
+        "use strict";
+
+        const $ = id => document.getElementById(id);
+
+        function put(id, value) {
+            const element = $(id);
+            if (element) element.textContent = value;
+        }
+
+        function getBrowser() {
+            const ua = navigator.userAgent || "";
+
+            if (/Edg\//i.test(ua)) return "Microsoft Edge";
+            if (/OPR\//i.test(ua)) return "Opera";
+            if (/Firefox\//i.test(ua)) return "Mozilla Firefox";
+            if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
+            if (/CriOS/i.test(ua)) return "Google Chrome (iOS)";
+            if (/Chrome\//i.test(ua)) return "Google Chrome";
+            if (/Safari\//i.test(ua)) return "Apple Safari";
+
+            return "مرورگر شناسایی‌نشده";
+        }
+
+        function getOS() {
+            const ua = navigator.userAgent || "";
+            const platform = navigator.userAgentData?.platform || navigator.platform || "";
+
+            if (/Windows/i.test(ua) || /Win/i.test(platform)) return "Windows";
+            if (/Android/i.test(ua)) return "Android";
+            if (/iPhone|iPad|iPod/i.test(ua)) return "iOS / iPadOS";
+            if (/Mac OS X|Macintosh/i.test(ua) || /Mac/i.test(platform)) return "macOS";
+            if (/Linux/i.test(ua) || /Linux/i.test(platform)) return "Linux";
+            if (/CrOS/i.test(ua)) return "ChromeOS";
+
+            return platform || "قابل شناسایی نیست";
+        }
+
+        function getDeviceType() {
+            const ua = navigator.userAgent || "";
+
+            if (/iPad|Tablet/i.test(ua)) return "تبلت";
+            if (/Mobile|Android|iPhone|iPod/i.test(ua)) return "موبایل";
+            if (/TV|SmartTV/i.test(ua)) return "تلویزیون هوشمند";
+
+            return "کامپیوتر / لپ‌تاپ";
+        }
+
+        function getDeviceModel() {
+            const ua = navigator.userAgent || "";
+
+            const androidMatch = ua.match(/Android[^;]*;\s*([^;)]+)/i);
+
+            if (/iPhone/i.test(ua)) return "Apple iPhone";
+            if (/iPad/i.test(ua)) return "Apple iPad";
+            if (/Macintosh/i.test(ua)) return "Apple Mac";
+            if (/Windows/i.test(ua)) return "دستگاه ویندوزی";
+            if (androidMatch && androidMatch[1]) {
+                return androidMatch[1].trim().replace(/Build\/.*/i, "").trim();
+            }
+
+            return "مدل دقیق در دسترس نیست";
+        }
+
+        function updateDeviceInfo() {
+            const ua = navigator.userAgent || "";
+            const connection = navigator.connection ||
+                               navigator.mozConnection ||
+                               navigator.webkitConnection;
+
+            put("device-type", getDeviceType());
+            put("device-os", getOS());
+            put("device-browser", getBrowser());
+            put("device-browser-detail", navigator.vendor || "اطلاعات تکمیلی مرورگر");
+            put("device-model", getDeviceModel());
+            put("device-platform", navigator.userAgentData?.platform || navigator.platform || "نامشخص");
+
+            put("device-language", navigator.language || "نامشخص");
+            put("device-resolution", `${screen.width} × ${screen.height}`);
+            put("device-viewport", `${window.innerWidth} × ${window.innerHeight}`);
+            put("device-pixel-ratio", `${window.devicePixelRatio || 1}x`);
+            put("device-color-depth", `${screen.colorDepth || "نامشخص"} بیت`);
+
+            const orientation = screen.orientation?.type ||
+                (window.innerWidth > window.innerHeight ? "landscape" : "portrait");
+
+            put("device-orientation", orientation);
+            put("device-touch", navigator.maxTouchPoints > 0
+                ? `بله (${navigator.maxTouchPoints} نقطه لمس)`
+                : "تشخیص داده نشد");
+
+            put("device-cores", navigator.hardwareConcurrency
+                ? `${navigator.hardwareConcurrency} هسته گزارش‌شده`
+                : "در دسترس نیست");
+
+            put("device-memory", navigator.deviceMemory
+                ? `حدود ${navigator.deviceMemory} گیگابایت`
+                : "در دسترس نیست");
+
+            put("device-network", navigator.onLine
+                ? "اتصال شبکه برقرار است"
+                : "آفلاین");
+
+            put("device-connection", connection?.effectiveType ||
+                connection?.type || "اطلاعات اتصال در دسترس نیست");
+
+            put("device-speed", connection?.downlink
+                ? `${connection.downlink} مگابیت بر ثانیه`
+                : "در دسترس نیست");
+
+            put("device-timezone",
+                Intl.DateTimeFormat().resolvedOptions().timeZone || "نامشخص");
+
+            put("device-cookies",
+                navigator.cookieEnabled ? "فعال" : "غیرفعال");
+
+            put("device-security",
+                location.protocol === "https:" ? "اتصال امن HTTPS" : "اتصال غیر HTTPS");
+
+            put("device-dark-mode",
+                matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "حالت تاریک"
+                    : "حالت روشن");
+
+            put("device-motion",
+                matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "کاهش حرکت فعال است"
+                    : "حالت عادی");
+
+            put("device-update-time",
+                "آخرین بررسی: " + new Date().toLocaleTimeString("fa-IR"));
+
+            updateInternet();
+            updateLoadTime();
+            updateBattery();
+
+            if (connection) {
+                connection.addEventListener?.("change", updateConnection);
+            }
+        }
+
+        function updateConnection() {
+            const connection = navigator.connection ||
+                               navigator.mozConnection ||
+                               navigator.webkitConnection;
+
+            put("device-connection", connection?.effectiveType ||
+                connection?.type || "اطلاعات اتصال در دسترس نیست");
+
+            put("device-speed", connection?.downlink
+                ? `${connection.downlink} مگابیت بر ثانیه`
+                : "در دسترس نیست");
+        }
+
+        function updateInternet() {
+            const online = navigator.onLine;
+
+            put("device-network", online ? "آنلاین" : "آفلاین");
+            put("internet-status", online ? "اتصال شبکه برقرار است" : "اتصال شبکه قطع است");
+
+            const dot = $("internet-dot");
+            if (dot) dot.classList.toggle("offline", !online);
+        }
+
+        function updateLoadTime() {
+            const navigation = performance.getEntriesByType("navigation")[0];
+
+            if (navigation && navigation.loadEventEnd > 0) {
+                put("device-load-time",
+                    `${Math.round(navigation.loadEventEnd)} میلی‌ثانیه`);
+                return;
+            }
+
+            window.addEventListener("load", () => {
+                const entry = performance.getEntriesByType("navigation")[0];
+
+                put("device-load-time", entry
+                    ? `${Math.round(entry.loadEventEnd)} میلی‌ثانیه`
+                    : "قابل اندازه‌گیری نیست");
+            }, { once: true });
+        }
+
+        async function updateBattery() {
+            if (!navigator.getBattery) {
+                put("device-battery", "پشتیبانی نمی‌شود");
+                put("battery-detail", "مرورگر این قابلیت را ارائه نمی‌کند");
+                return;
+            }
+
+            try {
+                const battery = await navigator.getBattery();
+
+                function renderBattery() {
+                    const percent = Math.round(battery.level * 100);
+
+                    put("device-battery", `${percent}٪`);
+
+                    put("battery-detail",
+                        battery.charging ? "در حال شارژ" : "در حال استفاده از باتری");
+
+                    const bar = $("battery-progress");
+                    if (bar) bar.style.width = `${percent}%`;
+                }
+
+                renderBattery();
+
+                battery.addEventListener("levelchange", renderBattery);
+                battery.addEventListener("chargingchange", renderBattery);
+
+            } catch {
+                put("device-battery", "در دسترس نیست");
+                put("battery-detail", "دسترسی به اطلاعات باتری ممکن نشد");
+            }
+        }
+
+        function updateClock() {
+            put("device-current-time",
+                new Date().toLocaleTimeString("fa-IR"));
+        }
+
+        function initialize() {
+            updateDeviceInfo();
+            updateClock();
+
+            setInterval(updateClock, 1000);
+
+            window.addEventListener("online", updateInternet);
+            window.addEventListener("offline", updateInternet);
+
+            window.addEventListener("resize", () => {
+                put("device-viewport",
+                    `${window.innerWidth} × ${window.innerHeight}`);
+            });
+
+            $("device-refresh")?.addEventListener("click", () => {
+                updateDeviceInfo();
+                updateClock();
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initialize, { once: true });
+        } else {
+            initialize();
+        }
+
+    })();
+    </script>
 
 </body>
 </html>
