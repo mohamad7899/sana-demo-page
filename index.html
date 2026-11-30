@@ -13,6 +13,36 @@
     <title>SanaDemo | داشبورد هوشمند</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* SanaDemo Speed Test */
+        .sd-speedtest-section{max-width:1180px;margin:36px auto;padding:0 20px}
+        .sd-speedtest-card{position:relative;overflow:hidden;padding:clamp(20px,4vw,34px);border:1px solid rgba(0,229,255,.25);border-radius:26px;background:linear-gradient(135deg,rgba(8,22,48,.96),rgba(35,19,72,.94));box-shadow:0 18px 55px rgba(0,0,0,.24),0 0 35px rgba(0,229,255,.07)}
+        .sd-speedtest-card:before{content:"";position:absolute;width:260px;height:260px;left:-110px;top:-130px;border-radius:50%;background:rgba(0,229,255,.12);filter:blur(55px);pointer-events:none}
+        .sd-speedtest-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+        .sd-speedtest-kicker{display:inline-block;color:#63eaff;font-size:11px;letter-spacing:1.5px;font-weight:800}
+        .sd-speedtest-head h2{margin:8px 0;font-size:clamp(22px,3vw,30px);color:#f5f8ff}
+        .sd-speedtest-head p{margin:0;color:#aab8d5;font-size:13px;line-height:1.9}
+        .sd-speedtest-badge{padding:8px 12px;border:1px solid rgba(0,229,255,.28);border-radius:30px;color:#a5f4ff;background:rgba(0,229,255,.07);font-size:11px}
+        .sd-speedtest-results{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+        .sd-speedtest-metric{padding:22px 18px;border:1px solid rgba(255,255,255,.09);border-radius:19px;background:rgba(3,10,29,.55);text-align:center;min-width:0}
+        .sd-speedtest-metric small{display:block;color:#aebbd7;font-size:12px}
+        .sd-speedtest-number{display:block;margin:10px 0 2px;color:#fff;font-size:clamp(30px,5vw,46px);font-weight:850;line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr}
+        .sd-speedtest-unit{color:#65eaff;font-size:13px;font-weight:700}
+        .sd-speedtest-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+        .sd-speedtest-extra{padding:13px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.035);text-align:center;color:#aebbd7;font-size:11px}
+        .sd-speedtest-extra strong{display:block;margin-top:5px;color:#fff;font-size:17px;direction:ltr;font-variant-numeric:tabular-nums}
+        .sd-speedtest-actions{display:flex;justify-content:center;margin:20px 0 12px}
+        .sd-speedtest-button{min-width:190px;padding:13px 25px;border:0;border-radius:14px;background:linear-gradient(110deg,#00cde9,#7655ff);color:#061024;font-weight:850;font-size:14px;cursor:pointer;box-shadow:0 8px 25px rgba(0,205,233,.2);transition:transform .2s,opacity .2s}
+        .sd-speedtest-button:hover:not(:disabled){transform:translateY(-2px)}
+        .sd-speedtest-button:disabled{opacity:.55;cursor:wait}
+        .sd-speedtest-status{text-align:center;min-height:25px;color:#b9c9e6;font-size:12px;line-height:1.8}
+        .sd-speedtest-progress{height:6px;max-width:520px;margin:10px auto 0;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden}
+        .sd-speedtest-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#00d9f5,#8a68ff);transition:width .35s ease}
+        .sd-speedtest-note{position:relative;margin:16px 0 0;color:#8798b9;font-size:10px;line-height:2;text-align:center}
+        @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}}
+        @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
+    </style>
     <script src="script.js" defer></script>
 </head>
 
@@ -106,6 +136,51 @@
 
             </div>
 
+        </section>
+
+
+        <!-- Real Internet Speed Test -->
+        <section class="sd-speedtest-section" id="speed-test" aria-labelledby="sd-speedtest-title">
+            <div class="sd-speedtest-card">
+                <div class="sd-speedtest-head">
+                    <div>
+                        <span class="sd-speedtest-kicker">SANADEMO • NETWORK LAB</span>
+                        <h2 id="sd-speedtest-title">تست واقعی سرعت اینترنت</h2>
+                        <p>اندازه‌گیری دانلود، آپلود، پینگ و نوسان تأخیر با انتقال واقعی داده</p>
+                    </div>
+                    <span class="sd-speedtest-badge">CLOUDFLARE EDGE TEST</span>
+                </div>
+
+                <div class="sd-speedtest-results" aria-live="polite">
+                    <article class="sd-speedtest-metric">
+                        <small>⬇️ سرعت دانلود</small>
+                        <strong class="sd-speedtest-number" id="sd-download-result">—</strong>
+                        <span class="sd-speedtest-unit">Mbps</span>
+                    </article>
+                    <article class="sd-speedtest-metric">
+                        <small>⬆️ سرعت آپلود</small>
+                        <strong class="sd-speedtest-number" id="sd-upload-result">—</strong>
+                        <span class="sd-speedtest-unit">Mbps</span>
+                    </article>
+                </div>
+
+                <div class="sd-speedtest-extras">
+                    <div class="sd-speedtest-extra">پینگ بدون بار<strong id="sd-ping-result">— ms</strong></div>
+                    <div class="sd-speedtest-extra">نوسان پینگ (Jitter)<strong id="sd-jitter-result">— ms</strong></div>
+                </div>
+
+                <div class="sd-speedtest-actions">
+                    <button class="sd-speedtest-button" id="sd-speedtest-start" type="button">▶ شروع تست سرعت</button>
+                </div>
+                <div class="sd-speedtest-status" id="sd-speedtest-status" role="status" aria-live="polite">برای شروع، دکمه تست سرعت را بزن.</div>
+                <div class="sd-speedtest-progress" aria-hidden="true"><span id="sd-speedtest-progress"></span></div>
+
+                <p class="sd-speedtest-note">
+                    تست با سرورهای لبه Cloudflare انجام می‌شود و برای اجرای کامل حدود ۲۳ مگابایت داده جابه‌جا می‌کند.
+                    نتایج به سرور انتخابی، شلوغی شبکه و Wi‑Fi وابسته‌اند و تضمین «دقت مطلق» نیستند.
+                    Cloudflare اعلام کرده داده‌های اندازه‌گیری پس از پایان برای آمار تجمیعی کیفیت اتصال جمع‌آوری می‌شوند.
+                </p>
+            </div>
         </section>
 
         <!-- CMS Extra Features -->
@@ -462,6 +537,113 @@
 
         await loadHomeContent();
 
+    })();
+    </script>
+
+
+    <!-- SanaDemo Speed Test Engine -->
+    <script type="module">
+    (() => {
+        const startButton = document.getElementById("sd-speedtest-start");
+        const statusBox = document.getElementById("sd-speedtest-status");
+        const progressBar = document.getElementById("sd-speedtest-progress");
+        const downloadBox = document.getElementById("sd-download-result");
+        const uploadBox = document.getElementById("sd-upload-result");
+        const pingBox = document.getElementById("sd-ping-result");
+        const jitterBox = document.getElementById("sd-jitter-result");
+
+        if (!startButton || !statusBox || !progressBar) return;
+
+        let running = false;
+        const setStatus = (message, progress) => {
+            statusBox.textContent = message;
+            if (Number.isFinite(progress)) {
+                progressBar.style.width = Math.max(0, Math.min(100, progress)) + "%";
+            }
+        };
+        const formatMbps = bps => {
+            if (!Number.isFinite(bps) || bps <= 0) return "نامشخص";
+            const value = bps / 1000000;
+            return value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2);
+        };
+        const formatMs = value => Number.isFinite(value) && value >= 0 ? Math.round(value) + " ms" : "نامشخص";
+
+        startButton.addEventListener("click", async () => {
+            if (running) return;
+            running = true;
+            startButton.disabled = true;
+            startButton.textContent = "در حال اندازه‌گیری…";
+            downloadBox.textContent = "…";
+            uploadBox.textContent = "…";
+            pingBox.textContent = "…";
+            jitterBox.textContent = "…";
+            setStatus("در حال آماده‌سازی موتور تست…", 3);
+
+            try {
+                const module = await import("https://esm.sh/@cloudflare/speedtest@1.17.0");
+                const SpeedTest = module.default;
+                if (typeof SpeedTest !== "function") {
+                    throw new Error("بارگذاری موتور تست ناموفق بود.");
+                }
+
+                const engine = new SpeedTest({
+                    autoStart: false,
+                    abortTestDuration: 45000,
+                    measurements: [
+                        { type: "latency", numPackets: 10 },
+                        { type: "download", bytes: 100000, count: 5, bypassMinDuration: true },
+                        { type: "download", bytes: 1000000, count: 4 },
+                        { type: "download", bytes: 10000000, count: 1 },
+                        { type: "upload", bytes: 100000, count: 4 },
+                        { type: "upload", bytes: 1000000, count: 3 },
+                        { type: "upload", bytes: 5000000, count: 1 }
+                    ]
+                });
+
+                engine.onResultsChange = event => {
+                    const type = event && event.type;
+                    if (type === "latency") setStatus("در حال اندازه‌گیری پینگ و پایداری اتصال…", 18);
+                    else if (type === "download") setStatus("در حال سنجش سرعت دانلود با دریافت داده واقعی…", 42);
+                    else if (type === "upload") setStatus("در حال سنجش سرعت آپلود با ارسال داده واقعی…", 72);
+                };
+
+                engine.onError = (message, code) => {
+                    console.warn("SanaDemo Speed Test:", message, code || "");
+                    setStatus("بخشی از نمونه‌ها قابل‌اندازه‌گیری نبود؛ نتیجه بر اساس نمونه‌های معتبر محاسبه می‌شود.", 82);
+                };
+
+                engine.onFinish = results => {
+                    const download = results.getDownloadBandwidth();
+                    const upload = results.getUploadBandwidth();
+                    const ping = results.getUnloadedLatency();
+                    const jitter = results.getUnloadedJitter();
+
+                    downloadBox.textContent = formatMbps(download);
+                    uploadBox.textContent = formatMbps(upload);
+                    pingBox.textContent = formatMs(ping);
+                    jitterBox.textContent = formatMs(jitter);
+
+                    const hasBandwidth = Number.isFinite(download) || Number.isFinite(upload);
+                    setStatus(
+                        hasBandwidth
+                            ? "تست تمام شد؛ برای نتیجه پایدارتر، در شرایط شبکه ثابت دوباره آزمایش کن."
+                            : "تست پایان یافت اما نمونه کافی برای محاسبه سرعت دریافت نشد. دوباره تلاش کن.",
+                        100
+                    );
+                    startButton.disabled = false;
+                    startButton.textContent = "↻ اجرای دوباره تست";
+                    running = false;
+                };
+
+                engine.play();
+            } catch (error) {
+                console.error("SanaDemo Speed Test Error:", error);
+                setStatus("اجرای تست ممکن نشد. اتصال اینترنت و دسترسی به سرویس تست را بررسی کن.", 0);
+                startButton.disabled = false;
+                startButton.textContent = "تلاش دوباره";
+                running = false;
+            }
+        });
     })();
     </script>
 
