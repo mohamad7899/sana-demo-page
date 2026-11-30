@@ -1,864 +1,653 @@
 
-document.addEventListener("DOMContentLoaded", function () {
-    "use strict";
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 
-    /* =========================================
-       1. HELPER FUNCTIONS
-    ========================================= */
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b1c">
 
-    const $ = (selector) => document.querySelector(selector);
+    <meta name="description"
+          content="نمایش اطلاعات عمومی دستگاه و مرورگر در SanaDemo">
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value;
-    }
+    <title>SanaDemo | اطلاعات دستگاه</title>
 
-    function getBrowserInfo() {
-        const ua = navigator.userAgent;
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 
-        if (ua.includes("Edg/")) return "Microsoft Edge";
-        if (ua.includes("Chrome/")) return "Google Chrome";
-        if (ua.includes("Firefox/")) return "Mozilla Firefox";
-        if (ua.includes("Safari/")) return "Safari";
+    <style>
+        .device-information {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
 
-        return "مرورگر ناشناخته";
-    }
+        .device-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
 
-    function getDeviceInfo() {
-        const ua = navigator.userAgent;
+        .device-header h1 {
+            font-size: clamp(26px, 5vw, 42px);
+            margin: 15px 0;
+        }
 
-        if (/Android/i.test(ua)) return "Android";
-        if (/iPhone|iPad|iPod/i.test(ua)) return "Apple iOS";
-        if (/Windows/i.test(ua)) return "Windows";
-        if (/Macintosh|Mac OS/i.test(ua)) return "macOS";
-        if (/Linux/i.test(ua)) return "Linux";
+        .device-header p {
+            color: #b7c5df;
+        }
 
-        return "دستگاه ناشناخته";
-    }
+        .device-group-title {
+            margin: 35px 0 18px;
+            color: #00e5ff;
+            font-size: 21px;
+        }
 
-    /* =========================================
-       2. LIVE CLOCK AND DATE
-    ========================================= */
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
 
-    function updateClock() {
-        const now = new Date();
+        .device-item {
+            padding: 22px;
+            min-height: 120px;
+            border: 1px solid rgba(0,229,255,.2);
+            border-radius: 18px;
+            background: rgba(15,25,55,.65);
+            backdrop-filter: blur(12px);
+            transition: .3s ease;
+        }
 
-        setText(
-            "live-clock",
-            now.toLocaleTimeString("fa-IR")
+        .device-item:hover {
+            transform: translateY(-5px);
+            border-color: #00e5ff;
+            box-shadow: 0 0 22px rgba(0,229,255,.15);
+        }
+
+        .device-item .device-icon {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .device-item h3 {
+            font-size: 15px;
+            color: #aabbd8;
+            margin-bottom: 10px;
+        }
+
+        .device-item p {
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+            overflow-wrap: anywhere;
+        }
+
+        .device-note {
+            margin-top: 30px;
+            padding: 18px;
+            border-radius: 14px;
+            background: rgba(0,229,255,.07);
+            color: #b7c5df;
+            line-height: 2;
+        }
+
+        .device-back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            background: rgba(0,180,255,.18);
+            border: 1px solid rgba(0,229,255,.4);
+        }
+
+        @media (max-width: 600px) {
+            .device-information {
+                padding: 12px;
+            }
+
+            .device-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background -->
+    <div class="background-effects">
+        <div class="hero-orb orb-one"></div>
+        <div class="hero-orb orb-two"></div>
+        <div class="hero-orb orb-three"></div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="navbar">
+
+        <div class="nav-content">
+
+            <a href="index.html" class="logo">
+                Sana<span>Demo</span>
+            </a>
+
+            <button class="menu-toggle"
+                    id="menu-toggle"
+                    aria-label="باز کردن منو"
+                    aria-expanded="false">
+                ☰
+            </button>
+
+            <nav class="nav-links" id="main-navigation">
+                <a href="index.html">خانه</a>
+                <a href="features.html">امکانات</a>
+                <a href="about.html">درباره ما</a>
+                <a href="contact.html">ارتباط</a>
+            </nav>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <section class="device-information">
+
+            <div class="device-header">
+
+                <span>DEVICE INFORMATION</span>
+
+                <h1>📱 دستگاه من</h1>
+
+                <p>
+                    نمای کلی اطلاعات عمومی دستگاه متصل به SanaDemo
+                </p>
+
+                <a href="index.html#dashboard" class="device-back">
+                    ← بازگشت به داشبورد
+                </a>
+
+            </div>
+
+            <!-- Device -->
+            <h2 class="device-group-title">🖥️ مشخصات دستگاه</h2>
+
+            <div class="device-grid">
+
+                <div class="device-item">
+                    <div class="device-icon">📱</div>
+                    <h3>نوع دستگاه</h3>
+                    <p id="device-type">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">💻</div>
+                    <h3>سیستم‌عامل</h3>
+                    <p id="device-os">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🔎</div>
+                    <h3>مدل دستگاه</h3>
+                    <p id="device-model">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🌐</div>
+                    <h3>مرورگر</h3>
+                    <p id="device-browser">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🧩</div>
+                    <h3>پلتفرم مرورگر</h3>
+                    <p id="device-platform">در حال بررسی...</p>
+                </div>
+
+            </div>
+
+            <!-- Display -->
+            <h2 class="device-group-title">🖥️ اطلاعات نمایشگر</h2>
+
+            <div class="device-grid">
+
+                <div class="device-item">
+                    <div class="device-icon">📐</div>
+                    <h3>وضوح نمایشگر</h3>
+                    <p id="device-resolution">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🪟</div>
+                    <h3>اندازه پنجره مرورگر</h3>
+                    <p id="device-viewport">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🔍</div>
+                    <h3>تراکم پیکسل</h3>
+                    <p id="device-pixel-ratio">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🎨</div>
+                    <h3>عمق رنگ</h3>
+                    <p id="device-color-depth">در حال بررسی...</p>
+                </div>
+
+            </div>
+
+            <!-- Hardware -->
+            <h2 class="device-group-title">⚙️ اطلاعات سخت‌افزار</h2>
+
+            <div class="device-grid">
+
+                <div class="device-item">
+                    <div class="device-icon">🧠</div>
+                    <h3>هسته‌های پردازنده</h3>
+                    <p id="device-cores">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">💾</div>
+                    <h3>حافظه تقریبی دستگاه</h3>
+                    <p id="device-memory">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">👆</div>
+                    <h3>پشتیبانی از لمس</h3>
+                    <p id="device-touch">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🔋</div>
+                    <h3>وضعیت باتری</h3>
+                    <p id="device-battery">در حال بررسی...</p>
+                </div>
+
+            </div>
+
+            <!-- Network -->
+            <h2 class="device-group-title">📡 اطلاعات شبکه</h2>
+
+            <div class="device-grid">
+
+                <div class="device-item">
+                    <div class="device-icon">🌍</div>
+                    <h3>وضعیت اینترنت</h3>
+                    <p id="device-network">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">📶</div>
+                    <h3>نوع اتصال</h3>
+                    <p id="device-connection">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">⚡</div>
+                    <h3>سرعت تخمینی شبکه</h3>
+                    <p id="device-network-speed">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🌐</div>
+                    <h3>IP عمومی</h3>
+                    <p id="device-ip">در حال بررسی...</p>
+                </div>
+
+            </div>
+
+            <!-- Browser -->
+            <h2 class="device-group-title">🌐 اطلاعات مرورگر و منطقه</h2>
+
+            <div class="device-grid">
+
+                <div class="device-item">
+                    <div class="device-icon">🗣️</div>
+                    <h3>زبان مرورگر</h3>
+                    <p id="device-language">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🕒</div>
+                    <h3>منطقه زمانی</h3>
+                    <p id="device-timezone">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">🍪</div>
+                    <h3>وضعیت کوکی‌ها</h3>
+                    <p id="device-cookies">در حال بررسی...</p>
+                </div>
+
+                <div class="device-item">
+                    <div class="device-icon">⏱️</div>
+                    <h3>زمان بارگذاری صفحه</h3>
+                    <p id="device-load-time">در حال بررسی...</p>
+                </div>
+
+            </div>
+
+            <div class="device-note">
+                <strong>نکته درباره حریم خصوصی:</strong>
+                اطلاعات این صفحه از قابلیت‌های مرورگر دریافت می‌شوند.
+                برخی مشخصات ممکن است به دلایل امنیتی یا محدودیت مرورگر
+                در دسترس نباشند. IP عمومی نیز از یک سرویس خارجی دریافت
+                می‌شود و در این صفحه فقط برای نمایش به خود کاربر است.
+            </div>
+
+            <a href="index.html#dashboard" class="device-back">
+                بازگشت به داشبورد
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+
+        <div class="footer-content">
+
+            <a href="index.html" class="logo">
+                Sana<span>Demo</span>
+            </a>
+
+            <p>Independent Smart Web Demo</p>
+
+            <div class="footer-links">
+                <a href="index.html">خانه</a>
+                <a href="features.html">امکانات</a>
+                <a href="about.html">درباره ما</a>
+                <a href="contact.html">ارتباط</a>
+            </div>
+
+            <p class="copyright">
+                © 2026 SanaDemo
+            </p>
+
+        </div>
+
+    </footer>
+
+    <!-- Device Information Script -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        "use strict";
+
+        function show(id, value) {
+
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent =
+                    value === undefined || value === null || value === ""
+                    ? "در دسترس نیست"
+                    : value;
+            }
+
+        }
+
+        const ua = navigator.userAgent || "";
+
+        // Browser
+        let browser = "مرورگر ناشناخته";
+
+        if (/Edg\//i.test(ua)) browser = "Microsoft Edge";
+        else if (/OPR\//i.test(ua)) browser = "Opera";
+        else if (/Firefox\//i.test(ua)) browser = "Mozilla Firefox";
+        else if (/Chrome\//i.test(ua)) browser = "Google Chrome";
+        else if (/Safari\//i.test(ua)) browser = "Safari";
+
+        show("device-browser", browser);
+
+        // Operating System
+        let os = "سیستم‌عامل ناشناخته";
+
+        if (/Windows NT 10/i.test(ua)) os = "Windows 10 / 11";
+        else if (/Windows/i.test(ua)) os = "Windows";
+        else if (/Android/i.test(ua)) os = "Android";
+        else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS / iPadOS";
+        else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+        else if (/Linux/i.test(ua)) os = "Linux";
+
+        show("device-os", os);
+
+        // Device type
+        let type = "رایانه";
+
+        if (/iPad|Tablet/i.test(ua)) {
+            type = "تبلت";
+        } else if (/Mobile|Android|iPhone/i.test(ua)) {
+            type = "موبایل";
+        }
+
+        show("device-type", type);
+
+        // Model (best-effort only)
+        let model = "مدل دقیق توسط مرورگر اعلام نشده";
+
+        const androidModel = ua.match(/Android[^;]*;\s*([^;)]+)/i);
+
+        if (androidModel && androidModel[1]) {
+            model = androidModel[1].trim();
+        } else if (/iPhone/i.test(ua)) {
+            model = "Apple iPhone";
+        } else if (/iPad/i.test(ua)) {
+            model = "Apple iPad";
+        }
+
+        show("device-model", model);
+
+        // Platform
+        show(
+            "device-platform",
+            navigator.userAgentData?.platform ||
+            navigator.platform ||
+            "در دسترس نیست"
         );
 
-        setText(
-            "live-date",
-            now.toLocaleDateString("fa-IR", {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric"
-            })
+        // Display
+        show(
+            "device-resolution",
+            `${screen.width} × ${screen.height} پیکسل`
         );
-    }
 
-    updateClock();
-    setInterval(updateClock, 1000);
+        function updateViewport() {
+            show(
+                "device-viewport",
+                `${window.innerWidth} × ${window.innerHeight} پیکسل`
+            );
+        }
 
-    /* =========================================
-       3. DEVICE AND BROWSER INFORMATION
-    ========================================= */
+        updateViewport();
 
-    const deviceInfo = getDeviceInfo();
-    const browserInfo = getBrowserInfo();
+        window.addEventListener("resize", updateViewport);
 
-    setText("dashboard-device", deviceInfo);
-    setText("feature-live-device", deviceInfo);
-    setText("browser-info", browserInfo);
-
-    setText(
-        "browser-language",
-        navigator.language || "نامشخص"
-    );
-
-    setText(
-        "feature-live-language",
-        navigator.language || "نامشخص"
-    );
-
-    setText(
-        "screen-resolution",
-        `${screen.width} × ${screen.height}`
-    );
-
-    /* =========================================
-       4. INTERNET CONNECTION
-    ========================================= */
-
-    function updateNetwork() {
-        const online = navigator.onLine;
-        const status = online ? "متصل" : "قطع";
-
-        setText("network-status", status);
-        setText("feature-live-network", status);
-        setText("site-status", status);
-
-        const connection =
-            navigator.connection ||
-            navigator.mozConnection ||
-            navigator.webkitConnection;
-
-        const connectionType = connection
-            ? (
-                connection.effectiveType ||
-                connection.type ||
-                "نامشخص"
-            )
-            : "پشتیبانی نمی‌شود";
-
-        setText("connection-type", connectionType);
-        setText("feature-live-connection", connectionType);
-    }
-
-    updateNetwork();
-
-    window.addEventListener("online", updateNetwork);
-    window.addEventListener("offline", updateNetwork);
-
-    const browserConnection =
-        navigator.connection ||
-        navigator.mozConnection ||
-        navigator.webkitConnection;
-
-    if (
-        browserConnection &&
-        typeof browserConnection.addEventListener === "function"
-    ) {
-        browserConnection.addEventListener(
-            "change",
-            updateNetwork
+        show(
+            "device-pixel-ratio",
+            window.devicePixelRatio || "نامشخص"
         );
-    }
 
-    /* =========================================
-       5. PAGE LOAD TIME
-    ========================================= */
+        show(
+            "device-color-depth",
+            screen.colorDepth + " بیت"
+        );
 
-    window.addEventListener("load", function () {
-        const loadTime = Math.round(performance.now());
-        const result = loadTime + " ms";
+        // Hardware
+        show(
+            "device-cores",
+            navigator.hardwareConcurrency
+                ? navigator.hardwareConcurrency + " هسته"
+                : "در دسترس نیست"
+        );
 
-        setText("page-load-time", result);
-        setText("feature-live-load", result);
-    });
+        show(
+            "device-memory",
+            navigator.deviceMemory
+                ? "حدود " + navigator.deviceMemory + " گیگابایت"
+                : "در دسترس نیست"
+        );
 
-    /* =========================================
-       6. PUBLIC IP ADDRESS
-    ========================================= */
+        show(
+            "device-touch",
+            navigator.maxTouchPoints > 0
+                ? "پشتیبانی می‌شود"
+                : "تشخیص داده نشد"
+        );
 
-    async function getPublicIP() {
-        try {
-            const response = await fetch(
-                "https://api.ipify.org?format=json"
+        // Network
+        function updateNetwork() {
+
+            show(
+                "device-network",
+                navigator.onLine ? "متصل" : "قطع"
             );
 
-            if (!response.ok) {
-                throw new Error("IP request failed");
-            }
+            const connection =
+                navigator.connection ||
+                navigator.mozConnection ||
+                navigator.webkitConnection;
 
-            const data = await response.json();
-
-            setText(
-                "public-ip",
-                data.ip || "در دسترس نیست"
+            show(
+                "device-connection",
+                connection?.effectiveType ||
+                connection?.type ||
+                "مرورگر اطلاعات اتصال را ارائه نمی‌کند"
             );
 
-        } catch (error) {
-            setText("public-ip", "در دسترس نیست");
-        }
-    }
-
-    if (document.getElementById("public-ip")) {
-        getPublicIP();
-    }
-
-    /* =========================================
-       7. MOBILE NAVIGATION
-    ========================================= */
-
-    const menuToggle = $(".menu-toggle");
-    const navLinks = $(".nav-links");
-
-    if (menuToggle && navLinks) {
-        menuToggle.addEventListener("click", function () {
-            const isOpen =
-                navLinks.classList.toggle("active");
-
-            menuToggle.setAttribute(
-                "aria-expanded",
-                String(isOpen)
+            show(
+                "device-network-speed",
+                connection?.downlink
+                    ? connection.downlink + " مگابیت بر ثانیه (تخمینی)"
+                    : "در دسترس نیست"
             );
-        });
-
-        navLinks.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", function () {
-                navLinks.classList.remove("active");
-
-                menuToggle.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            });
-        });
-
-        document.addEventListener("click", function (event) {
-            if (
-                !navLinks.contains(event.target) &&
-                !menuToggle.contains(event.target)
-            ) {
-                navLinks.classList.remove("active");
-
-                menuToggle.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            }
-        });
-    }
-
-    /* =========================================
-       8. WEATHER ELEMENTS
-    ========================================= */
-
-    const weatherCard = $("#weather-card");
-    const weatherPanel = $("#weather-panel");
-
-    const weatherOpen = $("#weather-open");
-    const weatherRefresh = $("#weather-refresh");
-
-    const weatherTemperature = $("#weather-temperature");
-    const weatherDescription = $("#weather-description");
-    const weatherLocation = $("#weather-location");
-    const weatherIcon = $("#weather-icon");
-
-    let lastCoordinates = null;
-    let weatherRequestInProgress = false;
-
-    const weatherConditions = {
-        0: {
-            description: "آسمان صاف",
-            icon: "☀️"
-        },
-        1: {
-            description: "عمدتاً صاف",
-            icon: "🌤️"
-        },
-        2: {
-            description: "نیمه‌ابری",
-            icon: "⛅"
-        },
-        3: {
-            description: "ابری",
-            icon: "☁️"
-        },
-        45: {
-            description: "مه‌آلود",
-            icon: "🌫️"
-        },
-        48: {
-            description: "مه یخ‌زده",
-            icon: "🌫️"
-        },
-        51: {
-            description: "نم‌نم باران",
-            icon: "🌦️"
-        },
-        53: {
-            description: "باران ملایم",
-            icon: "🌧️"
-        },
-        55: {
-            description: "باران نسبتاً شدید",
-            icon: "🌧️"
-        },
-        61: {
-            description: "بارندگی خفیف",
-            icon: "🌦️"
-        },
-        63: {
-            description: "بارندگی متوسط",
-            icon: "🌧️"
-        },
-        65: {
-            description: "بارندگی شدید",
-            icon: "🌧️"
-        },
-        71: {
-            description: "بارش برف خفیف",
-            icon: "🌨️"
-        },
-        73: {
-            description: "بارش برف",
-            icon: "❄️"
-        },
-        75: {
-            description: "بارش برف شدید",
-            icon: "❄️"
-        },
-        77: {
-            description: "دانه‌های برف",
-            icon: "❄️"
-        },
-        80: {
-            description: "رگبار خفیف",
-            icon: "🌦️"
-        },
-        81: {
-            description: "رگبار باران",
-            icon: "🌧️"
-        },
-        82: {
-            description: "رگبار شدید",
-            icon: "🌧️"
-        },
-        85: {
-            description: "رگبار برف",
-            icon: "🌨️"
-        },
-        86: {
-            description: "رگبار برف شدید",
-            icon: "❄️"
-        },
-        95: {
-            description: "رعد و برق",
-            icon: "⛈️"
-        },
-        96: {
-            description: "طوفان همراه با تگرگ",
-            icon: "⛈️"
-        },
-        99: {
-            description: "طوفان شدید",
-            icon: "⛈️"
-        }
-    };
-
-    function getWeatherInfo(code) {
-        return weatherConditions[code] || {
-            description: "وضعیت نامشخص",
-            icon: "🌍"
-        };
-    }
-
-    /* =========================================
-       9. LOCATION NAME
-    ========================================= */
-
-    async function getLocationName(latitude, longitude) {
-        try {
-            const url =
-                `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=fa&format=json`;
-
-            const response = await fetch(url);
-
-            if (!response.ok) {
-                throw new Error("Location request failed");
-            }
-
-            const data = await response.json();
-
-            if (data.results && data.results.length > 0) {
-                const place = data.results[0];
-
-                return (
-                    place.name ||
-                    place.admin1 ||
-                    "منطقه شما"
-                );
-            }
-
-            return "منطقه شما";
-
-        } catch (error) {
-            return "موقعیت فعلی";
-        }
-    }
-
-    /* =========================================
-       10. FIVE-DAY FORECAST
-    ========================================= */
-
-    function renderForecast(daily) {
-        const container = $("#weather-forecast");
-
-        if (!container || !daily || !daily.time) {
-            return;
         }
 
-        container.innerHTML = "";
+        updateNetwork();
 
-        daily.time.forEach((date, index) => {
-            const weather = getWeatherInfo(
-                daily.weather_code[index]
+        window.addEventListener("online", updateNetwork);
+        window.addEventListener("offline", updateNetwork);
+
+        if (navigator.connection) {
+            navigator.connection.addEventListener(
+                "change",
+                updateNetwork
             );
+        }
 
-            const maxTemp =
-                daily.temperature_2m_max[index];
+        // Browser information
+        show(
+            "device-language",
+            navigator.language || "نامشخص"
+        );
 
-            const minTemp =
-                daily.temperature_2m_min[index];
+        show(
+            "device-timezone",
+            Intl.DateTimeFormat().resolvedOptions().timeZone ||
+            "نامشخص"
+        );
 
-            const dateText = new Date(date + "T12:00:00")
-                .toLocaleDateString("fa-IR", {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short"
+        show(
+            "device-cookies",
+            navigator.cookieEnabled
+                ? "فعال"
+                : "غیرفعال"
+        );
+
+        // Battery
+        show("device-battery", "پشتیبانی نمی‌شود");
+
+        if (navigator.getBattery) {
+
+            navigator.getBattery()
+                .then(function (battery) {
+
+                    function updateBattery() {
+
+                        const percentage =
+                            Math.round(battery.level * 100);
+
+                        const charging =
+                            battery.charging
+                                ? "در حال شارژ"
+                                : "در حال استفاده";
+
+                        show(
+                            "device-battery",
+                            percentage + "% - " + charging
+                        );
+                    }
+
+                    updateBattery();
+
+                    battery.addEventListener(
+                        "levelchange",
+                        updateBattery
+                    );
+
+                    battery.addEventListener(
+                        "chargingchange",
+                        updateBattery
+                    );
+
+                })
+                .catch(function () {
+                    show("device-battery", "در دسترس نیست");
                 });
 
-            const item = document.createElement("div");
-            item.className = "forecast-item";
-
-            const day = document.createElement("span");
-            day.textContent = dateText;
-
-            const icon = document.createElement("span");
-            icon.textContent = weather.icon;
-
-            const description = document.createElement("span");
-            description.textContent = weather.description;
-
-            const temperature =
-                document.createElement("strong");
-
-            temperature.textContent =
-                `${Math.round(maxTemp)}° / ${Math.round(minTemp)}°`;
-
-            item.append(
-                day,
-                icon,
-                description,
-                temperature
-            );
-
-            container.appendChild(item);
-        });
-    }
-
-    /* =========================================
-       11. WEATHER DETAILS
-    ========================================= */
-
-    function renderWeatherDetails(current, daily) {
-        setText(
-            "weather-humidity",
-            current.relative_humidity_2m + "%"
-        );
-
-        setText(
-            "weather-wind",
-            current.wind_speed_10m + " km/h"
-        );
-
-        setText(
-            "weather-feels",
-            Math.round(current.apparent_temperature) + "°C"
-        );
-
-        const rainProbability =
-            daily &&
-            daily.precipitation_probability_max &&
-            daily.precipitation_probability_max[0] !== undefined
-                ? daily.precipitation_probability_max[0] + "%"
-                : "نامشخص";
-
-        setText("weather-rain", rainProbability);
-
-        setText(
-            "weather-uv",
-            daily &&
-            daily.uv_index_max &&
-            daily.uv_index_max[0] !== undefined
-                ? daily.uv_index_max[0]
-                : "نامشخص"
-        );
-
-        setText(
-            "weather-detail-temp",
-            Math.round(current.temperature_2m) + "°C"
-        );
-    }
-
-    /* =========================================
-       12. LOAD WEATHER DATA
-    ========================================= */
-
-    async function loadWeather(latitude, longitude) {
-        if (weatherRequestInProgress) return;
-
-        weatherRequestInProgress = true;
-
-        setText(
-            "weather-card-status",
-            "در حال دریافت اطلاعات..."
-        );
-
-        setText(
-            "weather-detail-status",
-            "در حال دریافت اطلاعات..."
-        );
-
-        try {
-            const url =
-                `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-                `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m` +
-                `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset` +
-                `&timezone=auto&forecast_days=5`;
-
-            const response = await fetch(url);
-
-            if (!response.ok) {
-                throw new Error("Weather API error");
-            }
-
-            const data = await response.json();
-
-            if (!data.current || !data.daily) {
-                throw new Error("Weather data unavailable");
-            }
-
-            const current = data.current;
-            const daily = data.daily;
-
-            const weather = getWeatherInfo(
-                current.weather_code
-            );
-
-            if (weatherTemperature) {
-                weatherTemperature.textContent =
-                    Math.round(current.temperature_2m) + "°C";
-            }
-
-            if (weatherDescription) {
-                weatherDescription.textContent =
-                    weather.description;
-            }
-
-            if (weatherIcon) {
-                weatherIcon.textContent = weather.icon;
-            }
-
-            setText(
-                "weather-card-status",
-                "اطلاعات آب‌وهوا به‌روز شد"
-            );
-
-            setText(
-                "weather-detail-status",
-                "اطلاعات پیش‌بینی دریافت شد"
-            );
-
-            renderWeatherDetails(current, daily);
-            renderForecast(daily);
-
-            const locationName = await getLocationName(
-                latitude,
-                longitude
-            );
-
-            if (weatherLocation) {
-                weatherLocation.textContent = locationName;
-            }
-
-        } catch (error) {
-            console.error("Weather error:", error);
-
-            setText(
-                "weather-card-status",
-                "دریافت اطلاعات ناموفق بود"
-            );
-
-            setText(
-                "weather-detail-status",
-                "اتصال به سرویس آب‌وهوا برقرار نشد"
-            );
-
-        } finally {
-            weatherRequestInProgress = false;
-        }
-    }
-
-    /* =========================================
-       13. REQUEST LOCATION
-    ========================================= */
-
-    function requestWeatherLocation() {
-        if (!navigator.geolocation) {
-            setText(
-                "weather-card-status",
-                "موقعیت مکانی پشتیبانی نمی‌شود"
-            );
-
-            setText(
-                "weather-detail-status",
-                "مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند"
-            );
-
-            return;
         }
 
-        setText(
-            "weather-card-status",
-            "در انتظار اجازه موقعیت مکانی..."
-        );
+        // Public IP
+        show("device-ip", "در حال دریافت...");
 
-        navigator.geolocation.getCurrentPosition(
-            function (position) {
-                const latitude =
-                    position.coords.latitude;
+        fetch("https://api.ipify.org?format=json")
+            .then(function (response) {
 
-                const longitude =
-                    position.coords.longitude;
-
-                lastCoordinates = {
-                    latitude,
-                    longitude
-                };
-
-                loadWeather(latitude, longitude);
-            },
-
-            function (error) {
-                let message =
-                    "دسترسی به موقعیت مکانی ممکن نشد";
-
-                if (error.code === 1) {
-                    message = "اجازه موقعیت مکانی داده نشد";
-                } else if (error.code === 2) {
-                    message = "موقعیت مکانی در دسترس نیست";
-                } else if (error.code === 3) {
-                    message = "زمان دریافت موقعیت تمام شد";
+                if (!response.ok) {
+                    throw new Error("IP request failed");
                 }
 
-                setText("weather-card-status", message);
-                setText("weather-detail-status", message);
-            },
+                return response.json();
 
-            {
-                enableHighAccuracy: true,
-                timeout: 20000,
-                maximumAge: 0
-            }
-        );
-    }
+            })
+            .then(function (data) {
 
-    if (weatherCard) {
-        requestWeatherLocation();
-    }
-
-    /* =========================================
-       14. WEATHER PANEL INTERACTION
-    ========================================= */
-
-    function toggleWeatherPanel() {
-        if (!weatherPanel) return;
-
-        const isOpen =
-            weatherPanel.classList.toggle("active");
-
-        if (weatherCard) {
-            weatherCard.setAttribute(
-                "aria-expanded",
-                String(isOpen)
-            );
-        }
-    }
-
-    if (weatherCard && weatherPanel) {
-        if (weatherOpen) {
-            weatherOpen.addEventListener("click", function (event) {
-                event.stopPropagation();
-                toggleWeatherPanel();
-            });
-        }
-    }
-
-    if (weatherRefresh) {
-        weatherRefresh.addEventListener("click", function (event) {
-            event.stopPropagation();
-
-            if (lastCoordinates) {
-                loadWeather(
-                    lastCoordinates.latitude,
-                    lastCoordinates.longitude
+                show(
+                    "device-ip",
+                    data.ip || "در دسترس نیست"
                 );
-            } else {
-                requestWeatherLocation();
-            }
-        });
-    }
 
-    /* =========================================
-       15. 3D CARD TILT EFFECT
-    ========================================= */
+            })
+            .catch(function () {
 
-    const tiltCards = document.querySelectorAll(
-        ".dashboard-card, .monitor-item, .features-grid .card, .features-page-grid .card"
-    );
+                show(
+                    "device-ip",
+                    "دریافت نشد"
+                );
 
-    const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!reduceMotion) {
-        tiltCards.forEach(card => {
-            card.addEventListener("pointermove", function (event) {
-                if (event.pointerType === "touch") return;
-
-                const rect = card.getBoundingClientRect();
-
-                const x = event.clientX - rect.left;
-                const y = event.clientY - rect.top;
-
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-
-                const rotateX = (centerY - y) / 18;
-                const rotateY = (x - centerX) / 18;
-
-                card.style.transform =
-                    `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
-
-                card.style.setProperty("--mouse-x", `${x}px`);
-                card.style.setProperty("--mouse-y", `${y}px`);
             });
 
-            card.addEventListener("pointerleave", function () {
-                card.style.transform = "";
-            });
+        // Page loading time
+        window.addEventListener("load", function () {
+
+            show(
+                "device-load-time",
+                Math.round(performance.now()) + " میلی‌ثانیه"
+            );
+
         });
-    }
 
-    /* =========================================
-       16. HERO PARALLAX
-    ========================================= */
-
-    const heroVisual = $(".hero-visual");
-
-    if (heroVisual && !reduceMotion) {
-        document.addEventListener("mousemove", function (event) {
-            if (window.innerWidth < 768) return;
-
-            const x =
-                (event.clientX / window.innerWidth - 0.5) * 12;
-
-            const y =
-                (event.clientY / window.innerHeight - 0.5) * 12;
-
-            heroVisual.style.transform =
-                `translate3d(${x}px, ${y}px, 0)`;
-        });
-    }
-
-    /* =========================================
-       17. SCROLL REVEAL ANIMATION
-    ========================================= */
-
-    const revealElements = document.querySelectorAll(
-        ".section-heading, .section-title, .dashboard-card, .monitor-item, .features-grid .card, .features-page-grid .card, .info-box, .feature-detail"
-    );
-
-    if (
-        "IntersectionObserver" in window &&
-        !reduceMotion
-    ) {
-        const revealObserver = new IntersectionObserver(
-            function (entries, observer) {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("visible");
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.12 }
+        console.log(
+            "SanaDemo Device Information Loaded Successfully"
         );
 
-        revealElements.forEach(element => {
-            element.classList.add("reveal");
-            revealObserver.observe(element);
-        });
-
-    } else {
-        revealElements.forEach(element => {
-            element.classList.add("visible");
-        });
-    }
-
-    /* =========================================
-       18. BACK TO TOP BUTTON
-    ========================================= */
-
-    if (!document.getElementById("back-to-top")) {
-        const backToTop =
-            document.createElement("button");
-
-        backToTop.id = "back-to-top";
-        backToTop.type = "button";
-        backToTop.textContent = "↑";
-
-        backToTop.setAttribute(
-            "aria-label",
-            "بازگشت به بالا"
-        );
-
-        backToTop.style.cssText = `
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            border: 1px solid rgba(0,225,255,.5);
-            background: rgba(0,20,50,.8);
-            color: white;
-            font-size: 25px;
-            cursor: pointer;
-            z-index: 999;
-            display: none;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 0 15px rgba(0,225,255,.3);
-        `;
-
-        document.body.appendChild(backToTop);
-
-        window.addEventListener("scroll", function () {
-            backToTop.style.display =
-                window.scrollY > 350 ? "block" : "none";
-        });
-
-        backToTop.addEventListener("click", function () {
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-        });
-    }
-
-    /* =========================================
-       19. ACTIVE NAVIGATION LINK
-    ========================================= */
-
-    const currentPage =
-        location.pathname.split("/").pop() || "index.html";
-
-    document.querySelectorAll(".nav-links a").forEach(link => {
-        const linkPage = link.getAttribute("href");
-
-        if (linkPage === currentPage) {
-            link.classList.add("active");
-        } else {
-            link.classList.remove("active");
-        }
     });
+    </script>
 
-    console.log(
-        "SanaDemo Advanced System Loaded Successfully 🚀"
-    );
-});
+</body>
+</html>
