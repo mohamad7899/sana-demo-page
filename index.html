@@ -264,6 +264,7 @@
 .sd-ai-bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00e5ff,#7655ff)}
 .sd-ai-bar-fill.upload{background:linear-gradient(90deg,#ff3cac,#7655ff)}
 .sd-ai-recommendations{padding-right:20px;line-height:2}
+.sd-incomplete-run{opacity:.62}.sd-ai-chart-row.sd-incomplete-run .sd-ai-bar-fill{background:repeating-linear-gradient(135deg,#9aa3b5 0 5px,#596273 5px 10px)}
 .sd-ai-disclaimer{margin-top:14px;color:var(--muted,#aab4d0);font-size:.78rem;line-height:1.9}
 @media(max-width:650px){.sd-ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-ai-network{padding:14px}.sd-ai-chart-row{grid-template-columns:55px 1fr}}
 </style>
@@ -742,86 +743,121 @@
                     results.push(result);
                 }
 
-                const downloads = results.map(r => Number(r.download));
-                const uploads = results.map(r => Number(r.upload));
-                const pings = results.map(r => r.ping).filter(Number.isFinite);
-                const jitters = results.map(r => r.jitter).filter(Number.isFinite);
+                // Only fully completed rounds are eligible for summary statistics and scoring.
+                const isCompleteRound = r =>
+                    !r.aborted &&
+                    Number.isFinite(Number(r.download)) &&
+                    Number.isFinite(Number(r.upload)) &&
+                    Number.isFinite(r.ping) &&
+                    Number.isFinite(r.jitter) &&
+                    r.downloadSamples > 0 &&
+                    r.uploadSamples > 0;
+                const validRuns = results.filter(isCompleteRound);
+                const fullRuns = validRuns.length;
+                const partialRuns = results.length - fullRuns;
+                const downloads = validRuns.map(r => Number(r.download));
+                const uploads = validRuns.map(r => Number(r.upload));
+                const pings = validRuns.map(r => r.ping);
+                const jitters = validRuns.map(r => r.jitter);
 
-                downloadBox.textContent = fmt(median(downloads));
-                uploadBox.textContent = fmt(median(uploads));
-                pingBox.textContent = fmt(median(pings)) + " ms";
-                jitterBox.textContent = fmt(median(jitters)) + " ms";
+                const displayMetric = (value, suffix = "") =>
+                    Number.isFinite(value) ? fmt(value) + suffix : "داده معتبر کافی نیست";
+                downloadBox.textContent = displayMetric(median(downloads));
+                uploadBox.textContent = displayMetric(median(uploads));
+                pingBox.textContent = displayMetric(median(pings), " ms");
+                jitterBox.textContent = displayMetric(median(jitters), " ms");
 
-                $("sd-download-median").textContent = fmt(median(downloads)) + " Mbps";
-                $("sd-upload-median").textContent = fmt(median(uploads)) + " Mbps";
-                $("sd-download-std").textContent = fmt(stddev(downloads)) + " Mbps";
-                $("sd-upload-std").textContent = fmt(stddev(uploads)) + " Mbps";
-                $("sd-download-range").textContent = range(downloads);
-                $("sd-upload-range").textContent = range(uploads);
+                $("sd-download-median").textContent = displayMetric(median(downloads), " Mbps");
+                $("sd-upload-median").textContent = displayMetric(median(uploads), " Mbps");
+                $("sd-download-std").textContent = displayMetric(stddev(downloads), " Mbps");
+                $("sd-upload-std").textContent = displayMetric(stddev(uploads), " Mbps");
+                $("sd-download-range").textContent = downloads.length ? range(downloads) : "—";
+                $("sd-upload-range").textContent = uploads.length ? range(uploads) : "—";
 
                 $("sd-precision-rows").replaceChildren(...results.map((r, i) => {
                     const tr = document.createElement("tr");
-                    [String(i+1), fmt(Number(r.download)), fmt(Number(r.upload)), fmt(r.ping)].forEach(value => {
+                    const stage = isCompleteRound(r) ? "مرحله " + (i + 1) : "مرحله " + (i + 1) + " (ناقص)";
+                    [stage, fmt(Number(r.download)), fmt(Number(r.upload)), fmt(r.ping)].forEach(value => {
                         const td = document.createElement("td");
                         td.textContent = value;
                         tr.appendChild(td);
                     });
+                    if (!isCompleteRound(r)) tr.classList.add("sd-incomplete-run");
                     return tr;
                 }));
 
-                const fullRuns = results.filter(r =>
-                    Number.isFinite(Number(r.download)) &&
-                    Number.isFinite(Number(r.upload)) &&
-                    r.downloadSamples > 0 &&
-                    r.uploadSamples > 0 &&
-                    !r.aborted
-                ).length;
                 const uploadSamples = results.reduce((sum, r) => sum + r.uploadSamples, 0);
                 const downloadSamples = results.reduce((sum, r) => sum + r.downloadSamples, 0);
-                const partialRuns = results.length - fullRuns;
                 const runDiagnostics = results.map((r, i) => {
                     const errorText = r.errors.length ? "؛ خطا: " + r.errors.slice(0, 2).join(", ") : "";
-                    const runState = r.aborted ? "؛ ناقص (توقف خودکار)" :
-                        (Number.isFinite(Number(r.download)) && Number.isFinite(Number(r.upload)) && r.downloadSamples > 0 && r.uploadSamples > 0 ? "؛ کامل" : "؛ ناقص");
+                    const runState = isCompleteRound(r) ? "؛ کامل و قابل استفاده در تحلیل" :
+                        (r.aborted ? "؛ ناقص (توقف خودکار)" : "؛ ناقص یا فاقد داده کامل");
                     const durationText = Number.isFinite(r.duration) ? "؛ مدت " + (r.duration / 1000).toFixed(1) + " ثانیه" : "";
                     return "مرحله " + (i + 1) + ": دانلود " + r.downloadSamples + " نمونه، آپلود " + r.uploadSamples + " نمونه" + runState + durationText + errorText;
                 }).join(" | ");
                 setStatus(
-                    "اجرای کاملِ بدون توقف: " + fullRuns + " از ۳. اجراهای ناقص یا متوقف‌شده: " + partialRuns +
-                    ". مجموع نمونه‌ها: دانلود " + downloadSamples + "، آپلود " + uploadSamples + ". " + runDiagnostics,
+                    "اجراهای کامل و قابل استفاده در تحلیل: " + fullRuns + " از ۳. اجراهای ناقص و کنارگذاشته‌شده از تحلیل: " + partialRuns +
+                    ". مجموع نمونه‌های دریافت‌شده (شامل اجراهای ناقص): دانلود " + downloadSamples + "، آپلود " + uploadSamples + ". " + runDiagnostics,
                     100
                 );
-                // Rule-based network diagnostics: explainable heuristics, not an external AI model.
-                const latency = median(pings);
-                const jitter = median(jitters);
-                const downloadCv = Number.isFinite(stddev(downloads)) && median(downloads) > 0 ? stddev(downloads) / median(downloads) : 1;
-                const uploadCv = Number.isFinite(stddev(uploads)) && median(uploads) > 0 ? stddev(uploads) / median(uploads) : 1;
-                const clampScore = value => Math.max(0, Math.min(100, Math.round(value)));
-                const latencyScore = Number.isFinite(latency) ? clampScore(100 * Math.exp(-Math.max(0, latency) / 300)) : 0;
-                const jitterScore = Number.isFinite(jitter) ? clampScore(100 * Math.exp(-Math.max(0, jitter) / 100)) : 0;
-                const downloadStability = clampScore(100 * Math.exp(-downloadCv));
-                const uploadStability = clampScore(100 * Math.exp(-uploadCv));
-                const stabilityScore = clampScore(latencyScore * 0.30 + jitterScore * 0.35 + downloadStability * 0.175 + uploadStability * 0.175);
-                $("sd-ai-score").textContent = stabilityScore;
-                $("sd-ai-latency").textContent = latencyScore + " / 100";
-                $("sd-ai-jitter").textContent = jitterScore + " / 100";
-                $("sd-ai-download-stability").textContent = downloadStability + " / 100";
-                $("sd-ai-upload-stability").textContent = uploadStability + " / 100";
 
-                let verdict = "اتصال ناپایدار";
-                if (stabilityScore >= 80) verdict = "اتصال پایدار";
-                else if (stabilityScore >= 60) verdict = "اتصال نسبتاً پایدار";
-                else if (stabilityScore >= 40) verdict = "اتصال با نوسان محسوس";
-                $("sd-ai-verdict").textContent = verdict + " — امتیاز " + stabilityScore + " از ۱۰۰";
+                // Rule-based diagnostics use only complete rounds. Fewer than two rounds are insufficient for a stability score.
+                const recommendations = [];
+                let downloadCv = NaN;
+                let uploadCv = NaN;
+                if (fullRuns >= 2) {
+                    const latency = median(pings);
+                    const jitter = median(jitters);
+                    downloadCv = median(downloads) > 0 ? stddev(downloads) / median(downloads) : 1;
+                    uploadCv = median(uploads) > 0 ? stddev(uploads) / median(uploads) : 1;
+                    const clampScore = value => Math.max(0, Math.min(100, Math.round(value)));
+                    const latencyScore = clampScore(100 * Math.exp(-Math.max(0, latency) / 300));
+                    const jitterScore = clampScore(100 * Math.exp(-Math.max(0, jitter) / 100));
+                    const downloadStability = clampScore(100 * Math.exp(-downloadCv));
+                    const uploadStability = clampScore(100 * Math.exp(-uploadCv));
+                    const stabilityScore = clampScore(latencyScore * 0.30 + jitterScore * 0.35 + downloadStability * 0.175 + uploadStability * 0.175);
+                    $("sd-ai-score").textContent = stabilityScore;
+                    $("sd-ai-latency").textContent = latencyScore + " / 100";
+                    $("sd-ai-jitter").textContent = jitterScore + " / 100";
+                    $("sd-ai-download-stability").textContent = downloadStability + " / 100";
+                    $("sd-ai-upload-stability").textContent = uploadStability + " / 100";
+
+                    let verdict = "اتصال ناپایدار";
+                    if (stabilityScore >= 80) verdict = "اتصال پایدار";
+                    else if (stabilityScore >= 60) verdict = "اتصال نسبتاً پایدار";
+                    else if (stabilityScore >= 40) verdict = "اتصال با نوسان محسوس";
+                    const scoreLabel = fullRuns === 3 ? "امتیاز" : "امتیاز موقت بر اساس " + fullRuns + " اجرای کامل";
+                    $("sd-ai-verdict").textContent = verdict + " — " + scoreLabel + ": " + stabilityScore + " از ۱۰۰";
+                    const scoreCaption = document.querySelector(".sd-ai-score-wrap span");
+                    if (scoreCaption) scoreCaption.textContent = fullRuns === 3 ? "امتیاز پایداری از ۱۰۰" : "امتیاز موقت؛ کمتر از ۳ اجرای کامل";
+
+                    if (latency > 150) recommendations.push("پینگِ اجراهای کامل بالاست؛ مسیر تا سرور آزمایش می‌تواند روی تأخیر اثر بگذارد.");
+                    if (jitter > 30) recommendations.push("Jitter زیاد است؛ فعالیت‌های پس‌زمینه را متوقف کن و در شرایط ثابت دوباره آزمایش کن.");
+                    if (downloadCv > 0.25 || uploadCv > 0.25) recommendations.push("سرعت بین اجراهای کامل نوسان دارد؛ در صورت امکان اتصال کابلی یا فاصله کمتر از روتر را مقایسه کن.");
+                    if (median(downloads) < 5) recommendations.push("سرعت دانلود اندازه‌گیری‌شده پایین است؛ وضعیت بسته اینترنت و محدودیت‌های شبکه را بررسی کن.");
+                    if (median(uploads) < 2) recommendations.push("سرعت آپلود اندازه‌گیری‌شده پایین است؛ برنامه‌های همگام‌سازی و ارسال فایل در پس‌زمینه را بررسی کن.");
+                } else {
+                    $("sd-ai-score").textContent = "—";
+                    $("sd-ai-latency").textContent = "داده ناکافی";
+                    $("sd-ai-jitter").textContent = "داده ناکافی";
+                    $("sd-ai-download-stability").textContent = "داده ناکافی";
+                    $("sd-ai-upload-stability").textContent = "داده ناکافی";
+                    $("sd-ai-verdict").textContent = "امتیاز پایداری محاسبه نشد؛ حداقل دو اجرای کامل لازم است.";
+                    const scoreCaption = document.querySelector(".sd-ai-score-wrap span");
+                    if (scoreCaption) scoreCaption.textContent = "منتظر حداقل ۲ اجرای کامل";
+                    recommendations.push("برای محاسبه امتیاز، تست را دوباره اجرا کن تا دست‌کم دو مرحله کامل شامل Download، Upload، Ping و Jitter ثبت شود.");
+                }
+                if (partialRuns > 0) recommendations.push(partialRuns + " اجرای ناقص از آمار و امتیاز پایداری کنار گذاشته شد؛ برای نتیجه مطمئن‌تر هر سه اجرا را کامل کن.");
 
                 const chart = $("sd-ai-chart");
-                const maxSpeed = Math.max(0.1, ...downloads.filter(Number.isFinite), ...uploads.filter(Number.isFinite));
+                const maxSpeed = Math.max(0.1, ...results.flatMap(r => [Number(r.download), Number(r.upload)]).filter(Number.isFinite));
                 chart.replaceChildren(...results.map((r, i) => {
+                    const complete = isCompleteRound(r);
                     const row = document.createElement("div");
-                    row.className = "sd-ai-chart-row";
+                    row.className = "sd-ai-chart-row" + (complete ? "" : " sd-incomplete-run");
                     const label = document.createElement("span");
                     label.className = "sd-ai-chart-label";
-                    label.textContent = "مرحله " + (i + 1);
+                    label.textContent = "مرحله " + (i + 1) + (complete ? "" : " • ناقص");
                     const bars = document.createElement("div");
                     bars.className = "sd-ai-bars";
                     [["دانلود", Number(r.download), "download"], ["آپلود", Number(r.upload), "upload"]].forEach(([name, value, kind]) => {
@@ -844,12 +880,6 @@
                     return row;
                 }));
 
-                const recommendations = [];
-                if (Number.isFinite(latency) && latency > 150) recommendations.push("پینگ بالاست؛ اگر امکان دارد از نزدیک‌ترین سرور یا منطقه سرویس استفاده کن.");
-                if (Number.isFinite(jitter) && jitter > 30) recommendations.push("Jitter زیاد است؛ دانلودهای پس‌زمینه و تماس‌ها/استریم‌های هم‌زمان را متوقف و دوباره آزمایش کن.");
-                if (downloadCv > 0.25 || uploadCv > 0.25) recommendations.push("سرعت بین اجراها نوسان دارد؛ یک بار با اتصال کابلی یا نزدیک‌تر به روتر مقایسه کن.");
-                if (Number.isFinite(median(downloads)) && median(downloads) < 5) recommendations.push("سرعت دانلود اندازه‌گیری‌شده پایین است؛ وضعیت بسته اینترنت و محدودیت‌های شبکه را بررسی کن.");
-                if (Number.isFinite(median(uploads)) && median(uploads) < 2) recommendations.push("سرعت آپلود اندازه‌گیری‌شده پایین است؛ برنامه‌های همگام‌سازی و ارسال فایل در پس‌زمینه را بررسی کن.");
                 if (!recommendations.length) recommendations.push("نتیجه فعلی مناسب به نظر می‌رسد؛ برای مقایسه، تست را در ساعت دیگری نیز اجرا کن.");
                 $("sd-ai-recommendations").replaceChildren(...recommendations.map(message => {
                     const li = document.createElement("li");
