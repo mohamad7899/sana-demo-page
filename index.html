@@ -626,10 +626,10 @@
                 measurements: [
                     { type: "latency", numPackets: 20 },
                     { type: "download", bytes: 100000, count: 6, bypassMinDuration: true },
+                    { type: "upload", bytes: 100000, count: 5, bypassMinDuration: true },
                     { type: "download", bytes: 1000000, count: 5 },
-                    { type: "download", bytes: 10000000, count: 2 },
-                    { type: "upload", bytes: 100000, count: 5 },
                     { type: "upload", bytes: 1000000, count: 4 },
+                    { type: "download", bytes: 10000000, count: 2 },
                     { type: "upload", bytes: 5000000, count: 2 }
                 ]
             });
@@ -650,6 +650,8 @@
                     upload: fmtMbps(results.getUploadBandwidth()),
                     ping: results.getUnloadedLatency(),
                     jitter: results.getUnloadedJitter(),
+                    downloadPoints: results.getDownloadBandwidthPoints(),
+                    uploadPoints: results.getUploadBandwidthPoints(),
                     downloadSamples: results.getDownloadBandwidthPoints().length,
                     uploadSamples: results.getUploadBandwidthPoints().length,
                     duration: results.getTotalDurationMs()
@@ -706,8 +708,16 @@
                     return tr;
                 }));
 
-                const goodRuns = results.filter(r => Number.isFinite(Number(r.download)) || Number.isFinite(Number(r.upload))).length;
-                setStatus("تست کامل شد: " + goodRuns + " اجرای معتبر از ۳ اجرا. مقادیر اصلی با میانه سه اجرا گزارش شده‌اند.", 100);
+                const fullRuns = results.filter(r => Number.isFinite(Number(r.download)) && Number.isFinite(Number(r.upload))).length;
+                const uploadSamples = results.reduce((sum, r) => sum + r.uploadSamples, 0);
+                const downloadSamples = results.reduce((sum, r) => sum + r.downloadSamples, 0);
+                const partialRuns = results.length - fullRuns;
+                const runDiagnostics = results.map((r, i) => "مرحله " + (i + 1) + ": دانلود " + r.downloadSamples + " نمونه، آپلود " + r.uploadSamples + " نمونه").join(" | ");
+                setStatus(
+                    "اجرای کامل: " + fullRuns + " از ۳ (هر دو جهت موفق). اجراهای ناقص: " + partialRuns +
+                    ". مجموع نمونه‌ها: دانلود " + downloadSamples + "، آپلود " + uploadSamples + ". " + runDiagnostics,
+                    100
+                );
                 startButton.textContent = "↻ اجرای دوباره تست دقیق";
             } catch (error) {
                 console.error("SanaDemo Maximum Precision Test:", error);
