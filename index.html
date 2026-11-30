@@ -294,7 +294,7 @@
                 </div>
 
                 <p class="sd-speedtest-note">
-                    حالت دقیق سه اجرای مستقل با حجم نمونه‌گیری کاهش‌یافته انجام می‌دهد؛ حداکثر حجم داده خام برنامه‌ریزی‌شده حدود ۹٫۳ مگابایت است و ممکن است با سربار شبکه کمی بیشتر شود.
+                    حالت دقیق سه اجرای مستقل با حجم داده خام برنامه‌ریزی‌شده حدود ۱۲٫۳ مگابایت انجام می‌دهد؛ مصرف واقعی ممکن است با سربار و درخواست‌های ناموفق بیشتر شود.
                     نتایج آماری شامل میانه، میانگین، انحراف معیار و دامنه نمونه‌هاست؛ این‌ها شاخص تکرارپذیری‌اند، نه تضمین دقت آزمایشگاهی.
                     این نسخه از Cloudflare Edge استفاده می‌کند؛ مقایسه واقعی چند سرور مستقل به سرویس‌های تست و سرورهای جداگانه نیاز دارد.
                     Cloudflare ممکن است داده‌های اندازه‌گیری را برای آمار تجمیعی کیفیت اتصال جمع‌آوری کند.
@@ -612,10 +612,10 @@
             let settled = false;
             const timer = setTimeout(() => {
                 if (!settled) { settled = true; reject(new Error("زمان اجرای مرحله به پایان رسید.")); }
-            }, 105000);
+            }, 130000);
             const engine = new SpeedTest({
                 autoStart: false,
-                abortTestDuration: 60000,
+                abortTestDuration: 120000,
                 bandwidthFinishRequestDuration: 1200,
                 bandwidthMinRequestDuration: 10,
                 bandwidthPercentile: 0.9,
@@ -661,6 +661,7 @@
                     downloadSamples: results.getDownloadBandwidthPoints().length,
                     uploadSamples: results.getUploadBandwidthPoints().length,
                     errors: engine.__sdErrors || [],
+                    aborted: (engine.__sdErrors || []).some(message => /test aborted|exceeded aborttestduration/i.test(message)),
                     duration: results.getTotalDurationMs()
                 });
             };
@@ -715,16 +716,25 @@
                     return tr;
                 }));
 
-                const fullRuns = results.filter(r => Number.isFinite(Number(r.download)) && Number.isFinite(Number(r.upload))).length;
+                const fullRuns = results.filter(r =>
+                    Number.isFinite(Number(r.download)) &&
+                    Number.isFinite(Number(r.upload)) &&
+                    r.downloadSamples > 0 &&
+                    r.uploadSamples > 0 &&
+                    !r.aborted
+                ).length;
                 const uploadSamples = results.reduce((sum, r) => sum + r.uploadSamples, 0);
                 const downloadSamples = results.reduce((sum, r) => sum + r.downloadSamples, 0);
                 const partialRuns = results.length - fullRuns;
                 const runDiagnostics = results.map((r, i) => {
                     const errorText = r.errors.length ? "؛ خطا: " + r.errors.slice(0, 2).join(", ") : "";
-                    return "مرحله " + (i + 1) + ": دانلود " + r.downloadSamples + " نمونه، آپلود " + r.uploadSamples + " نمونه" + errorText;
+                    const runState = r.aborted ? "؛ ناقص (توقف خودکار)" :
+                        (Number.isFinite(Number(r.download)) && Number.isFinite(Number(r.upload)) && r.downloadSamples > 0 && r.uploadSamples > 0 ? "؛ کامل" : "؛ ناقص");
+                    const durationText = Number.isFinite(r.duration) ? "؛ مدت " + (r.duration / 1000).toFixed(1) + " ثانیه" : "";
+                    return "مرحله " + (i + 1) + ": دانلود " + r.downloadSamples + " نمونه، آپلود " + r.uploadSamples + " نمونه" + runState + durationText + errorText;
                 }).join(" | ");
                 setStatus(
-                    "اجرای کامل: " + fullRuns + " از ۳ (هر دو جهت موفق). اجراهای ناقص: " + partialRuns +
+                    "اجرای کاملِ بدون توقف: " + fullRuns + " از ۳. اجراهای ناقص یا متوقف‌شده: " + partialRuns +
                     ". مجموع نمونه‌ها: دانلود " + downloadSamples + "، آپلود " + uploadSamples + ". " + runDiagnostics,
                     100
                 );
