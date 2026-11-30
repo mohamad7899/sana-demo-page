@@ -40,7 +40,15 @@
         .sd-speedtest-progress{height:6px;max-width:520px;margin:10px auto 0;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden}
         .sd-speedtest-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#00d9f5,#8a68ff);transition:width .35s ease}
         .sd-speedtest-note{position:relative;margin:16px 0 0;color:#8798b9;font-size:10px;line-height:2;text-align:center}
-        @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}}
+        .sd-precision-panel{position:relative;margin-top:16px;padding:17px;border:1px solid rgba(118,85,255,.25);border-radius:17px;background:rgba(8,12,35,.58)}
+        .sd-precision-title{margin:0 0 12px;color:#c5b9ff;font-size:13px;font-weight:800}
+        .sd-precision-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+        .sd-precision-item{padding:11px 8px;border-radius:12px;background:rgba(255,255,255,.04);text-align:center;color:#9eaccb;font-size:10px}
+        .sd-precision-item strong{display:block;margin-top:6px;color:#f5f7ff;font-size:15px;direction:ltr;font-variant-numeric:tabular-nums}
+        .sd-precision-table{width:100%;margin-top:13px;border-collapse:collapse;font-size:11px;color:#aebbd7}
+        .sd-precision-table th,.sd-precision-table td{padding:9px 7px;border-bottom:1px solid rgba(255,255,255,.07);text-align:center}
+        .sd-precision-table th{color:#7feaff;font-weight:700}
+        @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}.sd-precision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     </style>
     <script src="script.js" defer></script>
@@ -264,15 +272,32 @@
                 </div>
 
                 <div class="sd-speedtest-actions">
-                    <button class="sd-speedtest-button" id="sd-speedtest-start" type="button">▶ شروع تست سرعت</button>
+                    <button class="sd-speedtest-button" id="sd-speedtest-start" type="button">▶ شروع تست دقیق ۳ مرحله‌ای</button>
                 </div>
                 <div class="sd-speedtest-status" id="sd-speedtest-status" role="status" aria-live="polite">برای شروع، دکمه تست سرعت را بزن.</div>
                 <div class="sd-speedtest-progress" aria-hidden="true"><span id="sd-speedtest-progress"></span></div>
 
+                <div class="sd-precision-panel" aria-live="polite">
+                    <h3 class="sd-precision-title">تحلیل آماری و تکرارپذیری</h3>
+                    <div class="sd-precision-grid">
+                        <div class="sd-precision-item">میانه سرعت دانلود<strong id="sd-download-median">—</strong></div>
+                        <div class="sd-precision-item">میانه سرعت آپلود<strong id="sd-upload-median">—</strong></div>
+                        <div class="sd-precision-item">انحراف معیار دانلود<strong id="sd-download-std">—</strong></div>
+                        <div class="sd-precision-item">انحراف معیار آپلود<strong id="sd-upload-std">—</strong></div>
+                        <div class="sd-precision-item">دامنه دانلود<strong id="sd-download-range">—</strong></div>
+                        <div class="sd-precision-item">دامنه آپلود<strong id="sd-upload-range">—</strong></div>
+                    </div>
+                    <table class="sd-precision-table">
+                        <thead><tr><th>مرحله</th><th>دانلود (Mbps)</th><th>آپلود (Mbps)</th><th>Ping (ms)</th></tr></thead>
+                        <tbody id="sd-precision-rows"><tr><td colspan="4">پس از اجرای تست، نتایج هر مرحله اینجا نمایش داده می‌شود.</td></tr></tbody>
+                    </table>
+                </div>
+
                 <p class="sd-speedtest-note">
-                    تست چندمرحله‌ای با سرورهای لبه Cloudflare انجام می‌شود و ممکن است حدود ۴۲ مگابایت داده جابه‌جا کند.
-                    نتایج به سرور انتخابی، شلوغی شبکه و Wi‑Fi وابسته‌اند و تضمین «دقت مطلق» نیستند.
-                    Cloudflare اعلام کرده داده‌های اندازه‌گیری پس از پایان برای آمار تجمیعی کیفیت اتصال جمع‌آوری می‌شوند.
+                    حالت دقیق سه اجرای مستقل انجام می‌دهد و ممکن است در مجموع حدود ۱۲۰ مگابایت داده جابه‌جا کند.
+                    نتایج آماری شامل میانه، میانگین، انحراف معیار و دامنه نمونه‌هاست؛ این‌ها شاخص تکرارپذیری‌اند، نه تضمین دقت آزمایشگاهی.
+                    این نسخه از Cloudflare Edge استفاده می‌کند؛ مقایسه واقعی چند سرور مستقل به سرویس‌های تست و سرورهای جداگانه نیاز دارد.
+                    Cloudflare ممکن است داده‌های اندازه‌گیری را برای آمار تجمیعی کیفیت اتصال جمع‌آوری کند.
                 </p>
             </div>
         </section>
@@ -542,121 +567,155 @@
     </script>
 
 
-    <!-- SanaDemo Speed Test Engine -->
+    <!-- SanaDemo Maximum Precision Speed Test Engine -->
     <script type="module">
     (() => {
-        const startButton = document.getElementById("sd-speedtest-start");
-        const statusBox = document.getElementById("sd-speedtest-status");
-        const progressBar = document.getElementById("sd-speedtest-progress");
-        const downloadBox = document.getElementById("sd-download-result");
-        const uploadBox = document.getElementById("sd-upload-result");
-        const pingBox = document.getElementById("sd-ping-result");
-        const jitterBox = document.getElementById("sd-jitter-result");
-
+        const $ = id => document.getElementById(id);
+        const startButton = $("sd-speedtest-start");
+        const statusBox = $("sd-speedtest-status");
+        const progressBar = $("sd-speedtest-progress");
+        const downloadBox = $("sd-download-result");
+        const uploadBox = $("sd-upload-result");
+        const pingBox = $("sd-ping-result");
+        const jitterBox = $("sd-jitter-result");
         if (!startButton || !statusBox || !progressBar) return;
 
         let running = false;
+        const rounds = 3;
+        const fmt = (n, digits = 3) => Number.isFinite(n) ? n.toFixed(digits) : "نامشخص";
+        const fmtMbps = bps => Number.isFinite(bps) && bps > 0 ? (bps / 1e6).toFixed(3) : NaN;
+        const median = values => {
+            const a = values.filter(Number.isFinite).slice().sort((x,y) => x-y);
+            if (!a.length) return NaN;
+            const m = Math.floor(a.length / 2);
+            return a.length % 2 ? a[m] : (a[m-1] + a[m]) / 2;
+        };
+        const mean = values => {
+            const a = values.filter(Number.isFinite);
+            return a.length ? a.reduce((s,v) => s+v, 0) / a.length : NaN;
+        };
+        const stddev = values => {
+            const a = values.filter(Number.isFinite);
+            if (a.length < 2) return NaN;
+            const avg = mean(a);
+            return Math.sqrt(a.reduce((s,v) => s + (v-avg) ** 2, 0) / (a.length - 1));
+        };
+        const range = values => {
+            const a = values.filter(Number.isFinite);
+            return a.length ? Math.min(...a).toFixed(3) + "–" + Math.max(...a).toFixed(3) : "نامشخص";
+        };
         const setStatus = (message, progress) => {
             statusBox.textContent = message;
-            if (Number.isFinite(progress)) {
-                progressBar.style.width = Math.max(0, Math.min(100, progress)) + "%";
+            if (Number.isFinite(progress)) progressBar.style.width = Math.max(0, Math.min(100, progress)) + "%";
+        };
+        const runOneRound = (SpeedTest, roundNumber) => new Promise((resolve, reject) => {
+            let settled = false;
+            const timer = setTimeout(() => {
+                if (!settled) { settled = true; reject(new Error("زمان اجرای مرحله به پایان رسید.")); }
+            }, 105000);
+            const engine = new SpeedTest({
+                autoStart: false,
+                abortTestDuration: 90000,
+                bandwidthFinishRequestDuration: 1200,
+                bandwidthMinRequestDuration: 10,
+                bandwidthPercentile: 0.9,
+                latencyPercentile: 0.5,
+                measureDownloadLoadedLatency: true,
+                measureUploadLoadedLatency: true,
+                loadedLatencyThrottle: 400,
+                measurements: [
+                    { type: "latency", numPackets: 20 },
+                    { type: "download", bytes: 100000, count: 6, bypassMinDuration: true },
+                    { type: "download", bytes: 1000000, count: 5 },
+                    { type: "download", bytes: 10000000, count: 2 },
+                    { type: "upload", bytes: 100000, count: 5 },
+                    { type: "upload", bytes: 1000000, count: 4 },
+                    { type: "upload", bytes: 5000000, count: 2 }
+                ]
+            });
+            engine.onResultsChange = event => {
+                const type = event && event.type;
+                const base = (roundNumber - 1) * 30;
+                if (type === "latency") setStatus("مرحله " + roundNumber + " از ۳: سنجش Ping و پایداری…", base + 5);
+                else if (type === "download") setStatus("مرحله " + roundNumber + " از ۳: سنجش دانلود…", base + 14);
+                else if (type === "upload") setStatus("مرحله " + roundNumber + " از ۳: سنجش آپلود…", base + 23);
+            };
+            engine.onError = (message, code) => console.warn("SanaDemo test warning:", message, code || "");
+            engine.onFinish = results => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve({
+                    download: fmtMbps(results.getDownloadBandwidth()),
+                    upload: fmtMbps(results.getUploadBandwidth()),
+                    ping: results.getUnloadedLatency(),
+                    jitter: results.getUnloadedJitter(),
+                    downloadSamples: results.getDownloadBandwidthPoints().length,
+                    uploadSamples: results.getUploadBandwidthPoints().length,
+                    duration: results.getTotalDurationMs()
+                });
+            };
+            try { engine.play(); } catch (error) {
+                if (!settled) { settled = true; clearTimeout(timer); reject(error); }
             }
-        };
-        const formatMbps = bps => {
-            if (!Number.isFinite(bps) || bps <= 0) return "نامشخص";
-            const value = bps / 1000000;
-            return value.toFixed(3);
-        };
-        const formatMs = value => Number.isFinite(value) && value >= 0 ? value.toFixed(3) + " ms" : "نامشخص";
+        });
 
         startButton.addEventListener("click", async () => {
             if (running) return;
             running = true;
             startButton.disabled = true;
-            startButton.textContent = "در حال اندازه‌گیری…";
-            downloadBox.textContent = "…";
-            uploadBox.textContent = "…";
-            pingBox.textContent = "…";
-            jitterBox.textContent = "…";
-            setStatus("در حال آماده‌سازی موتور تست…", 3);
+            startButton.textContent = "در حال اجرای ۳ مرحله…";
+            [downloadBox, uploadBox, pingBox, jitterBox].forEach(el => { if (el) el.textContent = "…"; });
+            setStatus("در حال بارگذاری موتور تست؛ سه اجرای مستقل آغاز می‌شود.", 2);
 
             try {
                 const module = await import("https://esm.sh/@cloudflare/speedtest@1.17.0");
                 const SpeedTest = module.default;
-                if (typeof SpeedTest !== "function") {
-                    throw new Error("بارگذاری موتور تست ناموفق بود.");
+                if (typeof SpeedTest !== "function") throw new Error("موتور تست بارگذاری نشد.");
+
+                const results = [];
+                for (let i = 1; i <= rounds; i++) {
+                    const result = await runOneRound(SpeedTest, i);
+                    results.push(result);
                 }
 
-                const engine = new SpeedTest({
-                    autoStart: false,
-                    abortTestDuration: 90000,
-                    bandwidthFinishRequestDuration: 1200,
-                    bandwidthMinRequestDuration: 10,
-                    bandwidthPercentile: 0.9,
-                    latencyPercentile: 0.5,
-                    measureDownloadLoadedLatency: true,
-                    measureUploadLoadedLatency: true,
-                    loadedLatencyThrottle: 400,
-                    measurements: [
-                        { type: "latency", numPackets: 20 },
-                        { type: "download", bytes: 100000, count: 6, bypassMinDuration: true },
-                        { type: "download", bytes: 1000000, count: 5 },
-                        { type: "download", bytes: 10000000, count: 2 },
-                        { type: "upload", bytes: 100000, count: 5 },
-                        { type: "upload", bytes: 1000000, count: 4 },
-                        { type: "upload", bytes: 5000000, count: 2 }
-                    ]
-                });
+                const downloads = results.map(r => Number(r.download));
+                const uploads = results.map(r => Number(r.upload));
+                const pings = results.map(r => r.ping).filter(Number.isFinite);
+                const jitters = results.map(r => r.jitter).filter(Number.isFinite);
 
-                engine.onResultsChange = event => {
-                    const type = event && event.type;
-                    if (type === "latency") setStatus("در حال اندازه‌گیری پینگ و پایداری اتصال…", 18);
-                    else if (type === "download") setStatus("در حال سنجش سرعت دانلود با دریافت داده واقعی…", 42);
-                    else if (type === "upload") setStatus("در حال سنجش سرعت آپلود با ارسال داده واقعی…", 72);
-                };
+                downloadBox.textContent = fmt(median(downloads));
+                uploadBox.textContent = fmt(median(uploads));
+                pingBox.textContent = fmt(median(pings)) + " ms";
+                jitterBox.textContent = fmt(median(jitters)) + " ms";
 
-                engine.onError = (message, code) => {
-                    console.warn("SanaDemo Speed Test:", message, code || "");
-                    setStatus("بخشی از نمونه‌ها قابل‌اندازه‌گیری نبود؛ نتیجه بر اساس نمونه‌های معتبر محاسبه می‌شود.", 82);
-                };
+                $("sd-download-median").textContent = fmt(median(downloads)) + " Mbps";
+                $("sd-upload-median").textContent = fmt(median(uploads)) + " Mbps";
+                $("sd-download-std").textContent = fmt(stddev(downloads)) + " Mbps";
+                $("sd-upload-std").textContent = fmt(stddev(uploads)) + " Mbps";
+                $("sd-download-range").textContent = range(downloads);
+                $("sd-upload-range").textContent = range(uploads);
 
-                engine.onFinish = results => {
-                    const download = results.getDownloadBandwidth();
-                    const upload = results.getUploadBandwidth();
-                    const ping = results.getUnloadedLatency();
-                    const jitter = results.getUnloadedJitter();
-                    const downloadSamples = results.getDownloadBandwidthPoints().length;
-                    const uploadSamples = results.getUploadBandwidthPoints().length;
-                    const duration = results.getTotalDurationMs();
+                $("sd-precision-rows").replaceChildren(...results.map((r, i) => {
+                    const tr = document.createElement("tr");
+                    [String(i+1), fmt(Number(r.download)), fmt(Number(r.upload)), fmt(r.ping)].forEach(value => {
+                        const td = document.createElement("td");
+                        td.textContent = value;
+                        tr.appendChild(td);
+                    });
+                    return tr;
+                }));
 
-                    downloadBox.textContent = formatMbps(download);
-                    uploadBox.textContent = formatMbps(upload);
-                    pingBox.textContent = formatMs(ping);
-                    jitterBox.textContent = formatMs(jitter);
-
-                    const hasBandwidth = Number.isFinite(download) || Number.isFinite(upload);
-                    const sampleInfo = "نمونه معتبر: دانلود " + downloadSamples +
-                        "، آپلود " + uploadSamples +
-                        " • مدت تست: " + (Number.isFinite(duration) ? (duration / 1000).toFixed(1) + " ثانیه" : "نامشخص");
-                    setStatus(
-                        (hasBandwidth
-                            ? "تست تمام شد؛ برای نتیجه قابل‌اتکاتر، در شرایط شبکه ثابت دوباره آزمایش کن. "
-                            : "تست پایان یافت اما نمونه کافی برای محاسبه سرعت دریافت نشد. دوباره تلاش کن. ") +
-                            sampleInfo,
-                        100
-                    );
-                    startButton.disabled = false;
-                    startButton.textContent = "↻ اجرای دوباره تست";
-                    running = false;
-                };
-
-                engine.play();
+                const goodRuns = results.filter(r => Number.isFinite(Number(r.download)) || Number.isFinite(Number(r.upload))).length;
+                setStatus("تست کامل شد: " + goodRuns + " اجرای معتبر از ۳ اجرا. مقادیر اصلی با میانه سه اجرا گزارش شده‌اند.", 100);
+                startButton.textContent = "↻ اجرای دوباره تست دقیق";
             } catch (error) {
-                console.error("SanaDemo Speed Test Error:", error);
-                setStatus("اجرای تست ممکن نشد. اتصال اینترنت و دسترسی به سرویس تست را بررسی کن.", 0);
-                startButton.disabled = false;
+                console.error("SanaDemo Maximum Precision Test:", error);
+                setStatus("تست کامل نشد: " + (error && error.message ? error.message : "خطای نامشخص") + "؛ اتصال را بررسی و دوباره امتحان کن.", 0);
                 startButton.textContent = "تلاش دوباره";
+            } finally {
                 running = false;
+                startButton.disabled = false;
             }
         });
     })();
