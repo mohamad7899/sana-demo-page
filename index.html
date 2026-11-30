@@ -241,7 +241,34 @@
         </section>
 
 
-        <!-- Real Internet Speed Test -->
+    <style>
+.sd-ai-network{margin-top:22px;padding:20px;border:1px solid rgba(0,229,255,.22);border-radius:18px;background:linear-gradient(145deg,rgba(0,229,255,.055),rgba(118,85,255,.07))}
+.sd-ai-network-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sd-ai-subtitle{margin:6px 0;color:var(--muted,#aab4d0);font-size:.9rem}
+.sd-ai-score-wrap{min-width:118px;text-align:center;padding:12px;border:1px solid rgba(0,229,255,.3);border-radius:14px}
+.sd-ai-score-wrap strong{display:block;font-size:2rem;color:var(--primary,#00e5ff)}
+.sd-ai-score-wrap span,.sd-ai-item span{display:block;font-size:.78rem;color:var(--muted,#aab4d0)}
+.sd-ai-verdict{margin:16px 0;padding:13px;border-radius:12px;background:rgba(0,229,255,.09);font-weight:700}
+.sd-ai-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sd-ai-item{padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:12px}
+.sd-ai-item strong{display:block;margin-top:6px}
+.sd-ai-chart-title{margin:20px 0 10px;font-size:1rem}
+.sd-ai-chart{display:grid;gap:12px}
+.sd-ai-chart-row{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center}
+.sd-ai-chart-label{font-size:.85rem}
+.sd-ai-bars{display:grid;gap:7px}
+.sd-ai-bar-line{display:grid;grid-template-columns:55px minmax(40px,1fr) 62px;gap:8px;align-items:center}
+.sd-ai-bar-line small{color:var(--muted,#aab4d0)}
+.sd-ai-bar-line b{font-size:.78rem;text-align:left;font-variant-numeric:tabular-nums}
+.sd-ai-bar-track{height:9px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}
+.sd-ai-bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00e5ff,#7655ff)}
+.sd-ai-bar-fill.upload{background:linear-gradient(90deg,#ff3cac,#7655ff)}
+.sd-ai-recommendations{padding-right:20px;line-height:2}
+.sd-ai-disclaimer{margin-top:14px;color:var(--muted,#aab4d0);font-size:.78rem;line-height:1.9}
+@media(max-width:650px){.sd-ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-ai-network{padding:14px}.sd-ai-chart-row{grid-template-columns:55px 1fr}}
+</style>
+
+    <!-- Real Internet Speed Test -->
         <section class="sd-speedtest-section" id="speed-test" aria-labelledby="sd-speedtest-title">
             <div class="sd-speedtest-card">
                 <div class="sd-speedtest-head">
@@ -291,6 +318,32 @@
                         <thead><tr><th>مرحله</th><th>دانلود (Mbps)</th><th>آپلود (Mbps)</th><th>Ping (ms)</th></tr></thead>
                         <tbody id="sd-precision-rows"><tr><td colspan="4">پس از اجرای تست، نتایج هر مرحله اینجا نمایش داده می‌شود.</td></tr></tbody>
                     </table>
+
+                    <section class="sd-ai-network" id="sd-ai-network" aria-live="polite">
+                        <div class="sd-ai-network-head">
+                            <div>
+                                <span class="sd-speedtest-kicker">SANademo • SMART DIAGNOSTICS</span>
+                                <h3 class="sd-precision-title">تحلیل هوشمند وضعیت اتصال</h3>
+                                <p class="sd-ai-subtitle">ارزیابی قاعده‌محور بر اساس پینگ، Jitter و ثبات نتایج همین سه اجرا</p>
+                            </div>
+                            <div class="sd-ai-score-wrap">
+                                <strong id="sd-ai-score">—</strong>
+                                <span>امتیاز پایداری از ۱۰۰</span>
+                            </div>
+                        </div>
+                        <div class="sd-ai-verdict" id="sd-ai-verdict">پس از تکمیل تست، وضعیت اتصال تحلیل می‌شود.</div>
+                        <div class="sd-ai-grid">
+                            <article class="sd-ai-item"><span>کیفیت تأخیر</span><strong id="sd-ai-latency">—</strong></article>
+                            <article class="sd-ai-item"><span>ثبات پینگ</span><strong id="sd-ai-jitter">—</strong></article>
+                            <article class="sd-ai-item"><span>تکرارپذیری دانلود</span><strong id="sd-ai-download-stability">—</strong></article>
+                            <article class="sd-ai-item"><span>تکرارپذیری آپلود</span><strong id="sd-ai-upload-stability">—</strong></article>
+                        </div>
+                        <h4 class="sd-ai-chart-title">مقایسه سرعت در سه مرحله (Mbps)</h4>
+                        <div class="sd-ai-chart" id="sd-ai-chart"><p>نمودار پس از اجرای تست نمایش داده می‌شود.</p></div>
+                        <h4 class="sd-ai-chart-title">پیشنهادهای متناسب با نتیجه</h4>
+                        <ul class="sd-ai-recommendations" id="sd-ai-recommendations"><li>ابتدا تست سه‌مرحله‌ای را اجرا کن.</li></ul>
+                        <p class="sd-ai-disclaimer">این تحلیل با قواعد شفاف و داده‌های همین تست محاسبه می‌شود؛ مدل هوش مصنوعی ابری یا تشخیص قطعی علت مشکل نیست. امتیاز، شاخص تقریبی پایداری همین نوبت است و معیار رسمی اپراتور محسوب نمی‌شود.</p>
+                    </section>
                 </div>
 
                 <p class="sd-speedtest-note">
@@ -738,6 +791,72 @@
                     ". مجموع نمونه‌ها: دانلود " + downloadSamples + "، آپلود " + uploadSamples + ". " + runDiagnostics,
                     100
                 );
+                // Rule-based network diagnostics: explainable heuristics, not an external AI model.
+                const latency = median(pings);
+                const jitter = median(jitters);
+                const downloadCv = Number.isFinite(stddev(downloads)) && median(downloads) > 0 ? stddev(downloads) / median(downloads) : 1;
+                const uploadCv = Number.isFinite(stddev(uploads)) && median(uploads) > 0 ? stddev(uploads) / median(uploads) : 1;
+                const clampScore = value => Math.max(0, Math.min(100, Math.round(value)));
+                const latencyScore = Number.isFinite(latency) ? clampScore(100 * Math.exp(-Math.max(0, latency) / 300)) : 0;
+                const jitterScore = Number.isFinite(jitter) ? clampScore(100 * Math.exp(-Math.max(0, jitter) / 100)) : 0;
+                const downloadStability = clampScore(100 * Math.exp(-downloadCv));
+                const uploadStability = clampScore(100 * Math.exp(-uploadCv));
+                const stabilityScore = clampScore(latencyScore * 0.30 + jitterScore * 0.35 + downloadStability * 0.175 + uploadStability * 0.175);
+                $("sd-ai-score").textContent = stabilityScore;
+                $("sd-ai-latency").textContent = latencyScore + " / 100";
+                $("sd-ai-jitter").textContent = jitterScore + " / 100";
+                $("sd-ai-download-stability").textContent = downloadStability + " / 100";
+                $("sd-ai-upload-stability").textContent = uploadStability + " / 100";
+
+                let verdict = "اتصال ناپایدار";
+                if (stabilityScore >= 80) verdict = "اتصال پایدار";
+                else if (stabilityScore >= 60) verdict = "اتصال نسبتاً پایدار";
+                else if (stabilityScore >= 40) verdict = "اتصال با نوسان محسوس";
+                $("sd-ai-verdict").textContent = verdict + " — امتیاز " + stabilityScore + " از ۱۰۰";
+
+                const chart = $("sd-ai-chart");
+                const maxSpeed = Math.max(0.1, ...downloads.filter(Number.isFinite), ...uploads.filter(Number.isFinite));
+                chart.replaceChildren(...results.map((r, i) => {
+                    const row = document.createElement("div");
+                    row.className = "sd-ai-chart-row";
+                    const label = document.createElement("span");
+                    label.className = "sd-ai-chart-label";
+                    label.textContent = "مرحله " + (i + 1);
+                    const bars = document.createElement("div");
+                    bars.className = "sd-ai-bars";
+                    [["دانلود", Number(r.download), "download"], ["آپلود", Number(r.upload), "upload"]].forEach(([name, value, kind]) => {
+                        const line = document.createElement("div");
+                        line.className = "sd-ai-bar-line";
+                        const nameEl = document.createElement("small");
+                        nameEl.textContent = name;
+                        const track = document.createElement("div");
+                        track.className = "sd-ai-bar-track";
+                        const fill = document.createElement("span");
+                        fill.className = "sd-ai-bar-fill " + kind;
+                        fill.style.width = (Number.isFinite(value) ? Math.max(0, value / maxSpeed * 100) : 0) + "%";
+                        track.appendChild(fill);
+                        const valueEl = document.createElement("b");
+                        valueEl.textContent = Number.isFinite(value) ? value.toFixed(3) : "—";
+                        line.append(nameEl, track, valueEl);
+                        bars.appendChild(line);
+                    });
+                    row.append(label, bars);
+                    return row;
+                }));
+
+                const recommendations = [];
+                if (Number.isFinite(latency) && latency > 150) recommendations.push("پینگ بالاست؛ اگر امکان دارد از نزدیک‌ترین سرور یا منطقه سرویس استفاده کن.");
+                if (Number.isFinite(jitter) && jitter > 30) recommendations.push("Jitter زیاد است؛ دانلودهای پس‌زمینه و تماس‌ها/استریم‌های هم‌زمان را متوقف و دوباره آزمایش کن.");
+                if (downloadCv > 0.25 || uploadCv > 0.25) recommendations.push("سرعت بین اجراها نوسان دارد؛ یک بار با اتصال کابلی یا نزدیک‌تر به روتر مقایسه کن.");
+                if (Number.isFinite(median(downloads)) && median(downloads) < 5) recommendations.push("سرعت دانلود اندازه‌گیری‌شده پایین است؛ وضعیت بسته اینترنت و محدودیت‌های شبکه را بررسی کن.");
+                if (Number.isFinite(median(uploads)) && median(uploads) < 2) recommendations.push("سرعت آپلود اندازه‌گیری‌شده پایین است؛ برنامه‌های همگام‌سازی و ارسال فایل در پس‌زمینه را بررسی کن.");
+                if (!recommendations.length) recommendations.push("نتیجه فعلی مناسب به نظر می‌رسد؛ برای مقایسه، تست را در ساعت دیگری نیز اجرا کن.");
+                $("sd-ai-recommendations").replaceChildren(...recommendations.map(message => {
+                    const li = document.createElement("li");
+                    li.textContent = message;
+                    return li;
+                }));
+
                 startButton.textContent = "↻ اجرای دوباره تست دقیق";
             } catch (error) {
                 console.error("SanaDemo Maximum Precision Test:", error);
