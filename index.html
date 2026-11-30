@@ -294,7 +294,7 @@
                 </div>
 
                 <p class="sd-speedtest-note">
-                    حالت دقیق سه اجرای مستقل انجام می‌دهد و ممکن است در مجموع حدود ۱۲۰ مگابایت داده جابه‌جا کند.
+                    حالت دقیق سه اجرای مستقل با حجم نمونه‌گیری کاهش‌یافته انجام می‌دهد؛ حداکثر حجم داده خام برنامه‌ریزی‌شده حدود ۹٫۳ مگابایت است و ممکن است با سربار شبکه کمی بیشتر شود.
                     نتایج آماری شامل میانه، میانگین، انحراف معیار و دامنه نمونه‌هاست؛ این‌ها شاخص تکرارپذیری‌اند، نه تضمین دقت آزمایشگاهی.
                     این نسخه از Cloudflare Edge استفاده می‌کند؛ مقایسه واقعی چند سرور مستقل به سرویس‌های تست و سرورهای جداگانه نیاز دارد.
                     Cloudflare ممکن است داده‌های اندازه‌گیری را برای آمار تجمیعی کیفیت اتصال جمع‌آوری کند.
@@ -615,7 +615,7 @@
             }, 105000);
             const engine = new SpeedTest({
                 autoStart: false,
-                abortTestDuration: 90000,
+                abortTestDuration: 60000,
                 bandwidthFinishRequestDuration: 1200,
                 bandwidthMinRequestDuration: 10,
                 bandwidthPercentile: 0.9,
@@ -624,13 +624,13 @@
                 measureUploadLoadedLatency: true,
                 loadedLatencyThrottle: 400,
                 measurements: [
-                    { type: "latency", numPackets: 20 },
-                    { type: "download", bytes: 100000, count: 6, bypassMinDuration: true },
-                    { type: "upload", bytes: 100000, count: 5, bypassMinDuration: true },
-                    { type: "download", bytes: 1000000, count: 5 },
-                    { type: "upload", bytes: 1000000, count: 4 },
-                    { type: "download", bytes: 10000000, count: 2 },
-                    { type: "upload", bytes: 5000000, count: 2 }
+                    { type: "latency", numPackets: 12 },
+                    { type: "download", bytes: 100000, count: 3, bypassMinDuration: true },
+                    { type: "upload", bytes: 100000, count: 3, bypassMinDuration: true },
+                    { type: "download", bytes: 250000, count: 3 },
+                    { type: "upload", bytes: 250000, count: 3 },
+                    { type: "download", bytes: 500000, count: 2 },
+                    { type: "upload", bytes: 500000, count: 2 }
                 ]
             });
             engine.onResultsChange = event => {
@@ -640,7 +640,13 @@
                 else if (type === "download") setStatus("مرحله " + roundNumber + " از ۳: سنجش دانلود…", base + 14);
                 else if (type === "upload") setStatus("مرحله " + roundNumber + " از ۳: سنجش آپلود…", base + 23);
             };
-            engine.onError = (message, code) => console.warn("SanaDemo test warning:", message, code || "");
+            engine.onError = (message, code) => {
+                const detail = String(message || "خطای نامشخص") + (code ? " (HTTP " + code + ")" : "");
+                console.warn("SanaDemo test warning:", detail);
+                // Keep per-round diagnostics without discarding valid samples.
+                if (!engine.__sdErrors) engine.__sdErrors = [];
+                engine.__sdErrors.push(detail);
+            };
             engine.onFinish = results => {
                 if (settled) return;
                 settled = true;
@@ -654,6 +660,7 @@
                     uploadPoints: results.getUploadBandwidthPoints(),
                     downloadSamples: results.getDownloadBandwidthPoints().length,
                     uploadSamples: results.getUploadBandwidthPoints().length,
+                    errors: engine.__sdErrors || [],
                     duration: results.getTotalDurationMs()
                 });
             };
@@ -712,7 +719,10 @@
                 const uploadSamples = results.reduce((sum, r) => sum + r.uploadSamples, 0);
                 const downloadSamples = results.reduce((sum, r) => sum + r.downloadSamples, 0);
                 const partialRuns = results.length - fullRuns;
-                const runDiagnostics = results.map((r, i) => "مرحله " + (i + 1) + ": دانلود " + r.downloadSamples + " نمونه، آپلود " + r.uploadSamples + " نمونه").join(" | ");
+                const runDiagnostics = results.map((r, i) => {
+                    const errorText = r.errors.length ? "؛ خطا: " + r.errors.slice(0, 2).join(", ") : "";
+                    return "مرحله " + (i + 1) + ": دانلود " + r.downloadSamples + " نمونه، آپلود " + r.uploadSamples + " نمونه" + errorText;
+                }).join(" | ");
                 setStatus(
                     "اجرای کامل: " + fullRuns + " از ۳ (هر دو جهت موفق). اجراهای ناقص: " + partialRuns +
                     ". مجموع نمونه‌ها: دانلود " + downloadSamples + "، آپلود " + uploadSamples + ". " + runDiagnostics,
