@@ -476,6 +476,94 @@
                 transition-duration: .01ms !important;
             }
         }
+    
+        /* AI DEVICE ANALYZER */
+        .ai-analyzer {
+            margin-top: 38px;
+            padding: 26px;
+            border: 1px solid rgba(0,229,255,.28);
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(10,25,55,.94), rgba(36,20,75,.82));
+            box-shadow: 0 15px 45px rgba(0,0,0,.2), 0 0 28px rgba(0,229,255,.07);
+            overflow: hidden;
+        }
+        .ai-analyzer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+        .ai-analyzer-head h2 { margin: 0 0 8px; font-size: 22px; }
+        .ai-analyzer-head p { margin: 0; color: var(--dc-muted); font-size: 13px; line-height: 1.9; }
+        .ai-analyzer-tag {
+            padding: 8px 13px;
+            border: 1px solid rgba(135,92,255,.4);
+            border-radius: 30px;
+            color: #d3c5ff;
+            background: rgba(135,92,255,.12);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        .ai-analyzer-layout {
+            display: grid;
+            grid-template-columns: minmax(190px,.75fr) minmax(0,1.6fr);
+            gap: 20px;
+            align-items: stretch;
+        }
+        .ai-score-panel, .ai-results-panel {
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 17px;
+            background: rgba(3,10,29,.48);
+        }
+        .ai-score-panel { display: grid; place-items: center; text-align: center; }
+        .ai-score-ring {
+            --score: 0;
+            width: 154px;
+            height: 154px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--dc-cyan) calc(var(--score) * 1%), rgba(255,255,255,.09) 0);
+            position: relative;
+            margin: 5px auto 16px;
+            transition: background .6s ease;
+        }
+        .ai-score-ring::before {
+            content: "";
+            position: absolute;
+            inset: 9px;
+            border-radius: 50%;
+            background: #0c1530;
+            border: 1px solid rgba(255,255,255,.08);
+        }
+        .ai-score-number { position: relative; z-index: 1; font-size: 39px; font-weight: 800; color: white; }
+        .ai-score-number small { display: block; color: var(--dc-muted); font-size: 11px; font-weight: 400; }
+        .ai-score-status { color: var(--dc-cyan); font-weight: 700; }
+        .ai-results-panel h3 { margin: 0 0 14px; font-size: 16px; }
+        .ai-result-list { display: grid; gap: 10px; }
+        .ai-result-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.045);
+            color: #dce5ff;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+        .ai-result-icon { flex: 0 0 22px; }
+        .ai-analyzer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .ai-analyzer-foot { color: #8290b1; font-size: 11px; line-height: 1.9; margin: 15px 0 0; }
+        @media (max-width: 650px) {
+            .ai-analyzer { padding: 17px; }
+            .ai-analyzer-layout { grid-template-columns: 1fr; }
+            .ai-score-panel { padding: 18px; }
+        }
+
     </style>
 </head>
 
@@ -859,6 +947,40 @@
                     <strong class="device-card-value" id="device-motion">در حال بررسی...</strong>
                 </article>
 
+            </div>
+        </section>
+
+        
+        <!-- RULE-BASED DEVICE ANALYZER -->
+        <section class="ai-analyzer" id="ai-analyzer" aria-labelledby="ai-analyzer-title">
+            <div class="ai-analyzer-head">
+                <div>
+                    <h2 id="ai-analyzer-title">🧠 تحلیلگر هوشمند دستگاه</h2>
+                    <p>ارزیابی وضعیت فنی بر اساس داده‌های واقعی و قابل‌دسترسی مرورگر</p>
+                </div>
+                <span class="ai-analyzer-tag">CLIENT-SIDE ANALYSIS</span>
+            </div>
+
+            <div class="ai-analyzer-layout">
+                <div class="ai-score-panel">
+                    <div>
+                        <div class="ai-score-ring" id="ai-score-ring" role="img" aria-label="امتیاز آمادگی فنی">
+                            <div class="ai-score-number"><span id="ai-score">—</span><small>از ۱۰۰</small></div>
+                        </div>
+                        <div class="ai-score-status" id="ai-score-status">آماده تحلیل</div>
+                    </div>
+                </div>
+                <div class="ai-results-panel">
+                    <h3>نتیجه و پیشنهادهای فنی</h3>
+                    <div class="ai-result-list" id="ai-results" aria-live="polite">
+                        <div class="ai-result-item"><span class="ai-result-icon">ℹ️</span><span>برای شروع، روی دکمه «اجرای تحلیل» کلیک کن.</span></div>
+                    </div>
+                    <div class="ai-analyzer-actions">
+                        <button class="device-action primary" id="ai-run" type="button">✦ اجرای تحلیل</button>
+                        <button class="device-action" id="ai-copy" type="button" disabled>کپی گزارش</button>
+                    </div>
+                    <p class="ai-analyzer-foot">این ابزار از امتیازدهی قانون‌محور در مرورگر استفاده می‌کند و به مدل هوش مصنوعی یا سرور خارجی متصل نیست. معیارهای پشتیبانی‌نشده از محاسبه حذف می‌شوند.</p>
+                </div>
             </div>
         </section>
 
@@ -1526,6 +1648,180 @@
             initialize();
         }
 
+    })();
+    </script>
+
+
+    <script>
+    (() => {
+        "use strict";
+
+        const byId = id => document.getElementById(id);
+        const resultBox = byId("ai-results");
+        const scoreNode = byId("ai-score");
+        const ring = byId("ai-score-ring");
+        const statusNode = byId("ai-score-status");
+        const copyButton = byId("ai-copy");
+        let latestReport = "";
+
+        function addCriterion(list, label, weight, points, detail) {
+            list.push({ label, weight, points, detail });
+        }
+
+        function analyzeDevice() {
+            const criteria = [];
+            const recommendations = [];
+
+            const onlineKnown = typeof navigator.onLine === "boolean";
+            if (onlineKnown) {
+                const points = navigator.onLine ? 25 : 0;
+                addCriterion(criteria, "وضعیت اتصال", 25, points,
+                    navigator.onLine ? "مرورگر وضعیت شبکه را آنلاین گزارش می‌کند." : "مرورگر وضعیت شبکه را آفلاین گزارش می‌کند.");
+                if (!navigator.onLine) recommendations.push("اتصال شبکه را بررسی کن و دوباره تحلیل را اجرا کن.");
+            }
+
+            const secureKnown = location.protocol === "https:" || location.protocol === "http:";
+            if (secureKnown) {
+                const secure = location.protocol === "https:";
+                addCriterion(criteria, "امنیت انتقال", 20, secure ? 20 : 0,
+                    secure ? "صفحه از HTTPS استفاده می‌کند." : "صفحه با HTTP بارگذاری شده است.");
+                if (!secure) recommendations.push("برای انتشار نهایی، سایت را فقط از طریق HTTPS ارائه کن.");
+            }
+
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+            if (connection && (Number.isFinite(connection.downlink) || connection.effectiveType)) {
+                let points = 10;
+                let detail = "اطلاعات نوع اتصال توسط مرورگر ارائه شده است.";
+                if (Number.isFinite(connection.downlink)) {
+                    if (connection.downlink >= 10) points = 20;
+                    else if (connection.downlink >= 5) points = 16;
+                    else if (connection.downlink >= 1.5) points = 12;
+                    else points = 6;
+                    detail = "تخمین downlink مرورگر: " + connection.downlink + " Mbps.";
+                } else if (connection.effectiveType) {
+                    points = ({ "4g": 20, "3g": 12, "2g": 6, "slow-2g": 2 })[connection.effectiveType] ?? 10;
+                    detail = "نوع اتصال مؤثر گزارش‌شده: " + connection.effectiveType + ".";
+                }
+                addCriterion(criteria, "کیفیت تخمینی شبکه", 20, points, detail);
+                if (points < 12) recommendations.push("اگر ممکن است از اتصال پایدارتر استفاده کن؛ مقدار شبکه تخمینی است و تست سرعت واقعی نیست.");
+            }
+
+            const nav = performance.getEntriesByType?.("navigation")?.[0];
+            if (nav) {
+                const duration = nav.loadEventEnd > 0
+                    ? nav.loadEventEnd - nav.startTime
+                    : nav.domContentLoadedEventEnd - nav.startTime;
+                if (duration > 0) {
+                    let points = duration <= 1000 ? 20 : duration <= 2000 ? 17 : duration <= 3500 ? 12 : duration <= 5000 ? 7 : 3;
+                    addCriterion(criteria, "زمان بارگذاری", 20, points,
+                        "زمان ثبت‌شده توسط Navigation Timing: " + Math.round(duration) + " میلی‌ثانیه.");
+                    if (duration > 2500) recommendations.push("تصاویر را فشرده کن، فایل‌های CSS و JavaScript غیرضروری را کاهش بده و بارگذاری منابع را بهینه کن.");
+                }
+            }
+
+            if (typeof performance.getEntriesByType === "function") {
+                const resources = performance.getEntriesByType("resource");
+                const failedOrSlow = resources.filter(item => item.duration > 1500).length;
+                let points = resources.length === 0 ? 8 : failedOrSlow === 0 ? 15 : failedOrSlow <= 2 ? 10 : 5;
+                addCriterion(criteria, "وضعیت منابع صفحه", 15, points,
+                    resources.length + " منبع در Performance API ثبت شده؛ " + failedOrSlow + " مورد بیش از ۱٫۵ ثانیه زمان برده است.");
+                if (failedOrSlow > 0) recommendations.push("منابع کند را در ابزار Network مرورگر بررسی کن؛ ممکن است بهینه‌سازی تصویر، فونت یا اسکریپت لازم باشد.");
+            }
+
+            const totalWeight = criteria.reduce((sum, item) => sum + item.weight, 0);
+            const earned = criteria.reduce((sum, item) => sum + item.points, 0);
+            const score = totalWeight ? Math.round((earned / totalWeight) * 100) : null;
+
+            if (score !== null && recommendations.length === 0) {
+                recommendations.push("وضعیت معیارهای قابل‌اندازه‌گیری مناسب است؛ برای حفظ عملکرد، سایت را در موبایل و دسکتاپ نیز آزمایش کن.");
+            }
+            if (criteria.length === 0) recommendations.push("مرورگر اطلاعات کافی برای محاسبه امتیاز ارائه نکرد.");
+
+            return { score, criteria, recommendations, totalWeight };
+        }
+
+        function renderAnalysis() {
+            const report = analyzeDevice();
+            resultBox.replaceChildren();
+
+            if (report.score === null) {
+                scoreNode.textContent = "—";
+                ring.style.setProperty("--score", "0");
+                statusNode.textContent = "داده کافی نیست";
+            } else {
+                scoreNode.textContent = String(report.score);
+                ring.style.setProperty("--score", String(report.score));
+                statusNode.textContent = report.score >= 85 ? "وضعیت بسیار خوب" :
+                    report.score >= 70 ? "وضعیت خوب" :
+                    report.score >= 50 ? "نیازمند بهبود" : "نیازمند بررسی";
+            }
+
+            report.criteria.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "ai-result-item";
+                const icon = document.createElement("span");
+                icon.className = "ai-result-icon";
+                icon.textContent = item.points / item.weight >= .75 ? "✅" : item.points / item.weight >= .4 ? "🟡" : "⚠️";
+                const text = document.createElement("span");
+                text.textContent = item.label + " — " + item.detail;
+                row.append(icon, text);
+                resultBox.append(row);
+            });
+
+            report.recommendations.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "ai-result-item";
+                const icon = document.createElement("span");
+                icon.className = "ai-result-icon";
+                icon.textContent = "💡";
+                const text = document.createElement("span");
+                text.textContent = item;
+                row.append(icon, text);
+                resultBox.append(row);
+            });
+
+            latestReport = [
+                "SanaDemo - گزارش تحلیلگر دستگاه",
+                "امتیاز آمادگی فنی: " + (report.score === null ? "قابل محاسبه نیست" : report.score + " از ۱۰۰"),
+                "",
+                "معیارها:",
+                ...report.criteria.map(item => "- " + item.label + ": " + item.detail + " (" + item.points + "/" + item.weight + ")"),
+                "",
+                "پیشنهادها:",
+                ...report.recommendations.map(item => "- " + item),
+                "",
+                "توضیح: تحلیل قانون‌محور و محلی در مرورگر؛ بدون اتصال به مدل AI یا سرور خارجی."
+            ].join("\n");
+
+            copyButton.disabled = !latestReport;
+        }
+
+        byId("ai-run")?.addEventListener("click", () => {
+            renderAnalysis();
+            const button = byId("ai-run");
+            button.textContent = "↻ اجرای دوباره";
+        });
+
+        copyButton?.addEventListener("click", async () => {
+            if (!latestReport) return;
+            try {
+                await navigator.clipboard.writeText(latestReport);
+                copyButton.textContent = "✓ کپی شد";
+            } catch (error) {
+                const field = document.createElement("textarea");
+                field.value = latestReport;
+                field.style.position = "fixed";
+                field.style.opacity = "0";
+                document.body.append(field);
+                field.select();
+                const copied = document.execCommand("copy");
+                field.remove();
+                copyButton.textContent = copied ? "✓ کپی شد" : "کپی خودکار ممکن نشد";
+            }
+            setTimeout(() => { copyButton.textContent = "کپی گزارش"; }, 1800);
+        });
+
+        renderAnalysis();
     })();
     </script>
 
