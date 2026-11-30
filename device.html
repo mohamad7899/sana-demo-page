@@ -5,68 +5,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080b1c">
-    <meta name="description" content="داشبورد حرفه‌ای اطلاعات دستگاه در SanaDemo">
+    <meta name="description" content="SanaDemo Device Center Ultimate - داشبورد هوشمند اطلاعات دستگاه">
 
-    <title>SanaDemo | داشبورد دستگاه</title>
+    <title>SanaDemo | Device Center Ultimate</title>
 
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 
     <style>
         :root {
-            --device-cyan: #00e5ff;
-            --device-purple: #875cff;
-            --device-pink: #ff3cac;
-            --device-card: rgba(17, 25, 55, .78);
-            --device-border: rgba(0, 229, 255, .18);
+            --dc-cyan: #00e5ff;
+            --dc-purple: #875cff;
+            --dc-pink: #ff3cac;
+            --dc-green: #00df9a;
+            --dc-red: #ff5577;
+            --dc-card: rgba(17, 25, 55, .82);
+            --dc-border: rgba(0, 229, 255, .2);
+            --dc-muted: #9eaccb;
         }
 
         .device-page {
-            width: min(1200px, 92%);
+            width: min(1200px, 93%);
             margin: auto;
-            padding: 55px 0 90px;
+            padding: 35px 0 80px;
             position: relative;
             z-index: 1;
         }
 
+        /* HERO */
+
         .device-hero {
             text-align: center;
-            padding: 45px 15px 55px;
+            padding: 45px 12px 35px;
         }
 
         .device-badge {
             display: inline-block;
             padding: 9px 18px;
-            border: 1px solid var(--device-border);
+            border: 1px solid var(--dc-border);
             border-radius: 30px;
-            color: var(--device-cyan);
+            color: var(--dc-cyan);
             background: rgba(0, 229, 255, .07);
             letter-spacing: 2px;
             font-size: 12px;
         }
 
         .device-main-icon {
-            width: 90px;
-            height: 90px;
+            width: 100px;
+            height: 100px;
             display: grid;
             place-items: center;
             margin: 25px auto;
-            border-radius: 28px;
-            font-size: 42px;
-            background: linear-gradient(135deg, rgba(0,229,255,.16), rgba(135,92,255,.2));
-            border: 1px solid var(--device-border);
-            box-shadow: 0 0 35px rgba(0,229,255,.15);
-            animation: deviceFloat 4s ease-in-out infinite;
+            border-radius: 30px;
+            font-size: 48px;
+            background: linear-gradient(135deg,
+                rgba(0,229,255,.2),
+                rgba(135,92,255,.25));
+            border: 1px solid var(--dc-border);
+            box-shadow:
+                0 0 35px rgba(0,229,255,.16),
+                inset 0 0 25px rgba(135,92,255,.12);
+            animation: dcFloat 4s ease-in-out infinite;
         }
 
         .device-hero h1 {
-            font-size: clamp(32px, 5vw, 52px);
+            font-size: clamp(30px, 5vw, 52px);
             margin: 15px 0;
         }
 
         .device-hero h1 span {
-            color: var(--device-cyan);
-            text-shadow: 0 0 20px rgba(0,229,255,.45);
+            color: var(--dc-cyan);
+            text-shadow: 0 0 22px rgba(0,229,255,.45);
         }
 
         .device-hero p {
@@ -79,18 +88,19 @@
             justify-content: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-top: 25px;
+            margin-top: 24px;
         }
 
         .device-action {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 8px;
             padding: 12px 22px;
             border-radius: 12px;
             text-decoration: none;
             color: white;
-            border: 1px solid var(--device-border);
+            border: 1px solid var(--dc-border);
             background: rgba(0,229,255,.08);
             transition: .3s;
             cursor: pointer;
@@ -98,15 +108,17 @@
         }
 
         .device-action:hover {
-            transform: translateY(-4px);
+            transform: translateY(-3px);
+            border-color: var(--dc-cyan);
             box-shadow: 0 0 22px rgba(0,229,255,.2);
-            border-color: var(--device-cyan);
         }
 
         .device-action.primary {
             background: linear-gradient(120deg, #087eaa, #6745c8);
             border: none;
         }
+
+        /* STATUS */
 
         .device-status {
             display: flex;
@@ -120,7 +132,7 @@
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             padding: 10px 15px;
             border-radius: 30px;
             background: rgba(255,255,255,.045);
@@ -133,17 +145,19 @@
             width: 9px;
             height: 9px;
             border-radius: 50%;
-            background: #00df9a;
-            box-shadow: 0 0 12px #00df9a;
+            background: var(--dc-green);
+            box-shadow: 0 0 12px var(--dc-green);
         }
 
         .status-dot.offline {
-            background: #ff5577;
-            box-shadow: 0 0 12px #ff5577;
+            background: var(--dc-red);
+            box-shadow: 0 0 12px var(--dc-red);
         }
 
+        /* SECTIONS */
+
         .device-section {
-            margin-top: 35px;
+            margin-top: 38px;
         }
 
         .device-section-title {
@@ -164,36 +178,57 @@
             gap: 17px;
         }
 
+        /* 3D CARDS */
+
         .device-card {
             min-width: 0;
             position: relative;
             overflow: hidden;
             padding: 22px;
             border-radius: 19px;
-            background: var(--device-card);
-            border: 1px solid var(--device-border);
-            backdrop-filter: blur(15px);
-            transition: transform .3s, border-color .3s, box-shadow .3s;
-            animation: deviceAppear .7s both;
+            background: var(--dc-card);
+            border: 1px solid var(--dc-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transform-style: preserve-3d;
+            transition:
+                transform .22s ease,
+                border-color .3s,
+                box-shadow .3s;
+            animation: dcAppear .7s both;
         }
 
-        .device-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(0,229,255,.55);
-            box-shadow: 0 12px 35px rgba(0,0,0,.2), 0 0 20px rgba(0,229,255,.08);
+        .device-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                125deg,
+                transparent 25%,
+                rgba(0,229,255,.055),
+                transparent 70%);
+            opacity: .7;
+            pointer-events: none;
         }
 
         .device-card::after {
             content: "";
             position: absolute;
-            width: 100px;
-            height: 100px;
-            left: -55px;
-            top: -55px;
+            width: 110px;
+            height: 110px;
+            left: -60px;
+            top: -60px;
             border-radius: 50%;
-            background: rgba(0,229,255,.07);
-            filter: blur(20px);
+            background: rgba(0,229,255,.09);
+            filter: blur(22px);
             pointer-events: none;
+        }
+
+        .device-card:hover {
+            border-color: rgba(0,229,255,.55);
+            box-shadow:
+                0 15px 35px rgba(0,0,0,.2),
+                0 0 22px rgba(0,229,255,.09);
         }
 
         .device-card-top {
@@ -201,6 +236,9 @@
             align-items: center;
             gap: 12px;
             margin-bottom: 17px;
+            position: relative;
+            z-index: 1;
+            transform: translateZ(12px);
         }
 
         .device-card-icon {
@@ -226,6 +264,9 @@
             font-weight: 700;
             overflow-wrap: anywhere;
             line-height: 1.8;
+            position: relative;
+            z-index: 1;
+            transform: translateZ(18px);
         }
 
         .device-card small {
@@ -234,10 +275,14 @@
             font-size: 11px;
             margin-top: 7px;
             line-height: 1.8;
+            position: relative;
+            z-index: 1;
         }
 
+        /* PROGRESS */
+
         .device-progress {
-            height: 6px;
+            height: 7px;
             border-radius: 10px;
             background: rgba(255,255,255,.09);
             margin-top: 14px;
@@ -249,13 +294,105 @@
             height: 100%;
             width: 0;
             border-radius: inherit;
-            background: linear-gradient(90deg, var(--device-cyan), var(--device-purple));
-            transition: width .8s;
+            background: linear-gradient(90deg, var(--dc-cyan), var(--dc-purple));
+            box-shadow: 0 0 12px rgba(0,229,255,.4);
+            transition: width .7s ease;
         }
 
+        /* LIVE MONITOR */
+
+        .monitor-panel {
+            padding: 23px;
+            border-radius: 21px;
+            background: var(--dc-card);
+            border: 1px solid var(--dc-border);
+            backdrop-filter: blur(16px);
+        }
+
+        .monitor-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .monitor-heading h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .live-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--dc-green);
+            font-size: 12px;
+        }
+
+        .live-label::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--dc-green);
+            box-shadow: 0 0 10px var(--dc-green);
+            animation: dcPulse 1.5s infinite;
+        }
+
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .chart-box {
+            min-width: 0;
+            padding: 17px;
+            border-radius: 16px;
+            background: rgba(4,10,30,.55);
+            border: 1px solid rgba(255,255,255,.07);
+        }
+
+        .chart-title {
+            color: #dce5ff;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .chart-value {
+            color: var(--dc-cyan);
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .chart-canvas {
+            display: block;
+            width: 100%;
+            height: 155px;
+        }
+
+        .chart-caption {
+            color: #8190b1;
+            font-size: 11px;
+            line-height: 1.8;
+            margin-top: 8px;
+        }
+
+        .monitor-note {
+            margin-top: 15px;
+            color: #8998b8;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        /* NOTE AND FOOTER */
+
         .device-note {
-            margin-top: 25px;
-            padding: 17px 20px;
+            margin-top: 28px;
+            padding: 18px 20px;
             border-radius: 15px;
             border: 1px solid rgba(135,92,255,.25);
             background: rgba(135,92,255,.07);
@@ -275,15 +412,24 @@
             font-size: 13px;
         }
 
-        @keyframes deviceFloat {
+        /* ANIMATIONS */
+
+        @keyframes dcFloat {
             0%, 100% { transform: translateY(0) rotate(-3deg); }
             50% { transform: translateY(-10px) rotate(3deg); }
         }
 
-        @keyframes deviceAppear {
+        @keyframes dcAppear {
             from { opacity: 0; transform: translateY(18px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        @keyframes dcPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .35; }
+        }
+
+        /* RESPONSIVE */
 
         @media (max-width: 850px) {
             .device-grid {
@@ -291,13 +437,14 @@
             }
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 600px) {
             .device-page {
                 width: 94%;
-                padding-top: 25px;
+                padding-top: 20px;
             }
 
-            .device-grid {
+            .device-grid,
+            .monitor-grid {
                 grid-template-columns: 1fr;
                 gap: 12px;
             }
@@ -307,23 +454,26 @@
             }
 
             .device-hero {
-                padding: 30px 8px 35px;
+                padding: 30px 8px;
             }
 
             .device-section-title {
                 font-size: 18px;
             }
+
+            .monitor-panel {
+                padding: 14px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .device-main-icon,
-            .device-card {
-                animation: none;
-            }
-
-            .device-card,
-            .device-action {
-                transition: none;
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -339,10 +489,7 @@
 
     <header class="navbar">
         <div class="nav-content">
-
-            <a href="index.html" class="logo">
-                Sana<span>Demo</span>
-            </a>
+            <a href="index.html" class="logo">Sana<span>Demo</span></a>
 
             <button class="menu-toggle"
                     id="menu-toggle"
@@ -357,22 +504,21 @@
                 <a href="about.html">درباره ما</a>
                 <a href="contact.html">ارتباط</a>
             </nav>
-
         </div>
     </header>
 
     <main class="device-page">
 
+        <!-- HERO -->
         <section class="device-hero">
+            <span class="device-badge">SANADEMO • DEVICE CENTER ULTIMATE</span>
 
-            <span class="device-badge">SANADEMO • DEVICE CENTER</span>
+            <div class="device-main-icon">🖥️</div>
 
-            <div class="device-main-icon">📱</div>
-
-            <h1>داشبورد <span>دستگاه من</span></h1>
+            <h1>مرکز هوشمند <span>دستگاه من</span></h1>
 
             <p>
-                مرکز نمایش اطلاعات فنی دستگاه و وضعیت مرورگر شما
+                مانیتورینگ اطلاعات دستگاه، مرورگر، نمایشگر و وضعیت اتصال شبکه
             </p>
 
             <div class="device-actions">
@@ -384,11 +530,10 @@
                     ↻ به‌روزرسانی اطلاعات
                 </button>
             </div>
-
         </section>
 
+        <!-- STATUS -->
         <div class="device-status">
-
             <div class="status-pill">
                 <span class="status-dot" id="internet-dot"></span>
                 <span id="internet-status">در حال بررسی اینترنت...</span>
@@ -403,12 +548,55 @@
                 <span>🔄</span>
                 <span id="device-update-time">آماده‌سازی اطلاعات</span>
             </div>
-
         </div>
 
-        <!-- Device -->
+        <!-- LIVE MONITOR -->
         <section class="device-section">
+            <h2 class="device-section-title">
+                <span>📊</span>
+                مانیتورینگ و نمودارهای زنده
+            </h2>
 
+            <div class="monitor-panel">
+                <div class="monitor-heading">
+                    <h3>وضعیت لحظه‌ای اطلاعات قابل دسترسی</h3>
+                    <span class="live-label">مانیتورینگ فعال</span>
+                </div>
+
+                <div class="monitor-grid">
+
+                    <div class="chart-box">
+                        <div class="chart-title">🔋 سطح باتری</div>
+                        <div class="chart-value" id="chart-battery-value">در انتظار داده</div>
+                        <canvas id="battery-chart" class="chart-canvas"
+                                aria-label="نمودار تغییرات سطح باتری"></canvas>
+                        <div class="chart-caption" id="battery-chart-caption">
+                            در صورت پشتیبانی مرورگر، تغییرات باتری ثبت می‌شود.
+                        </div>
+                    </div>
+
+                    <div class="chart-box">
+                        <div class="chart-title">🌐 سرعت تخمینی شبکه</div>
+                        <div class="chart-value" id="chart-network-value">در انتظار داده</div>
+                        <canvas id="network-chart" class="chart-canvas"
+                                aria-label="نمودار سرعت تخمینی اتصال شبکه"></canvas>
+                        <div class="chart-caption" id="network-chart-caption">
+                            این مقدار تخمین مرورگر است، نه تست سرعت واقعی اینترنت.
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="monitor-note">
+                    نمونه‌برداری هر ۵ ثانیه انجام می‌شود. نمودارها فقط داده‌های
+                    گزارش‌شده توسط مرورگر را نمایش می‌دهند؛ داده ناموجود با عدد
+                    ساختگی جایگزین نمی‌شود.
+                </p>
+            </div>
+        </section>
+
+        <!-- DEVICE -->
+        <section class="device-section">
             <h2 class="device-section-title">
                 <span>🖥️</span>
                 مشخصات اصلی دستگاه
@@ -471,9 +659,8 @@
             </div>
         </section>
 
-        <!-- Display -->
+        <!-- DISPLAY -->
         <section class="device-section">
-
             <h2 class="device-section-title">
                 <span>🖥️</span>
                 نمایشگر و صفحه
@@ -532,9 +719,8 @@
             </div>
         </section>
 
-        <!-- Hardware -->
+        <!-- HARDWARE -->
         <section class="device-section">
-
             <h2 class="device-section-title">
                 <span>⚙️</span>
                 سخت‌افزار و منابع
@@ -548,7 +734,7 @@
                         <span class="device-card-label">هسته‌های پردازنده</span>
                     </div>
                     <strong class="device-card-value" id="device-cores">در حال بررسی...</strong>
-                    <small>تعداد هسته‌های گزارش‌شده به مرورگر</small>
+                    <small>تعداد هسته‌های گزارش‌شده به مرورگر، نه لزوماً تعداد فیزیکی</small>
                 </article>
 
                 <article class="device-card">
@@ -557,7 +743,7 @@
                         <span class="device-card-label">حافظه تقریبی دستگاه</span>
                     </div>
                     <strong class="device-card-value" id="device-memory">در حال بررسی...</strong>
-                    <small>در صورت پشتیبانی مرورگر</small>
+                    <small>برآورد گزارش‌شده به مرورگر؛ نه مصرف لحظه‌ای RAM</small>
                 </article>
 
                 <article class="device-card">
@@ -575,9 +761,8 @@
             </div>
         </section>
 
-        <!-- Network -->
+        <!-- NETWORK -->
         <section class="device-section">
-
             <h2 class="device-section-title">
                 <span>🌐</span>
                 وضعیت شبکه و اینترنت
@@ -591,6 +776,7 @@
                         <span class="device-card-label">وضعیت اینترنت</span>
                     </div>
                     <strong class="device-card-value" id="device-network">در حال بررسی...</strong>
+                    <small>وضعیت اتصال گزارش‌شده توسط مرورگر</small>
                 </article>
 
                 <article class="device-card">
@@ -599,6 +785,7 @@
                         <span class="device-card-label">نوع اتصال</span>
                     </div>
                     <strong class="device-card-value" id="device-connection">در حال بررسی...</strong>
+                    <small>در صورت پشتیبانی مرورگر</small>
                 </article>
 
                 <article class="device-card">
@@ -607,15 +794,14 @@
                         <span class="device-card-label">سرعت تخمینی اتصال</span>
                     </div>
                     <strong class="device-card-value" id="device-speed">در حال بررسی...</strong>
-                    <small>در صورت پشتیبانی مرورگر</small>
+                    <small>تخمین مرورگر، نه نتیجه تست سرعت</small>
                 </article>
 
             </div>
         </section>
 
-        <!-- Browser and privacy -->
+        <!-- BROWSER -->
         <section class="device-section">
-
             <h2 class="device-section-title">
                 <span>🔐</span>
                 اطلاعات مرورگر و محیط
@@ -645,6 +831,7 @@
                         <span class="device-card-label">زمان بارگذاری صفحه</span>
                     </div>
                     <strong class="device-card-value" id="device-load-time">در حال بررسی...</strong>
+                    <small>زمان ثبت‌شده در Navigation Timing API</small>
                 </article>
 
                 <article class="device-card">
@@ -676,26 +863,28 @@
         </section>
 
         <div class="device-note">
-            <strong>نکته مهم:</strong>
-            اطلاعات این صفحه از قابلیت‌های استاندارد مرورگر دریافت می‌شوند.
-            برخی مرورگرها برای حفظ حریم خصوصی، دسترسی به اطلاعات سخت‌افزاری
-            یا باتری را محدود می‌کنند. بنابراین همه مقادیر لزوماً در تمام دستگاه‌ها
-            قابل نمایش نیستند. اطلاعات سخت‌افزاری نیز ممکن است تقریبی باشند.
+            <strong>نکته حریم خصوصی و دقت اطلاعات:</strong>
+            این داشبورد اطلاعاتی را نمایش می‌دهد که مرورگر در اختیار صفحه قرار می‌دهد.
+            مدل دستگاه، حافظه تقریبی، هسته‌های پردازنده و سرعت شبکه ممکن است محدود
+            یا تقریبی باشند. مرورگر دسترسی عمومی و قابل‌اعتمادی به دمای CPU،
+            میزان مصرف واقعی RAM یا مصرف GPU نمی‌دهد. هیچ‌یک از این مقادیر
+            به‌صورت ساختگی نمایش داده نمی‌شوند.
         </div>
 
         <div class="device-actions">
             <a href="index.html#dashboard" class="device-action primary">
                 بازگشت به داشبورد اصلی
             </a>
+            <button class="device-action" id="device-refresh-bottom" type="button">
+                ↻ بررسی دوباره
+            </button>
         </div>
 
     </main>
 
     <footer>
         <div class="footer-content">
-            <a href="index.html" class="logo">
-                Sana<span>Demo</span>
-            </a>
+            <a href="index.html" class="logo">Sana<span>Demo</span></a>
             <p>Independent Smart Web Demo</p>
             <p class="copyright">© 2026 SanaDemo</p>
         </div>
@@ -707,9 +896,33 @@
 
         const $ = id => document.getElementById(id);
 
+        const state = {
+            battery: null,
+            batterySamples: [],
+            networkSamples: [],
+            connection: null,
+            clockTimer: null,
+            sampleTimer: null,
+            batteryEventsAttached: false,
+            connectionEventsAttached: false
+        };
+
+        const MAX_SAMPLES = 24;
+
         function put(id, value) {
             const element = $(id);
             if (element) element.textContent = value;
+        }
+
+        function addSample(list, value) {
+            list.push({
+                time: Date.now(),
+                value: Number.isFinite(value) ? value : null
+            });
+
+            if (list.length > MAX_SAMPLES) {
+                list.shift();
+            }
         }
 
         function getBrowser() {
@@ -728,14 +941,17 @@
 
         function getOS() {
             const ua = navigator.userAgent || "";
-            const platform = navigator.userAgentData?.platform || navigator.platform || "";
+            const platform =
+                navigator.userAgentData?.platform ||
+                navigator.platform ||
+                "";
 
+            if (/CrOS/i.test(ua)) return "ChromeOS";
             if (/Windows/i.test(ua) || /Win/i.test(platform)) return "Windows";
             if (/Android/i.test(ua)) return "Android";
             if (/iPhone|iPad|iPod/i.test(ua)) return "iOS / iPadOS";
             if (/Mac OS X|Macintosh/i.test(ua) || /Mac/i.test(platform)) return "macOS";
             if (/Linux/i.test(ua) || /Linux/i.test(platform)) return "Linux";
-            if (/CrOS/i.test(ua)) return "ChromeOS";
 
             return platform || "قابل شناسایی نیست";
         }
@@ -752,66 +968,100 @@
 
         function getDeviceModel() {
             const ua = navigator.userAgent || "";
-
             const androidMatch = ua.match(/Android[^;]*;\s*([^;)]+)/i);
 
             if (/iPhone/i.test(ua)) return "Apple iPhone";
             if (/iPad/i.test(ua)) return "Apple iPad";
             if (/Macintosh/i.test(ua)) return "Apple Mac";
             if (/Windows/i.test(ua)) return "دستگاه ویندوزی";
+
             if (androidMatch && androidMatch[1]) {
-                return androidMatch[1].trim().replace(/Build\/.*/i, "").trim();
+                return androidMatch[1]
+                    .trim()
+                    .replace(/Build\/.*/i, "")
+                    .trim();
             }
 
             return "مدل دقیق در دسترس نیست";
         }
 
-        function updateDeviceInfo() {
-            const ua = navigator.userAgent || "";
-            const connection = navigator.connection ||
-                               navigator.mozConnection ||
-                               navigator.webkitConnection;
+        function getConnection() {
+            return navigator.connection ||
+                   navigator.mozConnection ||
+                   navigator.webkitConnection ||
+                   null;
+        }
 
-            put("device-type", getDeviceType());
-            put("device-os", getOS());
-            put("device-browser", getBrowser());
-            put("device-browser-detail", navigator.vendor || "اطلاعات تکمیلی مرورگر");
-            put("device-model", getDeviceModel());
-            put("device-platform", navigator.userAgentData?.platform || navigator.platform || "نامشخص");
-
-            put("device-language", navigator.language || "نامشخص");
+        function updateDisplayInfo() {
             put("device-resolution", `${screen.width} × ${screen.height}`);
             put("device-viewport", `${window.innerWidth} × ${window.innerHeight}`);
             put("device-pixel-ratio", `${window.devicePixelRatio || 1}x`);
             put("device-color-depth", `${screen.colorDepth || "نامشخص"} بیت`);
 
             const orientation = screen.orientation?.type ||
-                (window.innerWidth > window.innerHeight ? "landscape" : "portrait");
+                (window.innerWidth > window.innerHeight
+                    ? "landscape"
+                    : "portrait");
 
             put("device-orientation", orientation);
+
             put("device-touch", navigator.maxTouchPoints > 0
                 ? `بله (${navigator.maxTouchPoints} نقطه لمس)`
                 : "تشخیص داده نشد");
+        }
 
-            put("device-cores", navigator.hardwareConcurrency
-                ? `${navigator.hardwareConcurrency} هسته گزارش‌شده`
-                : "در دسترس نیست");
+        function updateConnection() {
+            state.connection = getConnection();
 
-            put("device-memory", navigator.deviceMemory
-                ? `حدود ${navigator.deviceMemory} گیگابایت`
-                : "در دسترس نیست");
+            const connection = state.connection;
 
-            put("device-network", navigator.onLine
-                ? "اتصال شبکه برقرار است"
-                : "آفلاین");
+            put("device-connection",
+                connection?.effectiveType ||
+                connection?.type ||
+                "اطلاعات اتصال در دسترس نیست");
 
-            put("device-connection", connection?.effectiveType ||
-                connection?.type || "اطلاعات اتصال در دسترس نیست");
+            put("device-speed",
+                Number.isFinite(connection?.downlink)
+                    ? `${connection.downlink} مگابیت بر ثانیه`
+                    : "در دسترس نیست");
+        }
 
-            put("device-speed", connection?.downlink
-                ? `${connection.downlink} مگابیت بر ثانیه`
-                : "در دسترس نیست");
+        function updateInternet() {
+            const online = navigator.onLine;
 
+            put("device-network", online ? "آنلاین" : "آفلاین");
+
+            put("internet-status",
+                online
+                    ? "اتصال شبکه برقرار است"
+                    : "اتصال شبکه قطع است");
+
+            const dot = $("internet-dot");
+
+            if (dot) {
+                dot.classList.toggle("offline", !online);
+            }
+        }
+
+        function updateLoadTime() {
+            const entry = performance.getEntriesByType("navigation")[0];
+
+            if (!entry) {
+                put("device-load-time", "در دسترس نیست");
+                return;
+            }
+
+            const duration = entry.loadEventEnd > 0
+                ? entry.loadEventEnd - entry.startTime
+                : entry.domContentLoadedEventEnd - entry.startTime;
+
+            put("device-load-time",
+                duration > 0
+                    ? `${Math.round(duration)} میلی‌ثانیه`
+                    : "قابل اندازه‌گیری نیست");
+        }
+
+        function updateEnvironmentInfo() {
             put("device-timezone",
                 Intl.DateTimeFormat().resolvedOptions().timeZone || "نامشخص");
 
@@ -819,7 +1069,9 @@
                 navigator.cookieEnabled ? "فعال" : "غیرفعال");
 
             put("device-security",
-                location.protocol === "https:" ? "اتصال امن HTTPS" : "اتصال غیر HTTPS");
+                location.protocol === "https:"
+                    ? "اتصال امن HTTPS"
+                    : "اتصال غیر HTTPS");
 
             put("device-dark-mode",
                 matchMedia("(prefers-color-scheme: dark)").matches
@@ -830,69 +1082,63 @@
                 matchMedia("(prefers-reduced-motion: reduce)").matches
                     ? "کاهش حرکت فعال است"
                     : "حالت عادی");
+        }
 
-            put("device-update-time",
-                "آخرین بررسی: " + new Date().toLocaleTimeString("fa-IR"));
+        function updateDeviceInfo() {
+            put("device-type", getDeviceType());
+            put("device-os", getOS());
+            put("device-browser", getBrowser());
 
+            put("device-browser-detail",
+                navigator.vendor || "اطلاعات تکمیلی مرورگر");
+
+            put("device-model", getDeviceModel());
+
+            put("device-platform",
+                navigator.userAgentData?.platform ||
+                navigator.platform ||
+                "نامشخص");
+
+            put("device-language", navigator.language || "نامشخص");
+
+            put("device-cores",
+                navigator.hardwareConcurrency
+                    ? `${navigator.hardwareConcurrency} هسته گزارش‌شده`
+                    : "در دسترس نیست");
+
+            put("device-memory",
+                navigator.deviceMemory
+                    ? `حدود ${navigator.deviceMemory} گیگابایت`
+                    : "در دسترس نیست");
+
+            updateDisplayInfo();
+            updateConnection();
             updateInternet();
+            updateEnvironmentInfo();
             updateLoadTime();
             updateBattery();
 
-            if (connection) {
-                connection.addEventListener?.("change", updateConnection);
-            }
-        }
-
-        function updateConnection() {
-            const connection = navigator.connection ||
-                               navigator.mozConnection ||
-                               navigator.webkitConnection;
-
-            put("device-connection", connection?.effectiveType ||
-                connection?.type || "اطلاعات اتصال در دسترس نیست");
-
-            put("device-speed", connection?.downlink
-                ? `${connection.downlink} مگابیت بر ثانیه`
-                : "در دسترس نیست");
-        }
-
-        function updateInternet() {
-            const online = navigator.onLine;
-
-            put("device-network", online ? "آنلاین" : "آفلاین");
-            put("internet-status", online ? "اتصال شبکه برقرار است" : "اتصال شبکه قطع است");
-
-            const dot = $("internet-dot");
-            if (dot) dot.classList.toggle("offline", !online);
-        }
-
-        function updateLoadTime() {
-            const navigation = performance.getEntriesByType("navigation")[0];
-
-            if (navigation && navigation.loadEventEnd > 0) {
-                put("device-load-time",
-                    `${Math.round(navigation.loadEventEnd)} میلی‌ثانیه`);
-                return;
-            }
-
-            window.addEventListener("load", () => {
-                const entry = performance.getEntriesByType("navigation")[0];
-
-                put("device-load-time", entry
-                    ? `${Math.round(entry.loadEventEnd)} میلی‌ثانیه`
-                    : "قابل اندازه‌گیری نیست");
-            }, { once: true });
+            put("device-update-time",
+                "آخرین بررسی: " + new Date().toLocaleTimeString("fa-IR"));
         }
 
         async function updateBattery() {
             if (!navigator.getBattery) {
                 put("device-battery", "پشتیبانی نمی‌شود");
                 put("battery-detail", "مرورگر این قابلیت را ارائه نمی‌کند");
+                put("chart-battery-value", "در دسترس نیست");
+                put("battery-chart-caption", "اطلاعات باتری توسط این مرورگر ارائه نمی‌شود.");
+                addSample(state.batterySamples, null);
+                drawChart("battery-chart", state.batterySamples, 0, 100, "%");
                 return;
             }
 
             try {
-                const battery = await navigator.getBattery();
+                if (!state.battery) {
+                    state.battery = await navigator.getBattery();
+                }
+
+                const battery = state.battery;
 
                 function renderBattery() {
                     const percent = Math.round(battery.level * 100);
@@ -900,20 +1146,45 @@
                     put("device-battery", `${percent}٪`);
 
                     put("battery-detail",
-                        battery.charging ? "در حال شارژ" : "در حال استفاده از باتری");
+                        battery.charging
+                            ? "در حال شارژ"
+                            : "در حال استفاده از باتری");
 
                     const bar = $("battery-progress");
-                    if (bar) bar.style.width = `${percent}%`;
+
+                    if (bar) {
+                        bar.style.width = `${percent}%`;
+                    }
+
+                    put("chart-battery-value", `${percent}٪`);
+
+                    put("battery-chart-caption",
+                        battery.charging
+                            ? "باتری در حال شارژ است."
+                            : "باتری در حال استفاده است.");
+
+                    drawChart(
+                        "battery-chart",
+                        state.batterySamples,
+                        0,
+                        100,
+                        "%"
+                    );
                 }
 
                 renderBattery();
 
-                battery.addEventListener("levelchange", renderBattery);
-                battery.addEventListener("chargingchange", renderBattery);
+                if (!state.batteryEventsAttached) {
+                    battery.addEventListener("levelchange", renderBattery);
+                    battery.addEventListener("chargingchange", renderBattery);
+                    state.batteryEventsAttached = true;
+                }
 
-            } catch {
+            } catch (error) {
                 put("device-battery", "در دسترس نیست");
                 put("battery-detail", "دسترسی به اطلاعات باتری ممکن نشد");
+                put("chart-battery-value", "در دسترس نیست");
+                put("battery-chart-caption", "مرورگر اجازه دسترسی به اطلاعات باتری را نداد.");
             }
         }
 
@@ -922,28 +1193,335 @@
                 new Date().toLocaleTimeString("fa-IR"));
         }
 
-        function initialize() {
-            updateDeviceInfo();
-            updateClock();
+        function collectSamples() {
+            const batteryValue = state.battery
+                ? Math.round(state.battery.level * 100)
+                : null;
 
-            setInterval(updateClock, 1000);
+            const connection = getConnection();
 
+            const networkValue =
+                navigator.onLine &&
+                Number.isFinite(connection?.downlink)
+                    ? connection.downlink
+                    : null;
+
+            addSample(state.batterySamples, batteryValue);
+            addSample(state.networkSamples, networkValue);
+
+            put("chart-battery-value",
+                batteryValue === null
+                    ? "در دسترس نیست"
+                    : `${batteryValue}٪`);
+
+            put("chart-network-value",
+                networkValue === null
+                    ? "در دسترس نیست"
+                    : `${networkValue} Mbps`);
+
+            put("battery-chart-caption",
+                batteryValue === null
+                    ? "اطلاعات باتری در این مرورگر قابل دریافت نیست."
+                    : "سطح باتری گزارش‌شده توسط سیستم.");
+
+            put("network-chart-caption",
+                networkValue === null
+                    ? "تخمین سرعت اتصال توسط مرورگر ارائه نشده است."
+                    : "تخمین downlink مرورگر؛ نه تست سرعت واقعی.");
+
+            drawChart("battery-chart", state.batterySamples, 0, 100, "%");
+            drawChart("network-chart", state.networkSamples, 0, null, " Mbps");
+        }
+
+        function drawChart(canvasId, samples, minValue, maxValue, suffix) {
+            const canvas = $(canvasId);
+
+            if (!canvas) return;
+
+            const rect = canvas.getBoundingClientRect();
+
+            if (!rect.width || !rect.height) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+
+            const ctx = canvas.getContext("2d");
+
+            if (!ctx) return;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            const pad = {
+                top: 12,
+                right: 12,
+                bottom: 17,
+                left: 12
+            };
+
+            const chartWidth = width - pad.left - pad.right;
+            const chartHeight = height - pad.top - pad.bottom;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Grid
+            ctx.strokeStyle = "rgba(255,255,255,.09)";
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < 4; i++) {
+                const y = pad.top + (chartHeight / 3) * i;
+
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(width - pad.right, y);
+                ctx.stroke();
+            }
+
+            const valid = samples.filter(
+                sample => Number.isFinite(sample.value)
+            );
+
+            if (valid.length === 0) {
+                ctx.fillStyle = "rgba(180,195,225,.65)";
+                ctx.font = "12px Tahoma";
+                ctx.textAlign = "center";
+                ctx.fillText(
+                    "داده‌ای برای نمایش وجود ندارد",
+                    width / 2,
+                    height / 2
+                );
+                return;
+            }
+
+            let actualMax = maxValue;
+
+            if (actualMax === null) {
+                const largest = Math.max(...valid.map(s => s.value));
+                actualMax = Math.max(largest * 1.25, 1);
+            }
+
+            const range = Math.max(actualMax - minValue, 1);
+
+            const points = samples.map((sample, index) => {
+                if (!Number.isFinite(sample.value)) return null;
+
+                const x = pad.left +
+                    (samples.length <= 1
+                        ? chartWidth / 2
+                        : (index / (samples.length - 1)) * chartWidth);
+
+                const normalized = Math.max(
+                    0,
+                    Math.min(1, (sample.value - minValue) / range)
+                );
+
+                const y = pad.top +
+                    chartHeight -
+                    normalized * chartHeight;
+
+                return { x, y };
+            });
+
+            const gradient = ctx.createLinearGradient(
+                0,
+                pad.top,
+                0,
+                height
+            );
+
+            gradient.addColorStop(0, "rgba(0,229,255,.25)");
+            gradient.addColorStop(1, "rgba(0,229,255,0)");
+
+            // Area
+            let first = -1;
+            let last = -1;
+
+            points.forEach((point, index) => {
+                if (point) {
+                    if (first === -1) first = index;
+                    last = index;
+                }
+            });
+
+            if (first !== -1 && last !== -1 && first !== last) {
+                ctx.beginPath();
+
+                for (let i = first; i <= last; i++) {
+                    const point = points[i];
+                    if (!point) continue;
+
+                    if (i === first) {
+                        ctx.moveTo(point.x, point.y);
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                }
+
+                ctx.lineTo(points[last].x, height - pad.bottom);
+                ctx.lineTo(points[first].x, height - pad.bottom);
+                ctx.closePath();
+
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+
+            // Line segments: missing samples create gaps
+            ctx.strokeStyle = "#00e5ff";
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+
+            let drawing = false;
+
+            points.forEach(point => {
+                if (!point) {
+                    drawing = false;
+                    return;
+                }
+
+                if (!drawing) {
+                    ctx.beginPath();
+                    ctx.moveTo(point.x, point.y);
+                    drawing = true;
+                } else {
+                    ctx.lineTo(point.x, point.y);
+                }
+            });
+
+            ctx.stroke();
+
+            // Data points
+            points.forEach(point => {
+                if (!point) return;
+
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = "#ffffff";
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(0,229,255,.55)";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            // Latest value
+            const latest = valid[valid.length - 1];
+
+            ctx.fillStyle = "#aebbd8";
+            ctx.font = "10px Tahoma";
+            ctx.textAlign = "left";
+            ctx.fillText(
+                `${latest.value}${suffix}`,
+                pad.left,
+                height - 2
+            );
+        }
+
+        function attachEvents() {
             window.addEventListener("online", updateInternet);
             window.addEventListener("offline", updateInternet);
 
             window.addEventListener("resize", () => {
-                put("device-viewport",
-                    `${window.innerWidth} × ${window.innerHeight}`);
+                updateDisplayInfo();
+                drawChart("battery-chart", state.batterySamples, 0, 100, "%");
+                drawChart("network-chart", state.networkSamples, 0, null, " Mbps");
             });
 
-            $("device-refresh")?.addEventListener("click", () => {
-                updateDeviceInfo();
-                updateClock();
+            window.addEventListener("orientationchange", updateDisplayInfo);
+
+            const connection = getConnection();
+
+            if (connection && !state.connectionEventsAttached) {
+                connection.addEventListener?.("change", () => {
+                    updateConnection();
+                    collectSamples();
+                });
+
+                state.connectionEventsAttached = true;
+            }
+
+            const refreshButtons = [
+                $("device-refresh"),
+                $("device-refresh-bottom")
+            ];
+
+            refreshButtons.forEach(button => {
+                button?.addEventListener("click", () => {
+                    updateDeviceInfo();
+                    updateClock();
+                    collectSamples();
+                });
             });
         }
 
+        function attach3DEffects() {
+            const reducedMotion =
+                matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            const finePointer =
+                matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+            if (reducedMotion || !finePointer) return;
+
+            document.querySelectorAll(".device-card").forEach(card => {
+                card.addEventListener("pointermove", event => {
+                    const rect = card.getBoundingClientRect();
+
+                    const x = event.clientX - rect.left;
+                    const y = event.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateY = ((x - centerX) / centerX) * 4;
+                    const rotateX = ((centerY - y) / centerY) * 4;
+
+                    card.style.transform =
+                        `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+                });
+
+                card.addEventListener("pointerleave", () => {
+                    card.style.transform = "";
+                });
+            });
+        }
+
+        function initialize() {
+            updateDeviceInfo();
+            updateClock();
+            collectSamples();
+
+            attachEvents();
+            attach3DEffects();
+
+            state.clockTimer = setInterval(updateClock, 1000);
+
+            state.sampleTimer = setInterval(() => {
+                collectSamples();
+                updateConnection();
+                updateInternet();
+            }, 5000);
+
+            // Navigation timing may become available after the load event.
+            if (document.readyState !== "complete") {
+                window.addEventListener("load", () => {
+                    requestAnimationFrame(updateLoadTime);
+                }, { once: true });
+            } else {
+                requestAnimationFrame(updateLoadTime);
+            }
+        }
+
         if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", initialize, { once: true });
+            document.addEventListener("DOMContentLoaded", initialize, {
+                once: true
+            });
         } else {
             initialize();
         }
