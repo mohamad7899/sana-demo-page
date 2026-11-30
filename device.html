@@ -1034,7 +1034,7 @@
 
             <div class="ai-metrics" aria-label="شاخص‌های عملکرد">
                 <article class="ai-metric-card"><div class="ai-metric-label">⏱️ بارگذاری صفحه</div><div class="ai-metric-value" id="ai-load-metric">—</div><div class="ai-metric-sub">Navigation Timing</div></article>
-                <article class="ai-metric-card"><div class="ai-metric-label">📦 درخواست‌های ثبت‌شده</div><div class="ai-metric-value" id="ai-request-metric">—</div><div class="ai-metric-sub">منابع قابل مشاهده</div></article>
+                <article class="ai-metric-card"><div class="ai-metric-label">📦 منابع ثبت‌شده</div><div class="ai-metric-value" id="ai-request-metric">—</div><div class="ai-metric-sub">ورودی‌های Performance Resource Timing؛ نه لزوماً همه درخواست‌ها</div></article>
                 <article class="ai-metric-card"><div class="ai-metric-label">🐢 منابع کند</div><div class="ai-metric-value" id="ai-slow-metric">—</div><div class="ai-metric-sub">بیشتر از ۱٫۵ ثانیه</div></article>
                 <article class="ai-metric-card"><div class="ai-metric-label">📡 انتقال قابل‌اندازه‌گیری</div><div class="ai-metric-value" id="ai-transfer-metric">—</div><div class="ai-metric-sub">در صورت مجاز بودن مرورگر</div></article>
             </div>
@@ -1741,7 +1741,7 @@
         function getMetrics() {
             const nav = performance.getEntriesByType?.("navigation")?.[0] || null;
             const resources = performance.getEntriesByType?.("resource") || [];
-            const load = nav ? (nav.loadEventEnd > 0 ? nav.loadEventEnd - nav.startTime : nav.domContentLoadedEventEnd - nav.startTime) : 0;
+            const load = nav && nav.loadEventEnd > 0 ? nav.loadEventEnd - nav.startTime : 0;
             const paints = performance.getEntriesByType?.("paint") || [];
             const fcp = paints.find(item => item.name === "first-contentful-paint")?.startTime || null;
             const slow = resources.filter(item => item.duration > 1500).sort((a,b) => b.duration-a.duration);
@@ -1809,12 +1809,12 @@
                 row.append(label,score); box.append(row);
             });
         }
-        function render() {
+        function render(recordHistory = true) {
             const r=analyze(),m=r.metrics;
             el("ai-score").textContent=r.score===null?"—":String(r.score);
             el("ai-score-ring").style.setProperty("--score",String(r.score||0));
             el("ai-score-status").textContent=r.score===null?"داده کافی نیست":r.score>=85?"عملکرد بسیار خوب":r.score>=70?"عملکرد خوب":r.score>=50?"نیازمند بهبود":"نیازمند بررسی";
-            el("ai-score-meta").textContent=r.criteria.length+" معیار قابل‌اندازه‌گیری؛ وزن کل "+r.weight;
+            el("ai-score-meta").textContent=r.criteria.length+" معیار قابل‌اندازه‌گیری؛ "+r.weight+" از 100 وزن در دسترس";
             el("ai-load-metric").textContent=m.load>0?Math.round(m.load)+" ms":"نامشخص";
             el("ai-request-metric").textContent=String(m.resources.length);
             el("ai-slow-metric").textContent=String(m.slow.length);
@@ -1835,15 +1835,18 @@
             }
             const now=new Date();
             const time=now.toLocaleTimeString("fa-IR");
-            history.push({time,score:r.score}); if(history.length>5) history.shift();
+            if(recordHistory) {
+                history.push({time,score:r.score});
+                if(history.length>5) history.shift();
+            }
             renderHistory();
             latestReport=[
                 "SanaDemo Performance Intelligence Report",
                 "زمان بررسی: "+now.toLocaleString("fa-IR"),
-                "امتیاز: "+(r.score===null?"قابل محاسبه نیست":r.score+"/100"),
+                "امتیاز: "+(r.score===null?"قابل محاسبه نیست":r.score+"/100 (وزن معیارهای موجود: "+r.weight+" از 100)"),
                 "زمان بارگذاری: "+(m.load>0?Math.round(m.load)+" ms":"نامشخص"),
                 "First Contentful Paint: "+(m.fcp!==null?Math.round(m.fcp)+" ms":"نامشخص"),
-                "تعداد منابع: "+m.resources.length,
+                "تعداد ورودی‌های Resource Timing: "+m.resources.length,
                 "منابع کند: "+m.slow.length,
                 "حجم انتقال قابل اندازه‌گیری: "+formatBytes(m.transfer),
                 "",
@@ -1876,7 +1879,13 @@
             }
             window.setTimeout(()=>{button.textContent="کپی گزارش";},1800);
         });
-        render();
+        // نمایش اولیه بدون ثبت تاریخچه؛ نتیجه نهایی پس از تکمیل load ثبت می‌شود.
+        render(false);
+        if (document.readyState === "complete") {
+            requestAnimationFrame(() => render(true));
+        } else {
+            window.addEventListener("load", () => requestAnimationFrame(() => render(true)), { once: true });
+        }
     })();
     </script>
 
