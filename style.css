@@ -1779,3 +1779,26 @@ body.sd-threat-modal-open{overflow:hidden}
 @keyframes sd-threat-enter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes sd-threat-line{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.sd-threat-card:before,.sd-threat-live i,.sd-threat-alert-icon{animation:none!important}.sd-threat-window,.sd-threat-log p{animation:none!important}}
+
+
+/* ================= IMMERSIVE 60-SECOND SAFE PAGE SIMULATION ================= */
+.sd-threat-modal{padding:0!important;place-items:stretch!important;background:rgba(2,3,9,.96)}
+.sd-threat-backdrop{background:radial-gradient(ellipse at 50% 35%,rgba(105,10,35,.28),rgba(2,3,9,.97) 68%)!important;backdrop-filter:blur(18px) saturate(.55)!important}
+.sd-threat-window{width:100%!important;height:100dvh!important;max-height:100dvh!important;max-width:none!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,20px);padding:clamp(18px,4vw,48px)!important;border:0!important;border-radius:0!important;background:linear-gradient(145deg,rgba(18,7,15,.94),rgba(5,7,17,.97))!important;box-shadow:none!important}
+.sd-threat-window:before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,57,88,.18);border-radius:18px;pointer-events:none;box-shadow:inset 0 0 55px rgba(255,20,60,.045)}
+.sd-threat-window:after{position:fixed!important;inset:0!important;border-radius:0!important;opacity:.22!important;pointer-events:none}
+.sd-threat-topbar{width:min(820px,100%);margin:0 auto}
+.sd-threat-alert-icon{margin:0 auto!important;width:clamp(58px,9vw,82px)!important;height:clamp(58px,9vw,82px)!important}
+.sd-threat-window h2{margin:0!important}
+.sd-threat-description{margin:0 auto!important}
+.sd-threat-status{width:min(680px,100%);margin:0 auto}
+.sd-threat-countdown{width:min(680px,100%);min-height:clamp(110px,19vh,170px);margin:0 auto!important;flex-direction:column;gap:5px!important;border:1px solid rgba(255,70,100,.42)!important;background:linear-gradient(135deg,rgba(90,10,35,.3),rgba(15,8,22,.55))!important;box-shadow:0 0 45px rgba(255,35,75,.09),inset 0 0 35px rgba(255,35,75,.06);font-size:13px!important;letter-spacing:.04em}
+.sd-threat-countdown strong{display:block;min-width:2ch;color:#ff526b;font-size:clamp(54px,12vw,92px)!important;font-weight:900;line-height:1.05;text-shadow:0 0 28px rgba(255,35,75,.5)}
+.sd-threat-progress{width:min(680px,100%);height:8px!important;margin:0 auto!important}
+.sd-threat-progress span{transition:width .2s linear!important}
+.sd-threat-terminal{width:min(820px,100%);margin:0 auto}
+.sd-threat-log{min-height:76px!important;max-height:clamp(90px,16vh,145px)!important}
+.sd-threat-actions{margin-top:0!important}
+.sd-threat-exit{min-width:220px;min-height:48px}
+@media(max-height:700px){.sd-threat-window{justify-content:flex-start!important}.sd-threat-alert-icon{width:48px!important;height:48px!important;font-size:27px!important}.sd-threat-countdown{min-height:90px}.sd-threat-countdown strong{font-size:48px!important}.sd-threat-log{min-height:52px!important;max-height:80px!important}}
+@media(prefers-reduced-motion:reduce){.sd-threat-window:before{box-shadow:none}.sd-threat-progress span{transition:none!important}}
