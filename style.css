@@ -1844,3 +1844,25 @@ body.sd-threat-modal-open{overflow:hidden}
 @keyframes sd-poster-hover{0%,100%{transform:translate3d(0,0,55px) scale(1)}50%{transform:translate3d(0,-7px,65px) scale(1.025)}}
 @media(max-width:600px){.sd-threat-window{padding:14px 12px!important;gap:10px!important}.sd-threat-scene{width:100%;height:190px!important;min-height:190px!important}.sd-threat-poster{width:min(290px,82vw);max-height:185px}.sd-threat-orbit{width:135px;height:135px}.sd-orbit-two{width:155px;height:155px}.sd-threat-window h2{font-size:22px!important}.sd-threat-description{font-size:12px!important;line-height:1.75!important}.sd-threat-terminal-head{font-size:9px}.sd-threat-log{font-size:10px!important;max-height:90px!important}.sd-threat-countdown{min-height:86px!important}.sd-threat-countdown strong{font-size:48px!important}.sd-threat-sound-row{gap:8px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.sd-threat-poster{animation:none!important}}
+
+
+/* ================= CINEMATIC GRAPHICS UPGRADE ================= */
+.sd-threat-window{isolation:isolate!important;background:radial-gradient(ellipse at 50% 25%,rgba(116,10,37,.34),transparent 42%),radial-gradient(ellipse at 10% 85%,rgba(64,9,38,.22),transparent 35%),linear-gradient(145deg,#160711 0%,#080711 54%,#120711 100%)!important}
+.sd-threat-window:before{inset:10px!important;border:1px solid rgba(255,66,103,.28)!important;box-shadow:inset 0 0 80px rgba(255,25,70,.09),0 0 35px rgba(255,30,65,.07)!important}
+.sd-threat-scene{height:clamp(210px,34vh,285px)!important;filter:drop-shadow(0 15px 28px rgba(0,0,0,.65))}
+.sd-threat-scene:after{content:"";position:absolute;inset:5% 10%;z-index:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,58,95,.0) 0deg 8deg,rgba(255,58,95,.12) 8.3deg 8.7deg,transparent 9deg 18deg);mask-image:radial-gradient(ellipse,transparent 36%,#000 38%,transparent 72%);animation:sd-radar-turn 22s linear infinite}
+.sd-threat-poster{width:min(390px,82vw)!important;max-height:230px!important;filter:drop-shadow(0 0 8px rgba(255,30,70,.65)) drop-shadow(0 0 28px rgba(255,15,55,.35))!important;animation:sd-poster-hover 3.2s ease-in-out infinite,sd-poster-flicker 6s steps(1,end) infinite!important}
+.sd-threat-orbit{border-width:2px!important;border-color:rgba(255,55,95,.62)!important;box-shadow:0 0 32px rgba(255,25,70,.22),inset 0 0 28px rgba(255,25,70,.12)!important}
+.sd-orbit-two{border-style:dashed!important;border-color:rgba(255,155,170,.34)!important}
+.sd-threat-float{font-size:34px!important;text-shadow:0 0 9px #ff244f,0 0 28px #ff244f!important}
+.sd-threat-scene-caption{bottom:-2px!important;letter-spacing:3px!important;text-shadow:0 0 12px rgba(255,55,90,.8)}
+.sd-threat-alert-icon{width:72px!important;height:72px!important;border-width:2px!important;background:radial-gradient(circle,rgba(255,35,75,.22),rgba(15,4,12,.8))!important;box-shadow:0 0 16px rgba(255,30,65,.35),inset 0 0 20px rgba(255,35,75,.16)!important}
+.sd-threat-countdown{border-color:rgba(255,60,95,.65)!important;background:linear-gradient(110deg,rgba(70,5,27,.56),rgba(15,7,18,.75))!important;box-shadow:0 0 30px rgba(255,30,65,.12),inset 0 0 28px rgba(255,30,65,.1)!important}
+.sd-threat-countdown strong{text-shadow:0 0 12px #ff315e,0 0 36px rgba(255,25,65,.7)!important}
+.sd-threat-terminal{border-color:rgba(255,65,95,.38)!important;box-shadow:0 0 22px rgba(255,20,60,.08)}
+.sd-threat-sound-row button{box-shadow:0 0 18px rgba(255,35,75,.16);font-weight:900!important}
+.sd-threat-exit{box-shadow:0 0 24px rgba(255,40,75,.28),0 8px 25px rgba(255,40,75,.18)!important}
+@keyframes sd-radar-turn{to{transform:rotate(360deg)}}
+@keyframes sd-poster-flicker{0%,94%,96%,100%{opacity:1}95%{opacity:.82}}
+@media(max-width:600px){.sd-threat-scene{height:205px!important}.sd-threat-poster{width:min(340px,88vw)!important;max-height:200px!important}.sd-threat-alert-icon{width:58px!important;height:58px!important}}
+@media(prefers-reduced-motion:reduce){.sd-threat-scene:after,.sd-threat-poster{animation:none!important}}
