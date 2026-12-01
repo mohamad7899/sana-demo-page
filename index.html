@@ -12,7 +12,7 @@
 
     <title>SanaDemo | داشبورد هوشمند</title>
 
-    <link rel="stylesheet" href="style.css?v=20261201-cinematic3">
+    <link rel="stylesheet" href="style.css?v=20261201-cinematic4">
 
     <style>
         /* SanaDemo Speed Test */
@@ -1160,6 +1160,10 @@
         timers.forEach(clearTimeout);
         timers = [];
         stopSiren();
+        soundEnabled = false;
+        soundState.textContent = "صدای آژیر: قطع";
+        soundToggle.textContent = "▶ پخش آژیر";
+        soundToggle.setAttribute("aria-pressed", "false");
         if (countdownTimer !== null) {
           clearInterval(countdownTimer);
           countdownTimer = null;
@@ -1177,8 +1181,10 @@
         progress.style.width = "0%";
         secondsDisplay.textContent = "60";
         startedAt = Date.now();
-        soundEnabled = true;
-        startSiren();
+        soundEnabled = false;
+        soundState.textContent = "برای پخش آژیر، دکمه را لمس کن";
+        soundToggle.textContent = "▶ پخش آژیر";
+        soundToggle.setAttribute("aria-pressed", "false");
 
         const updateCountdown = () => {
           const elapsed = Math.floor((Date.now() - startedAt) / 1000);
@@ -1217,13 +1223,12 @@
       soundToggle.addEventListener("click", () => {
         soundEnabled = !soundEnabled;
         if (soundEnabled) {
+          startSiren();
+        } else {
           stopSiren();
           soundState.textContent = "صدای آژیر: قطع";
           soundToggle.textContent = "▶ پخش آژیر";
           soundToggle.setAttribute("aria-pressed", "false");
-        } else {
-          soundEnabled = true;
-          startSiren();
         }
       });
       closeButton.addEventListener("click", closeSimulation);
