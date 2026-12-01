@@ -12,7 +12,7 @@
 
     <title>SanaDemo | داشبورد هوشمند</title>
 
-    <link rel="stylesheet" href="style.css?v=20261201-cinematic4">
+    <link rel="stylesheet" href="style.css?v=20261201-mobile-cinema5">
 
     <style>
         /* SanaDemo Speed Test */
@@ -420,7 +420,7 @@
                         <p><b>[00:00]</b> آزمایشگاه نمایشی آماده شد.</p>
                     </div>
                 </div>
-                <div class="sd-threat-sound-row"><span id="sd-threat-sound-state">برای پخش آژیر، دکمه را لمس کن</span><button type="button" id="sd-threat-sound-toggle" aria-pressed="false">▶ پخش آژیر</button></div>
+                
                 <div class="sd-threat-actions">
                     <button type="button" id="sd-threat-close" class="sd-threat-exit">خروج امن از شبیه‌سازی</button>
                     <span>هیچ داده‌ای جمع‌آوری یا ارسال نمی‌شود.</span>
@@ -1105,8 +1105,6 @@
       let sirenNodes = [];
       let sirenInterval = null;
       let soundEnabled = false;
-      const soundToggle = document.getElementById("sd-threat-sound-toggle");
-      const soundState = document.getElementById("sd-threat-sound-state");
 
       function stopSiren() {
         if (sirenInterval !== null) { clearInterval(sirenInterval); sirenInterval = null; }
@@ -1120,7 +1118,7 @@
         if (!soundEnabled) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) { soundState.textContent = "صدای آژیر در این مرورگر پشتیبانی نمی‌شود"; return; }
+          if (!AudioCtx) return;
           audioContext = new AudioCtx();
           await audioContext.resume();
           const gain = audioContext.createGain();
@@ -1148,12 +1146,7 @@
             high = !high;
             osc.frequency.setTargetAtTime(high ? 980 : 560, audioContext.currentTime, 0.12);
           }, 430);
-          soundState.textContent = "صدای آژیر: فعال";
-          soundToggle.textContent = "قطع صدا";
-          soundToggle.setAttribute("aria-pressed", "true");
-        } catch (_) {
-          soundState.textContent = "برای پخش صدا، اجازه مرورگر لازم است";
-        }
+        } catch (_) {}
       }
 
       function stopSimulation() {
@@ -1161,10 +1154,7 @@
         timers = [];
         stopSiren();
         soundEnabled = false;
-        soundState.textContent = "صدای آژیر: قطع";
-        soundToggle.textContent = "▶ پخش آژیر";
-        soundToggle.setAttribute("aria-pressed", "false");
-        if (countdownTimer !== null) {
+                if (countdownTimer !== null) {
           clearInterval(countdownTimer);
           countdownTimer = null;
         }
@@ -1181,10 +1171,8 @@
         progress.style.width = "0%";
         secondsDisplay.textContent = "60";
         startedAt = Date.now();
-        soundEnabled = false;
-        soundState.textContent = "برای پخش آژیر، دکمه را لمس کن";
-        soundToggle.textContent = "▶ پخش آژیر";
-        soundToggle.setAttribute("aria-pressed", "false");
+        soundEnabled = true;
+        startSiren();
 
         const updateCountdown = () => {
           const elapsed = Math.floor((Date.now() - startedAt) / 1000);
@@ -1219,17 +1207,6 @@
         document.body.classList.add("sd-threat-modal-open");
         closeButton.focus();
         startSimulation();
-      });
-      soundToggle.addEventListener("click", () => {
-        soundEnabled = !soundEnabled;
-        if (soundEnabled) {
-          startSiren();
-        } else {
-          stopSiren();
-          soundState.textContent = "صدای آژیر: قطع";
-          soundToggle.textContent = "▶ پخش آژیر";
-          soundToggle.setAttribute("aria-pressed", "false");
-        }
       });
       closeButton.addEventListener("click", closeSimulation);
       modal.querySelectorAll("[data-threat-close]").forEach(el => el.addEventListener("click", closeSimulation));
