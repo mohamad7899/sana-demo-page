@@ -376,6 +376,7 @@
                 <h2 id="sd-threat-title">شما مورد حمله سایبری قرار گرفته‌اید!</h2>
                 <p id="sd-threat-description" class="sd-threat-description">این فقط یک شبیه‌سازی نمایشی است؛ هیچ حمله‌ای انجام نمی‌شود و دستگاه شما قفل یا مختل نمی‌شود.</p>
                 <div class="sd-threat-status"><span>وضعیت شبیه‌سازی</span><strong>در حال اجرا</strong></div>
+                <div class="sd-threat-countdown" role="timer" aria-live="off"><span>بازگشت خودکار در</span> <strong id="sd-threat-seconds">60</strong> <span>ثانیه</span></div>
                 <div class="sd-threat-progress"><span id="sd-threat-progress"></span></div>
                 <div class="sd-threat-terminal" aria-label="گزارش نمایشی رویدادها">
                     <div class="sd-threat-terminal-head"><span>SIMULATED EVENT LOG</span><span>LOCAL ONLY</span></div>
@@ -950,7 +951,7 @@
       #sd-access-decline{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.13)}
       #sd-access-status{margin-top:12px;min-height:20px;font-size:12px}
       @media(prefers-reduced-motion:no-preference){.sd-access-dialog{animation:sdAccessIn .22s ease-out}@keyframes sdAccessIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
-    </style>
+\n.sd-threat-countdown{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto;padding:12px;border:1px solid rgba(255,75,100,.32);border-radius:14px;background:rgba(255,50,80,.08);color:#e8cbd2;font-size:13px}\n.sd-threat-countdown strong{min-width:2ch;color:#ff526b;font-size:clamp(34px,7vw,52px);font-variant-numeric:tabular-nums;line-height:1}\n    </style>
     <div class="sd-access-overlay" id="sd-access-overlay" role="dialog" aria-modal="true" aria-labelledby="sd-access-title">
       <section class="sd-access-dialog">
         <h2 id="sd-access-title">درخواست ثبت اطلاعات فنی دستگاه</h2>
@@ -1050,7 +1051,8 @@
       const closeButton = document.getElementById("sd-threat-close");
       const log = document.getElementById("sd-threat-log");
       const progress = document.getElementById("sd-threat-progress");
-      if (!openButton || !modal || !closeButton || !log || !progress) return;
+      const secondsDisplay = document.getElementById("sd-threat-seconds");
+      if (!openButton || !modal || !closeButton || !log || !progress || !secondsDisplay) return;
 
       const events = [
         "شروع بررسی نمایشی محیط مرورگر...",
@@ -1060,11 +1062,16 @@
         "شبیه‌سازی کامل شد؛ دستگاه ایمن است."
       ];
       let timers = [];
-      let previousFocus = null;
+      let countdownTimer = null;
+      let startedAt = 0;
 
       function stopSimulation() {
         timers.forEach(clearTimeout);
         timers = [];
+        if (countdownTimer !== null) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
       }
       function closeSimulation() {
         stopSimulation();
@@ -1076,20 +1083,38 @@
         stopSimulation();
         log.replaceChildren();
         progress.style.width = "0%";
+        secondsDisplay.textContent = "60";
+        startedAt = Date.now();
+
+        const updateCountdown = () => {
+          const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+          const remaining = Math.max(0, 60 - elapsed);
+          secondsDisplay.textContent = String(remaining);
+          progress.style.width = ((60 - remaining) / 60 * 100) + "%";
+          if (remaining === 0) {
+            stopSimulation();
+            const line = document.createElement("p");
+            line.textContent = "سیستم نمایشی به حالت عادی بازگشت.";
+            log.append(line);
+            setTimeout(closeSimulation, 1200);
+          }
+        };
+        countdownTimer = setInterval(updateCountdown, 200);
+        updateCountdown();
+
         events.forEach((message, index) => {
           timers.push(setTimeout(() => {
+            if (modal.hidden) return;
             const line = document.createElement("p");
             const stamp = document.createElement("b");
-            stamp.textContent = "[00:" + String((index + 1) * 2).padStart(2, "0") + "] ";
+            stamp.textContent = "[رویداد " + String(index + 1).padStart(2, "0") + "] ";
             line.append(stamp, document.createTextNode(message));
             log.append(line);
             log.scrollTop = log.scrollHeight;
-            progress.style.width = (((index + 1) / events.length) * 100) + "%";
-          }, index * 1150));
+          }, index * 4500));
         });
       }
       openButton.addEventListener("click", () => {
-        previousFocus = document.activeElement;
         modal.hidden = false;
         document.body.classList.add("sd-threat-modal-open");
         closeButton.focus();
@@ -1106,7 +1131,7 @@
         }
       });
     })();
-    </script>
+    </script>ipt>
 
 </body>
 </html>
