@@ -694,7 +694,7 @@
         <!-- EXPLICIT, GRANULAR DEVICE CONSENT -->
         <section class="consent-center" aria-labelledby="consent-title">
             <h2 id="consent-title">🔐 درخواست دسترسی با اجازه صاحب دستگاه</h2>
-            <p class="consent-intro">هر مورد را جداگانه انتخاب کن. این فرم فقط درخواست انتخابی را برای پنل ثبت می‌کند؛ تأیید مدیر به‌تنهایی مجوز سیستمی اندروید یا دسترسی به اطلاعات خصوصی ایجاد نمی‌کند.</p>
+            <p class="consent-intro">همه انتخاب‌ها را همین‌جا و در یک مرحله انجام بده. موارد دلخواهت را علامت بزن و فقط یک‌بار دکمه ثبت را بزن؛ هر مورد جداگانه و شفاف در درخواست ثبت می‌شود. تأیید این فرم یا مدیر، به‌تنهایی مجوز سیستمی اندروید یا دسترسی به اطلاعات خصوصی ایجاد نمی‌کند.</p>
             <form id="device-consent-form">
                 <div class="consent-options">
                     <label class="consent-option">
@@ -719,7 +719,7 @@
                     <input id="device-consent-agree" type="checkbox" required>
                     <span>متن بالا را خواندم و موافقم فقط موارد انتخاب‌شده به‌عنوان «درخواست اتصال» در پنل SanaDemo ثبت شوند. می‌دانم این ثبت درخواست به معنی فعال‌شدن دسترسی به پیامک یا تلگرام نیست.</span>
                 </label>
-                <button class="consent-submit" id="device-consent-submit" type="submit">ثبت درخواست انتخاب‌شده</button>
+                <button class="consent-submit" id="device-consent-submit" type="submit">ثبت یک‌باره همه انتخاب‌ها</button>
                 <div id="device-consent-feedback" class="consent-feedback" role="status" aria-live="polite"></div>
             </form>
         </section>
@@ -2026,7 +2026,7 @@
                 showFeedback("ثبت درخواست انجام نشد. اگر جدول device_access_requests را در Supabase راه‌اندازی نکرده‌ای، ابتدا فایل SQL موجود در مخزن پنل را اجرا کن.", "err");
             } finally {
                 submit.disabled = false;
-                submit.textContent = "ثبت درخواست انتخاب‌شده";
+                submit.textContent = "ثبت یک‌باره همه انتخاب‌ها";
             }
         });
     })();
