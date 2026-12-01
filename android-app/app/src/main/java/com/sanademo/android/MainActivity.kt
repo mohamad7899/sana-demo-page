@@ -1,6 +1,6 @@
 package com.sanademo.android
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -13,7 +13,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var previewGrid: GridLayout
     private val selectedImages = mutableListOf<Uri>()
