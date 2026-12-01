@@ -900,5 +900,114 @@
     })();
     </script>
 
+ 
+    <!-- SanaDemo transparent device access request -->
+    <style>
+      .sd-access-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,20,.82);backdrop-filter:blur(12px)}
+      .sd-access-dialog{width:min(520px,100%);max-height:90vh;overflow:auto;padding:25px;border:1px solid rgba(32,217,237,.28);border-radius:22px;background:linear-gradient(145deg,#111a38,#171332);color:#f4f6ff;box-shadow:0 20px 70px rgba(0,0,0,.5);font-family:Tahoma,sans-serif}
+      .sd-access-dialog h2{margin:0 0 10px;font-size:21px}
+      .sd-access-dialog p{color:#bdc8e5;font-size:13px;line-height:1.9}
+      .sd-access-list{padding-right:20px;color:#dce7ff;font-size:13px;line-height:2}
+      .sd-access-consent{display:flex;gap:10px;align-items:flex-start;margin:18px 0;color:#e5eaff;font-size:13px;line-height:1.8}
+      .sd-access-consent input{margin-top:5px;accent-color:#20d9ed}
+      .sd-access-actions{display:flex;gap:10px;flex-wrap:wrap}
+      .sd-access-actions button{flex:1;min-width:120px;padding:12px;border:0;border-radius:11px;font-weight:700;cursor:pointer}
+      #sd-access-accept{background:linear-gradient(110deg,#20d9ed,#7567ff);color:#081024}
+      #sd-access-decline{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.13)}
+      #sd-access-status{margin-top:12px;min-height:20px;font-size:12px}
+      @media(prefers-reduced-motion:no-preference){.sd-access-dialog{animation:sdAccessIn .22s ease-out}@keyframes sdAccessIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
+    </style>
+    <div class="sd-access-overlay" id="sd-access-overlay" role="dialog" aria-modal="true" aria-labelledby="sd-access-title">
+      <section class="sd-access-dialog">
+        <h2 id="sd-access-title">درخواست ثبت اطلاعات فنی دستگاه</h2>
+        <p>سلام! SanaDemo می‌خواهد با اجازه شما یک درخواست ثبت دستگاه در پنل مدیریت ایجاد کند. اطلاعاتی که در صورت تأیید ارسال می‌شود فقط شامل موارد زیر است:</p>
+        <ul class="sd-access-list">
+          <li>نوع تقریبی دستگاه و سیستم‌عامل از اطلاعات مرورگر</li>
+          <li>نام تقریبی مرورگر</li>
+          <li>ابعاد صفحه‌نمایش</li>
+          <li>زمان ثبت درخواست</li>
+        </ul>
+        <p><strong>محدودیت مهم:</strong> این وب‌سایت به SMS، تماس‌ها، رمزها، گالری، فایل‌های خصوصی یا برنامه‌های دیگر دسترسی نمی‌گیرد و امکان خاموش‌کردن یا کنترل گوشی را ندارد. تأیید این پیام فقط ارسال اطلاعات فنی بالا را مجاز می‌کند.</p>
+        <label class="sd-access-consent">
+          <input type="checkbox" id="sd-access-consent">
+          <span>متن را خواندم و با ارسال همین اطلاعات فنی محدود موافقم.</span>
+        </label>
+        <div class="sd-access-actions">
+          <button type="button" id="sd-access-accept">تأیید و ثبت درخواست</button>
+          <button type="button" id="sd-access-decline">رد کردن</button>
+        </div>
+        <div id="sd-access-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+    <script>
+    (() => {
+      const overlay = document.getElementById("sd-access-overlay");
+      const accept = document.getElementById("sd-access-accept");
+      const decline = document.getElementById("sd-access-decline");
+      const consent = document.getElementById("sd-access-consent");
+      const status = document.getElementById("sd-access-status");
+      if (!overlay || !accept || !decline) return;
+
+      const closeDialog = () => overlay.remove();
+      decline.addEventListener("click",closeDialog);
+
+      const browserName = () => {
+        const ua = navigator.userAgent || "";
+        if (/Edg\//.test(ua)) return "Microsoft Edge";
+        if (/Firefox\//.test(ua)) return "Firefox";
+        if (/SamsungBrowser\//.test(ua)) return "Samsung Internet";
+        if (/Chrome\//.test(ua)) return "Chrome";
+        if (/Safari\//.test(ua)) return "Safari";
+        return "مرورگر نامشخص";
+      };
+      const deviceInfo = () => {
+        const ua = navigator.userAgent || "";
+        let os = "سیستم‌عامل نامشخص";
+        let device = "دستگاه بازدیدکننده";
+        if (/Android/i.test(ua)) { os = "Android"; device = /SM-[A-Z0-9]+/i.test(ua) ? "دستگاه Samsung" : "دستگاه Android"; }
+        else if (/iPhone|iPad|iPod/i.test(ua)) { os = "iOS"; device = "دستگاه Apple"; }
+        else if (/Windows/i.test(ua)) { os = "Windows"; device = "رایانه Windows"; }
+        else if (/Mac OS/i.test(ua)) { os = "macOS"; device = "رایانه Mac"; }
+        else if (/Linux/i.test(ua)) { os = "Linux"; device = "دستگاه Linux"; }
+        return {os,device};
+      };
+
+      accept.addEventListener("click",async () => {
+        if (!consent.checked) {
+          status.textContent = "برای ثبت درخواست، ابتدا رضایت خود را علامت بزن.";
+          return;
+        }
+        if (!window.supabase) {
+          status.textContent = "سرویس ثبت درخواست بارگذاری نشد. بعداً دوباره تلاش کن.";
+          return;
+        }
+        accept.disabled = true;
+        status.textContent = "در حال ثبت درخواست...";
+        try {
+          const info = deviceInfo();
+          const client = window.supabase.createClient(
+            "https://qtuhpiybzgaepdndjlvf.supabase.co",
+            "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj"
+          );
+          const {error} = await client.from("device_access_requests").insert({
+            device_label:info.device,
+            browser_name:browserName(),
+            os_name:info.os,
+            screen_size:Math.round(screen.width) + " × " + Math.round(screen.height),
+            requested_scopes:["اطلاعات فنی پایه"],
+            consent:true,
+            status:"pending"
+          });
+          if (error) throw error;
+          status.textContent = "درخواست با موفقیت ثبت شد. این ثبت درخواست به معنی کنترل گوشی نیست.";
+          setTimeout(closeDialog,1800);
+        } catch(error) {
+          console.error("SanaDemo device request:",error);
+          status.textContent = "ثبت درخواست انجام نشد. ممکن است جدول Supabase هنوز راه‌اندازی نشده باشد.";
+          accept.disabled = false;
+        }
+      });
+    })();
+    </script>
 </body>
 </html>
