@@ -1911,3 +1911,12 @@ body.sd-threat-modal-open{overflow:hidden}
  .sd-threat-actions{padding-bottom:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.sd-threat-scene:before,.sd-threat-scene:after,.sd-threat-scene .sd-threat-poster{animation:none!important}}
+
+
+/* FULL-VIEWPORT CINEMATIC IMPACT — gentle, non-strobing motion */
+.sd-threat-modal{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;padding:0!important;margin:0!important;overflow:hidden!important}
+.sd-threat-modal[hidden]{display:none!important}
+.sd-threat-window{position:relative!important;box-sizing:border-box!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;border-radius:0!important;animation:sd-cinematic-thump 7s ease-in-out infinite!important}
+@keyframes sd-cinematic-thump{0%,88%,100%{transform:translate3d(0,0,0) scale(1)}89%{transform:translate3d(-1px,1px,0) scale(1.002)}90%{transform:translate3d(1px,-1px,0) scale(1.001)}91%{transform:translate3d(-1px,0,0) scale(1.002)}92%{transform:translate3d(0,0,0) scale(1)}}
+@media(max-width:600px){.sd-threat-modal{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}.sd-threat-window{width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;border-radius:0!important}}
+@media(prefers-reduced-motion:reduce){.sd-threat-window{animation:none!important}}
