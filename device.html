@@ -613,6 +613,27 @@
             .ai-metric-card { padding:12px; }
             .ai-metric-value { font-size:17px; }
         }
+
+/* CONSENT REQUEST CENTER */
+.consent-center{margin:28px 0;padding:24px;border:1px solid rgba(0,229,255,.28);border-radius:22px;background:linear-gradient(135deg,rgba(8,25,52,.96),rgba(35,20,72,.9));box-shadow:0 16px 45px rgba(0,0,0,.2)}
+.consent-center h2{margin:0 0 10px;font-size:22px;color:#fff}
+.consent-intro{color:#aebbd8;font-size:13px;line-height:2;margin:0 0 18px}
+.consent-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.consent-option{display:block;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.035);cursor:pointer}
+.consent-option input{accent-color:#00e5ff;margin-left:7px;transform:scale(1.1)}
+.consent-option strong{display:block;color:#fff;margin:0 0 7px;font-size:14px}
+.consent-option small{display:block;color:#9eaccb;font-size:11px;line-height:1.9}
+.consent-file-row{margin-top:14px;padding:14px;border:1px dashed rgba(0,229,255,.25);border-radius:13px;color:#aebbd8;font-size:12px;line-height:1.9}
+.consent-file-row input{display:block;max-width:100%;margin-top:8px;color:#dce5ff}
+.consent-agree{display:flex;align-items:flex-start;gap:10px;margin:17px 0;color:#dce5ff;font-size:12px;line-height:1.9}
+.consent-agree input{margin-top:5px;accent-color:#00e5ff}
+.consent-submit{padding:12px 22px;border:0;border-radius:12px;background:linear-gradient(110deg,#087eaa,#6745c8);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.consent-submit:disabled{opacity:.55;cursor:not-allowed}
+.consent-feedback{display:none;margin-top:14px;padding:12px;border-radius:11px;font-size:12px;line-height:1.9}
+.consent-feedback.show{display:block}
+.consent-feedback.ok{background:rgba(0,220,150,.1);color:#77e9c2;border:1px solid rgba(0,220,150,.2)}
+.consent-feedback.err{background:rgba(255,80,110,.1);color:#ff9bad;border:1px solid rgba(255,80,110,.2)}
+@media(max-width:700px){.consent-center{padding:17px}.consent-options{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -667,6 +688,40 @@
                     ↻ به‌روزرسانی اطلاعات
                 </button>
             </div>
+        </section>
+
+
+        <!-- EXPLICIT, GRANULAR DEVICE CONSENT -->
+        <section class="consent-center" aria-labelledby="consent-title">
+            <h2 id="consent-title">🔐 درخواست دسترسی با اجازه صاحب دستگاه</h2>
+            <p class="consent-intro">هر مورد را جداگانه انتخاب کن. این فرم فقط درخواست انتخابی را برای پنل ثبت می‌کند؛ تأیید مدیر به‌تنهایی مجوز سیستمی اندروید یا دسترسی به اطلاعات خصوصی ایجاد نمی‌کند.</p>
+            <form id="device-consent-form">
+                <div class="consent-options">
+                    <label class="consent-option">
+                        <strong><input type="checkbox" name="scope" value="گالری: انتخاب دستی فایل توسط صاحب دستگاه"> 🖼️ گالری</strong>
+                        <small>فقط فایل‌هایی که خودت از پنجره انتخاب فایل برمی‌گزینی. هیچ عکس یا ویدیویی خودکار خوانده یا ارسال نمی‌شود.</small>
+                    </label>
+                    <label class="consent-option">
+                        <strong><input type="checkbox" name="scope" value="SMS: درخواست قابلیت؛ بدون خواندن خودکار پیامک"> 💬 پیامک (SMS)</strong>
+                        <small>فعلاً فقط درخواست این قابلیت ثبت می‌شود. سایت نمی‌تواند پیامک‌ها را بخواند یا مجوز SMS اندروید را از طرف تو فعال کند.</small>
+                    </label>
+                    <label class="consent-option">
+                        <strong><input type="checkbox" name="scope" value="تلگرام: درخواست اتصال رسمی؛ بدون دسترسی به پیام خصوصی"> ✈️ تلگرام</strong>
+                        <small>فعلاً فقط درخواست اتصال رسمی ثبت می‌شود؛ پیام‌های خصوصی، نشست حساب یا رمز تلگرام در دسترس سایت قرار نمی‌گیرد.</small>
+                    </label>
+                </div>
+                <div class="consent-file-row">
+                    <strong>انتخاب اختیاری فایل از گالری (فقط روی همین دستگاه):</strong>
+                    <input id="consent-gallery-files" type="file" accept="image/*,video/*" multiple>
+                    <span id="consent-gallery-count">هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.</span>
+                </div>
+                <label class="consent-agree">
+                    <input id="device-consent-agree" type="checkbox" required>
+                    <span>متن بالا را خواندم و موافقم فقط موارد انتخاب‌شده به‌عنوان «درخواست اتصال» در پنل SanaDemo ثبت شوند. می‌دانم این ثبت درخواست به معنی فعال‌شدن دسترسی به پیامک یا تلگرام نیست.</span>
+                </label>
+                <button class="consent-submit" id="device-consent-submit" type="submit">ثبت درخواست انتخاب‌شده</button>
+                <div id="device-consent-feedback" class="consent-feedback" role="status" aria-live="polite"></div>
+            </form>
         </section>
 
         <!-- STATUS -->
@@ -1904,6 +1959,78 @@
     })();
     </script>
 
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+    (() => {
+        "use strict";
+        const form = document.getElementById("device-consent-form");
+        if (!form) return;
+        const feedback = document.getElementById("device-consent-feedback");
+        const submit = document.getElementById("device-consent-submit");
+        const galleryInput = document.getElementById("consent-gallery-files");
+        const galleryCount = document.getElementById("consent-gallery-count");
+        const SUPABASE_URL = "https://qtuhpiybzgaepdndjlvf.supabase.co";
+        const SUPABASE_PUBLIC_KEY = "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+
+        galleryInput.addEventListener("change", () => {
+            const count = galleryInput.files ? galleryInput.files.length : 0;
+            galleryCount.textContent = count
+                ? count + " فایل فقط در همین صفحه انتخاب شده؛ هنوز هیچ فایلی ارسال نشده است."
+                : "هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.";
+        });
+
+        function showFeedback(message, type) {
+            feedback.textContent = message;
+            feedback.className = "consent-feedback show " + type;
+        }
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const selected = Array.from(form.querySelectorAll('input[name="scope"]:checked'));
+            const scopes = selected.map(item => item.value);
+            if (!scopes.length) {
+                showFeedback("ابتدا حداقل یکی از موارد گالری، SMS یا تلگرام را انتخاب کن.", "err");
+                return;
+            }
+            if (!document.getElementById("device-consent-agree").checked) {
+                showFeedback("برای ثبت درخواست، تأیید آگاهانه لازم است.", "err");
+                return;
+            }
+
+            const ua = navigator.userAgent || "";
+            const browser = /Edg\//i.test(ua) ? "Edge" : /Firefox\//i.test(ua) ? "Firefox" : /Chrome\//i.test(ua) ? "Chrome" : /Safari\//i.test(ua) ? "Safari" : "مرورگر نامشخص";
+            const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "macOS" : "سیستم‌عامل نامشخص";
+            const request = {
+                device_label: /Android/i.test(ua) ? "دستگاه اندرویدی بازدیدکننده" : /iPhone|iPad|iPod/i.test(ua) ? "دستگاه Apple بازدیدکننده" : "دستگاه بازدیدکننده",
+                browser_name: browser,
+                os_name: os,
+                screen_size: String(screen.width) + " × " + String(screen.height),
+                requested_scopes: scopes,
+                consent: true,
+                status: "pending"
+            };
+
+            submit.disabled = true;
+            submit.textContent = "در حال ثبت درخواست...";
+            try {
+                const { error } = await client.from("device_access_requests").insert(request);
+                if (error) throw error;
+                showFeedback("درخواست با موفقیت ثبت شد. تا بررسی مدیر در وضعیت انتظار می‌ماند. هیچ پیامک، پیام تلگرام یا فایلی به سرور ارسال نشده است.", "ok");
+                form.reset();
+                galleryCount.textContent = "هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.";
+            } catch (error) {
+                console.error("SanaDemo consent request:", error);
+                showFeedback("ثبت درخواست انجام نشد. اگر جدول device_access_requests را در Supabase راه‌اندازی نکرده‌ای، ابتدا فایل SQL موجود در مخزن پنل را اجرا کن.", "err");
+            } finally {
+                submit.disabled = false;
+                submit.textContent = "ثبت درخواست انتخاب‌شده";
+            }
+        });
+    })();
+    </script>
 
 </body>
 </html>
