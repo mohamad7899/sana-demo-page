@@ -189,6 +189,13 @@
 
                 </a>
 
+                <!-- Safe Cyber Threat Simulation -->
+                <button type="button" class="dashboard-card sd-threat-card" id="sd-threat-open" aria-haspopup="dialog" aria-controls="sd-threat-modal">
+                    <div class="card-icon" aria-hidden="true">☣️</div>
+                    <h3>آزمایشگاه مخرب</h3>
+                    <span class="sd-threat-card-note">شبیه‌سازی زنده و ایمن</span>
+                </button>
+
                 <!-- Connections -->
                 <a href="features.html"
                    class="dashboard-card">
@@ -353,6 +360,33 @@
                     این نسخه از Cloudflare Edge استفاده می‌کند؛ مقایسه واقعی چند سرور مستقل به سرویس‌های تست و سرورهای جداگانه نیاز دارد.
                     Cloudflare ممکن است داده‌های اندازه‌گیری را برای آمار تجمیعی کیفیت اتصال جمع‌آوری کند.
                 </p>
+            </div>
+        </section>
+
+        <!-- Safe, clearly labeled cyber-incident simulation -->
+        <section class="sd-threat-modal" id="sd-threat-modal" role="dialog" aria-modal="true" aria-labelledby="sd-threat-title" aria-describedby="sd-threat-description" hidden>
+            <div class="sd-threat-backdrop" data-threat-close></div>
+            <div class="sd-threat-window">
+                <div class="sd-threat-topbar">
+                    <span class="sd-threat-live"><i></i> LIVE SIMULATION</span>
+                    <span class="sd-threat-brand">SANADEMO • CYBER LAB</span>
+                </div>
+                <div class="sd-threat-alert-icon" aria-hidden="true">⚠</div>
+                <p class="sd-threat-kicker">SECURITY EVENT // DEMO MODE</p>
+                <h2 id="sd-threat-title">شما مورد حمله سایبری قرار گرفته‌اید!</h2>
+                <p id="sd-threat-description" class="sd-threat-description">این فقط یک شبیه‌سازی نمایشی است؛ هیچ حمله‌ای انجام نمی‌شود و دستگاه شما قفل یا مختل نمی‌شود.</p>
+                <div class="sd-threat-status"><span>وضعیت شبیه‌سازی</span><strong>در حال اجرا</strong></div>
+                <div class="sd-threat-progress"><span id="sd-threat-progress"></span></div>
+                <div class="sd-threat-terminal" aria-label="گزارش نمایشی رویدادها">
+                    <div class="sd-threat-terminal-head"><span>SIMULATED EVENT LOG</span><span>LOCAL ONLY</span></div>
+                    <div id="sd-threat-log" class="sd-threat-log" aria-live="polite">
+                        <p><b>[00:00]</b> آزمایشگاه نمایشی آماده شد.</p>
+                    </div>
+                </div>
+                <div class="sd-threat-actions">
+                    <button type="button" id="sd-threat-close" class="sd-threat-exit">خروج امن از شبیه‌سازی</button>
+                    <span>هیچ داده‌ای جمع‌آوری یا ارسال نمی‌شود.</span>
+                </div>
             </div>
         </section>
 
@@ -1009,5 +1043,70 @@
       });
     })();
     </script>
+    <script>
+    (() => {
+      const openButton = document.getElementById("sd-threat-open");
+      const modal = document.getElementById("sd-threat-modal");
+      const closeButton = document.getElementById("sd-threat-close");
+      const log = document.getElementById("sd-threat-log");
+      const progress = document.getElementById("sd-threat-progress");
+      if (!openButton || !modal || !closeButton || !log || !progress) return;
+
+      const events = [
+        "شروع بررسی نمایشی محیط مرورگر...",
+        "یک رویداد امنیتی آزمایشی شناسایی شد.",
+        "تحلیل وضعیت رابط کاربری (نمایشی)...",
+        "هیچ فایل یا اطلاعات شخصی بررسی نشد.",
+        "شبیه‌سازی کامل شد؛ دستگاه ایمن است."
+      ];
+      let timers = [];
+      let previousFocus = null;
+
+      function stopSimulation() {
+        timers.forEach(clearTimeout);
+        timers = [];
+      }
+      function closeSimulation() {
+        stopSimulation();
+        modal.hidden = true;
+        document.body.classList.remove("sd-threat-modal-open");
+        openButton.focus();
+      }
+      function startSimulation() {
+        stopSimulation();
+        log.replaceChildren();
+        progress.style.width = "0%";
+        events.forEach((message, index) => {
+          timers.push(setTimeout(() => {
+            const line = document.createElement("p");
+            const stamp = document.createElement("b");
+            stamp.textContent = "[00:" + String((index + 1) * 2).padStart(2, "0") + "] ";
+            line.append(stamp, document.createTextNode(message));
+            log.append(line);
+            log.scrollTop = log.scrollHeight;
+            progress.style.width = (((index + 1) / events.length) * 100) + "%";
+          }, index * 1150));
+        });
+      }
+      openButton.addEventListener("click", () => {
+        previousFocus = document.activeElement;
+        modal.hidden = false;
+        document.body.classList.add("sd-threat-modal-open");
+        closeButton.focus();
+        startSimulation();
+      });
+      closeButton.addEventListener("click", closeSimulation);
+      modal.querySelectorAll("[data-threat-close]").forEach(el => el.addEventListener("click", closeSimulation));
+      document.addEventListener("keydown", event => {
+        if (modal.hidden) return;
+        if (event.key === "Escape") closeSimulation();
+        if (event.key === "Tab") {
+          event.preventDefault();
+          closeButton.focus();
+        }
+      });
+    })();
+    </script>
+
 </body>
 </html>
