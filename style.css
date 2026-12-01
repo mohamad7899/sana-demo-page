@@ -1737,3 +1737,45 @@ footer,
         transition-duration: .01ms !important;
     }
 }
+
+
+/* ================= SAFE CYBER SIMULATION ================= */
+.sd-threat-card{appearance:none; font:inherit; color:inherit; text-align:center; cursor:pointer; position:relative; overflow:hidden; border-color:rgba(255,65,91,.38)!important; background:linear-gradient(145deg,rgba(49,12,25,.78),rgba(22,15,37,.92))!important}
+.sd-threat-card:before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent,rgba(255,48,79,.14),transparent 35%);animation:sd-threat-card-spin 8s linear infinite;pointer-events:none}
+.sd-threat-card .card-icon,.sd-threat-card h3,.sd-threat-card-note{position:relative;z-index:1}
+.sd-threat-card .card-icon{filter:drop-shadow(0 0 12px rgba(255,55,80,.75))}
+.sd-threat-card h3{color:#ff8292}
+.sd-threat-card-note{display:block;margin-top:5px;color:#c5a5b1;font-size:11px}
+.sd-threat-modal[hidden]{display:none!important}
+.sd-threat-modal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;overflow:auto;color:#f8e9ed;font-family:inherit}
+.sd-threat-backdrop{position:fixed;inset:0;background:rgba(2,3,9,.91);backdrop-filter:blur(12px)}
+.sd-threat-window{position:relative;width:min(760px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:clamp(20px,4vw,36px);border:1px solid rgba(255,56,83,.55);border-radius:24px;background:radial-gradient(ellipse at 50% 0,rgba(139,16,42,.28),transparent 48%),linear-gradient(150deg,#170912,#090a14 70%);box-shadow:0 0 35px rgba(255,25,65,.2),0 25px 90px #000;animation:sd-threat-enter .35s ease-out}
+.sd-threat-window:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(255,255,255,.018) 5px);opacity:.35}
+.sd-threat-topbar,.sd-threat-status,.sd-threat-terminal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sd-threat-live{display:inline-flex;align-items:center;gap:8px;color:#ff6179;font-size:11px;font-weight:900;letter-spacing:1px}
+.sd-threat-live i{width:8px;height:8px;border-radius:50%;background:#ff425e;box-shadow:0 0 12px #ff425e;animation:sd-threat-pulse 1s infinite}
+.sd-threat-brand,.sd-threat-kicker{color:#a88b98;font-size:10px;letter-spacing:1.2px}
+.sd-threat-alert-icon{margin:22px auto 8px;width:66px;height:66px;display:grid;place-items:center;border:1px solid rgba(255,61,88,.5);border-radius:50%;color:#ff526b;font-size:37px;text-shadow:0 0 22px #ff294f;box-shadow:0 0 30px rgba(255,35,70,.15);animation:sd-threat-pulse 1.8s infinite}
+.sd-threat-window h2{margin:10px 0;color:#ff526b;text-align:center;font-size:clamp(23px,5vw,36px);line-height:1.7;text-shadow:0 0 20px rgba(255,30,70,.35)}
+.sd-threat-kicker,.sd-threat-description{text-align:center}
+.sd-threat-description{max-width:570px;margin:0 auto 22px;color:#c9b4bd;font-size:13px;line-height:2}
+.sd-threat-status{padding:12px 14px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);font-size:12px}
+.sd-threat-status strong{color:#ff7185}
+.sd-threat-progress{height:6px;margin:10px 0 18px;overflow:hidden;border-radius:20px;background:#30202a}
+.sd-threat-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff294f,#ff9a54);box-shadow:0 0 12px #ff294f;transition:width .5s ease}
+.sd-threat-terminal{border:1px solid rgba(255,69,96,.2);border-radius:14px;background:rgba(0,0,0,.42);overflow:hidden}
+.sd-threat-terminal-head{padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.08);color:#ff8292;font:10px/1.5 monospace}
+.sd-threat-terminal-head span:last-child{color:#83d9a6}
+.sd-threat-log{min-height:130px;max-height:170px;overflow:auto;padding:12px 14px;direction:ltr;text-align:left;font:12px/1.9 ui-monospace,monospace;color:#d4c6cc}
+.sd-threat-log p{margin:0 0 5px;animation:sd-threat-line .25s ease-out}
+.sd-threat-log b{color:#ff8292}
+.sd-threat-actions{display:grid;justify-items:center;gap:10px;margin-top:20px}
+.sd-threat-exit{min-height:46px;padding:12px 24px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:linear-gradient(110deg,#ff526b,#bd2549);color:white;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 25px rgba(255,40,75,.18)}
+.sd-threat-exit:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.sd-threat-actions span{color:#9e8791;font-size:10px;text-align:center}
+body.sd-threat-modal-open{overflow:hidden}
+@keyframes sd-threat-card-spin{to{transform:rotate(360deg)}}
+@keyframes sd-threat-pulse{50%{opacity:.55;transform:scale(.96)}}
+@keyframes sd-threat-enter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sd-threat-line{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sd-threat-card:before,.sd-threat-live i,.sd-threat-alert-icon{animation:none!important}.sd-threat-window,.sd-threat-log p{animation:none!important}}
