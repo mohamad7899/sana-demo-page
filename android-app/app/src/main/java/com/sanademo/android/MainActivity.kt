@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
 import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.GridView
@@ -87,9 +88,7 @@ class MainActivity : ComponentActivity() {
             1f
         ))
 
-        // Keep the grid as the weighted child of the root layout.
-        // GridView scrolls internally; wrapping it in ScrollView would collapse
-        // its measured height and hide the gallery items.
+        // GridView scrolls internally; wrapping it in ScrollView would hide its items.
         setContentView(content)
 
         if (hasAnyGalleryPermission()) {
@@ -143,23 +142,18 @@ class MainActivity : ComponentActivity() {
         val projection = arrayOf(MediaStore.Images.Media._ID)
         val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
 
-        var cursor: Cursor? = null
         try {
-            cursor = contentResolver.query(
+            contentResolver.query(
                 collection,
                 projection,
                 null,
                 null,
                 sortOrder
-            )
-
-            cursor?.use { result ->
+            )?.use { result ->
                 val idColumn = result.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
                 while (result.moveToNext()) {
                     val id = result.getLong(idColumn)
-                    imageUris.add(
-                        Uri.withAppendedPath(collection, id.toString())
-                    )
+                    imageUris.add(Uri.withAppendedPath(collection, id.toString()))
                 }
             }
 
@@ -185,7 +179,7 @@ class MainActivity : ComponentActivity() {
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val image = (convertView as? ImageView) ?: ImageView(this@MainActivity).apply {
-                layoutParams = GridView.LayoutParams(
+                layoutParams = AbsListView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     120
                 )
