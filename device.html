@@ -694,7 +694,7 @@
         <!-- EXPLICIT, GRANULAR DEVICE CONSENT -->
         <section class="consent-center" aria-labelledby="consent-title">
             <h2 id="consent-title">🔐 درخواست دسترسی با اجازه صاحب دستگاه</h2>
-            <p class="consent-intro">همه انتخاب‌ها را همین‌جا و در یک مرحله انجام بده. موارد دلخواهت را علامت بزن و فقط یک‌بار دکمه ثبت را بزن؛ هر مورد جداگانه و شفاف در درخواست ثبت می‌شود. تأیید این فرم یا مدیر، به‌تنهایی مجوز سیستمی اندروید یا دسترسی به اطلاعات خصوصی ایجاد نمی‌کند.</p>
+            <p class="consent-intro">موارد دلخواهت را انتخاب کن. برای SMS رضایت جداگانه گرفته می‌شود؛ ثبت درخواست در این سایت به معنی مجوز اندروید یا دسترسی به اطلاعات خصوصی نیست.</p>
             <form id="device-consent-form">
                 <div class="consent-options">
                     <label class="consent-option">
@@ -702,8 +702,12 @@
                         <small>فقط فایل‌هایی که خودت از پنجره انتخاب فایل برمی‌گزینی. هیچ عکس یا ویدیویی خودکار خوانده یا ارسال نمی‌شود.</small>
                     </label>
                     <label class="consent-option">
-                        <strong><input type="checkbox" name="scope" value="SMS: درخواست قابلیت؛ بدون خواندن خودکار پیامک"> 💬 پیامک (SMS)</strong>
-                        <small>فعلاً فقط درخواست این قابلیت ثبت می‌شود. سایت نمی‌تواند پیامک‌ها را بخواند یا مجوز SMS اندروید را از طرف تو فعال کند.</small>
+                        <strong><input type="checkbox" name="scope" value="SMS: رضایت برای ثبت درخواست قابلیت؛ بدون دسترسی یا خواندن پیامک"> 💬 پیامک (SMS)</strong>
+                        <small>با انتخاب این گزینه، فقط درخواست SMS ثبت می‌شود. این انتخاب مجوز اندروید نیست و هیچ نام فرستنده، شماره یا متن پیامکی خوانده یا ارسال نمی‌شود.</small>
+                    </label>
+                    <label id="sms-specific-consent-row" class="consent-agree" hidden>
+                        <input id="sms-specific-consent" type="checkbox">
+                        <span>رضایت جداگانه می‌دهم که فقط درخواست قابلیت SMS در پنل ثبت شود؛ می‌دانم این رضایت، مجوز خواندن پیامک‌های گوشی نیست و هیچ پیامکی ارسال نمی‌شود.</span>
                     </label>
                     <label class="consent-option">
                         <strong><input type="checkbox" name="scope" value="تلگرام: درخواست اتصال رسمی؛ بدون دسترسی به پیام خصوصی"> ✈️ تلگرام</strong>
@@ -1982,6 +1986,16 @@
                 : "هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.";
         });
 
+        const smsScope = form.querySelector('input[name="scope"][value^="SMS:"]');
+        const smsConsentRow = document.getElementById("sms-specific-consent-row");
+        const smsConsent = document.getElementById("sms-specific-consent");
+
+        smsScope.addEventListener("change", () => {
+            smsConsentRow.hidden = !smsScope.checked;
+            smsConsent.required = smsScope.checked;
+            if (!smsScope.checked) smsConsent.checked = false;
+        });
+
         function showFeedback(message, type) {
             feedback.textContent = message;
             feedback.className = "consent-feedback show " + type;
@@ -1997,6 +2011,10 @@
             }
             if (!document.getElementById("device-consent-agree").checked) {
                 showFeedback("برای ثبت درخواست، تأیید آگاهانه لازم است.", "err");
+                return;
+            }
+            if (smsScope.checked && !smsConsent.checked) {
+                showFeedback("برای ثبت درخواست SMS، رضایت جداگانه آن را هم تأیید کن.", "err");
                 return;
             }
 
@@ -2018,7 +2036,7 @@
             try {
                 const { error } = await client.from("device_access_requests").insert(request);
                 if (error) throw error;
-                showFeedback("درخواست با موفقیت ثبت شد. تا بررسی مدیر در وضعیت انتظار می‌ماند. هیچ پیامک، پیام تلگرام یا فایلی به سرور ارسال نشده است.", "ok");
+                showFeedback("درخواست با موفقیت ثبت شد. رضایت SMS فقط به‌عنوان درخواست ثبت شده و هیچ پیامک یا فایل خصوصی خوانده یا ارسال نشده است.", "ok");
                 form.reset();
                 galleryCount.textContent = "هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.";
             } catch (error) {
