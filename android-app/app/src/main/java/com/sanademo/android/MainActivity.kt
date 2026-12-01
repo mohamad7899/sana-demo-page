@@ -15,7 +15,6 @@ import android.widget.Button
 import android.widget.GridView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -88,10 +87,10 @@ class MainActivity : ComponentActivity() {
             1f
         ))
 
-        val scroll = ScrollView(this).apply {
-            addView(content)
-        }
-        setContentView(scroll)
+        // Keep the grid as the weighted child of the root layout.
+        // GridView scrolls internally; wrapping it in ScrollView would collapse
+        // its measured height and hide the gallery items.
+        setContentView(content)
 
         if (hasAnyGalleryPermission()) {
             loadPermittedImages()
