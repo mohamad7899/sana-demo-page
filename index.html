@@ -371,6 +371,12 @@
                     <span class="sd-threat-live"><i></i> LIVE SIMULATION</span>
                     <span class="sd-threat-brand">SANADEMO • CYBER LAB</span>
                 </div>
+                <div class="sd-threat-scene" aria-hidden="true">
+                    <div class="sd-threat-orbit sd-orbit-one"></div><div class="sd-threat-orbit sd-orbit-two"></div>
+                    <div class="sd-threat-holo"><span class="sd-holo-eye"></span><span class="sd-holo-eye"></span><i></i><b>WARNING</b></div>
+                    <div class="sd-threat-float sd-float-a">⚠</div><div class="sd-threat-float sd-float-b">!</div>
+                    <div class="sd-threat-scene-caption">UNKNOWN SIGNAL • SIMULATION</div>
+                </div>
                 <div class="sd-threat-alert-icon" aria-hidden="true">⚠</div>
                 <p class="sd-threat-kicker">SECURITY EVENT // DEMO MODE</p>
                 <h2 id="sd-threat-title">هشدار امنیتی نمایشی</h2>
@@ -384,6 +390,7 @@
                         <p><b>[00:00]</b> آزمایشگاه نمایشی آماده شد.</p>
                     </div>
                 </div>
+                <div class="sd-threat-sound-row"><span id="sd-threat-sound-state">صدای آژیر: فعال</span><button type="button" id="sd-threat-sound-toggle" aria-pressed="true">قطع صدا</button></div>
                 <div class="sd-threat-actions">
                     <button type="button" id="sd-threat-close" class="sd-threat-exit">خروج امن از شبیه‌سازی</button>
                     <span>هیچ داده‌ای جمع‌آوری یا ارسال نمی‌شود.</span>
@@ -1064,10 +1071,55 @@
       let timers = [];
       let countdownTimer = null;
       let startedAt = 0;
+      let audioContext = null;
+      let sirenNodes = [];
+      let sirenInterval = null;
+      let soundEnabled = true;
+      const soundToggle = document.getElementById("sd-threat-sound-toggle");
+      const soundState = document.getElementById("sd-threat-sound-state");
+
+      function stopSiren() {
+        if (sirenInterval !== null) { clearInterval(sirenInterval); sirenInterval = null; }
+        sirenNodes.forEach(node => { try { node.stop(); } catch (_) {} });
+        sirenNodes = [];
+        if (audioContext && audioContext.state !== "closed") audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      async function startSiren() {
+        stopSiren();
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) { soundState.textContent = "صدای آژیر در این مرورگر پشتیبانی نمی‌شود"; return; }
+          audioContext = new AudioCtx();
+          await audioContext.resume();
+          const gain = audioContext.createGain();
+          gain.gain.value = 0.035;
+          gain.connect(audioContext.destination);
+          const osc = audioContext.createOscillator();
+          osc.type = "sawtooth";
+          osc.frequency.value = 660;
+          osc.connect(gain);
+          osc.start();
+          sirenNodes.push(osc);
+          let high = false;
+          sirenInterval = setInterval(() => {
+            if (!audioContext) return;
+            high = !high;
+            osc.frequency.setTargetAtTime(high ? 880 : 620, audioContext.currentTime, 0.12);
+          }, 430);
+          soundState.textContent = "صدای آژیر: فعال";
+          soundToggle.textContent = "قطع صدا";
+          soundToggle.setAttribute("aria-pressed", "true");
+        } catch (_) {
+          soundState.textContent = "برای پخش صدا، اجازه مرورگر لازم است";
+        }
+      }
 
       function stopSimulation() {
         timers.forEach(clearTimeout);
         timers = [];
+        stopSiren();
         if (countdownTimer !== null) {
           clearInterval(countdownTimer);
           countdownTimer = null;
@@ -1085,6 +1137,8 @@
         progress.style.width = "0%";
         secondsDisplay.textContent = "60";
         startedAt = Date.now();
+        soundEnabled = true;
+        startSiren();
 
         const updateCountdown = () => {
           const elapsed = Math.floor((Date.now() - startedAt) / 1000);
@@ -1119,6 +1173,11 @@
         document.body.classList.add("sd-threat-modal-open");
         closeButton.focus();
         startSimulation();
+      });
+      soundToggle.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) startSiren();
+        else { stopSiren(); soundState.textContent = "صدای آژیر: قطع"; soundToggle.textContent = "فعال‌کردن صدا"; soundToggle.setAttribute("aria-pressed", "false"); }
       });
       closeButton.addEventListener("click", closeSimulation);
       modal.querySelectorAll("[data-threat-close]").forEach(el => el.addEventListener("click", closeSimulation));
