@@ -1,107 +1,202 @@
 package com.sanademo.android
 
-import androidx.activity.ComponentActivity
+import android.Manifest
+import android.content.pm.PackageManager
+import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
+import android.widget.BaseAdapter
 import android.widget.Button
-import android.widget.GridLayout
+import android.widget.GridView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
 class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
-    private lateinit var previewGrid: GridLayout
-    private val selectedImages = mutableListOf<Uri>()
+    private lateinit var galleryGrid: GridView
+    private val imageUris = mutableListOf<Uri>()
 
-    private val photoPicker = registerForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(100)
-    ) { uris ->
-        selectedImages.clear()
-        selectedImages.addAll(uris)
-        showSelectedImages()
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        // Android 14+ may grant full image access or selected-photo access.
+        loadPermittedImages()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val root = LinearLayout(this).apply {
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 32, 24, 24)
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
+            setPadding(20, 24, 20, 20)
         }
 
         val heading = TextView(this).apply {
-            text = "SanaDemo • انتخاب تصاویر"
+            text = "SanaDemo • گالری تصاویر"
             textSize = 22f
             gravity = Gravity.CENTER
         }
 
         val explanation = TextView(this).apply {
-            text = "فقط عکس‌هایی که خودتان از انتخاب‌گر رسمی اندروید انتخاب می‌کنید در این صفحه نمایش داده می‌شوند. هیچ تصویری بدون اقدام و تأیید شما ارسال نمی‌شود."
-            textSize = 16f
-            setPadding(0, 24, 0, 24)
+            text = "برای نمایش تصاویر، درخواست رسمی اندروید نمایش داده می‌شود. در Android 14 و جدیدتر ممکن است بتوانید دسترسی به همه تصاویر یا فقط تصاویر انتخابی را بدهید. تصاویر فقط روی همین گوشی نمایش داده می‌شوند و این نسخه چیزی را به سرور ارسال نمی‌کند."
+            textSize = 15f
+            setPadding(0, 20, 0, 16)
         }
 
-        val chooseButton = Button(this).apply {
-            text = "انتخاب عکس‌ها"
-            setOnClickListener {
-                photoPicker.launch(
-                    androidx.activity.result.PickVisualMediaRequest(
-                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                    )
-                )
-            }
+        val permissionButton = Button(this).apply {
+            text = "درخواست مجوز و نمایش تصاویر"
+            setOnClickListener { requestGalleryPermission() }
+        }
+
+        val refreshButton = Button(this).apply {
+            text = "بررسی دوباره مجوز و تازه‌سازی"
+            setOnClickListener { loadPermittedImages() }
         }
 
         status = TextView(this).apply {
-            text = "هنوز عکسی انتخاب نشده است."
-            textSize = 15f
-            setPadding(0, 16, 0, 16)
-        }
-
-        previewGrid = GridLayout(this).apply {
-            columnCount = 3
-            useDefaultMargins = true
-        }
-
-        val uploadInfo = TextView(this).apply {
-            text = "ارسال به پنل مدیریت در مرحله بعد، پس از راه‌اندازی فضای ذخیره‌سازی امن و تأیید نهایی شما فعال می‌شود."
+            text = "برای شروع، درخواست مجوز را انتخاب کنید."
             textSize = 14f
-            setPadding(0, 24, 0, 0)
+            setPadding(0, 12, 0, 12)
         }
 
-        root.addView(heading)
-        root.addView(explanation)
-        root.addView(chooseButton)
-        root.addView(status)
-        root.addView(previewGrid)
-        root.addView(uploadInfo)
-        setContentView(root)
+        galleryGrid = GridView(this).apply {
+            numColumns = 3
+            horizontalSpacing = 6
+            verticalSpacing = 6
+            stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            clipToPadding = false
+        }
+
+        content.addView(heading)
+        content.addView(explanation)
+        content.addView(permissionButton)
+        content.addView(refreshButton)
+        content.addView(status)
+        content.addView(galleryGrid, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        ))
+
+        val scroll = ScrollView(this).apply {
+            addView(content)
+        }
+        setContentView(scroll)
+
+        if (hasAnyGalleryPermission()) {
+            loadPermittedImages()
+        }
     }
 
-    private fun showSelectedImages() {
-        previewGrid.removeAllViews()
-        selectedImages.forEach { uri ->
-            val image = ImageView(this).apply {
-                layoutParams = ViewGroup.LayoutParams(220, 220)
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                setImageURI(uri)
-                contentDescription = "تصویر انتخاب‌شده توسط کاربر"
-            }
-            previewGrid.addView(image)
+    private fun requestedGalleryPermissions(): Array<String> {
+        return when {
+            Build.VERSION.SDK_INT >= 34 -> arrayOf(
+                Manifest.permission.READ_MEDIA_IMAGES,
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+            )
+            Build.VERSION.SDK_INT >= 33 -> arrayOf(
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+            else -> arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            )
         }
-        status.text = if (selectedImages.isEmpty()) {
-            "هیچ عکسی انتخاب نشد."
+    }
+
+    private fun requestGalleryPermission() {
+        val missing = requestedGalleryPermissions().filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+
+        if (missing.isEmpty()) {
+            loadPermittedImages()
         } else {
-            "${selectedImages.size} عکس انتخاب شده است."
+            permissionLauncher.launch(missing.toTypedArray())
+        }
+    }
+
+    private fun hasAnyGalleryPermission(): Boolean {
+        return requestedGalleryPermissions().any {
+            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun loadPermittedImages() {
+        imageUris.clear()
+
+        if (!hasAnyGalleryPermission()) {
+            galleryGrid.adapter = GalleryAdapter()
+            status.text = "مجوز تصاویر داده نشده است. برای ادامه، درخواست مجوز را انتخاب کنید."
+            return
+        }
+
+        val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val projection = arrayOf(MediaStore.Images.Media._ID)
+        val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
+
+        var cursor: Cursor? = null
+        try {
+            cursor = contentResolver.query(
+                collection,
+                projection,
+                null,
+                null,
+                sortOrder
+            )
+
+            cursor?.use { result ->
+                val idColumn = result.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                while (result.moveToNext()) {
+                    val id = result.getLong(idColumn)
+                    imageUris.add(
+                        Uri.withAppendedPath(collection, id.toString())
+                    )
+                }
+            }
+
+            galleryGrid.adapter = GalleryAdapter()
+            status.text = if (imageUris.isEmpty()) {
+                "تصویر قابل‌دسترسی پیدا نشد. ممکن است دسترسی محدود باشد یا گالری خالی باشد."
+            } else {
+                "${imageUris.size} تصویر در محدوده مجوز فعلی قابل‌مشاهده است."
+            }
+        } catch (_: SecurityException) {
+            galleryGrid.adapter = GalleryAdapter()
+            status.text = "دسترسی تصاویر تغییر کرده است. مجوز را دوباره بررسی کنید."
+        } catch (_: Exception) {
+            galleryGrid.adapter = GalleryAdapter()
+            status.text = "خواندن فهرست تصاویر ممکن نشد. دوباره تلاش کنید."
+        }
+    }
+
+    private inner class GalleryAdapter : BaseAdapter() {
+        override fun getCount(): Int = imageUris.size
+        override fun getItem(position: Int): Uri = imageUris[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val image = (convertView as? ImageView) ?: ImageView(this@MainActivity).apply {
+                layoutParams = GridView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    120
+                )
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                adjustViewBounds = true
+            }
+
+            image.setImageURI(getItem(position))
+            image.contentDescription = "تصویر موجود در محدوده مجوز داده‌شده"
+            return image
         }
     }
 }
