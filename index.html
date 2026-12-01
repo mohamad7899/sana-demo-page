@@ -1110,7 +1110,7 @@
           await audioContext.resume();
           const gain = audioContext.createGain();
           gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.075, audioContext.currentTime + 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.085, audioContext.currentTime + 0.22);
           gain.connect(audioContext.destination);
           const osc = audioContext.createOscillator();
           osc.type = "sawtooth";
@@ -1118,6 +1118,15 @@
           osc.connect(gain);
           osc.start();
           sirenNodes.push(osc);
+          const undertone = audioContext.createOscillator();
+          const undertoneGain = audioContext.createGain();
+          undertone.type = "triangle";
+          undertone.frequency.value = 440;
+          undertoneGain.gain.value = 0.22;
+          undertone.connect(undertoneGain);
+          undertoneGain.connect(gain);
+          undertone.start();
+          sirenNodes.push(undertone);
           let high = false;
           sirenInterval = setInterval(() => {
             if (!audioContext) return;
