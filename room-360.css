@@ -125,3 +125,47 @@ body.sd-spherical-active main{width:100%!important;max-width:none!important;marg
   .navbar .menu-toggle{width:41px!important;height:41px!important}
   .navbar .nav-links{top:50px!important;width:164px!important}
 }
+
+
+/* Extra-compact welcome panel */
+.sd-world-panel-hero{
+  width:min(42vw,460px)!important;
+  max-height:min(42svh,390px)!important;
+  padding:10px 13px!important;
+  border-radius:20px!important;
+}
+.sd-world-panel-hero .hero-section{padding:4px!important}
+.sd-world-panel-hero .hero-content h1{
+  font-size:clamp(19px,2.1vw,27px)!important;
+  line-height:1.4!important;
+  margin:7px 0!important;
+}
+.sd-world-panel-hero .hero-content p{
+  max-width:360px!important;
+  font-size:11px!important;
+  line-height:1.65!important;
+  margin:6px auto!important;
+}
+.sd-world-panel-hero .hero-badge{
+  padding:5px 9px!important;
+  font-size:8px!important;
+  margin-bottom:5px!important;
+}
+.sd-world-panel-hero .hero-buttons{gap:6px!important;margin-top:8px!important}
+.sd-world-panel-hero .hero-buttons a{
+  padding:7px 10px!important;
+  font-size:10px!important;
+  border-radius:9px!important;
+}
+@media(max-width:700px){
+  .sd-world-panel-hero{
+    width:68vw!important;
+    max-height:40svh!important;
+    padding:9px 10px!important;
+    border-radius:17px!important;
+  }
+  .sd-world-panel-hero .hero-content h1{font-size:19px!important;line-height:1.4!important}
+  .sd-world-panel-hero .hero-content p{font-size:10px!important;line-height:1.6!important}
+  .sd-world-panel-hero .hero-badge{font-size:7px!important;padding:4px 7px!important}
+  .sd-world-panel-hero .hero-buttons a{font-size:9px!important;padding:6px 8px!important}
+}
