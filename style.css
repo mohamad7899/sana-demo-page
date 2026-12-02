@@ -2359,3 +2359,14 @@ body:has(.hero-section) .float-3d::after {
   body:has(.hero-section) .float-3d::before,
   body:has(.hero-section) .float-3d::after {animation:none!important}
 }
+
+/* ===== SanaDemo home: wide-screen premium layout ===== */
+main{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:clamp(10px,2.2vw,34px)!important}
+.navbar{width:min(1500px,96vw)!important;max-width:none!important;margin:14px auto 18px!important}
+.nav-content{min-height:76px;padding-inline:clamp(16px,2.2vw,34px)}
+.logo{font-size:clamp(21px,2vw,28px)}
+.nav-links{gap:clamp(6px,1vw,14px)}
+.nav-links a{font-size:13px}
+footer{margin-top:36px}
+.footer-content{width:min(1450px,96%)}
+@media(max-width:700px){main{padding-inline:0!important}.navbar{width:94vw!important}.nav-content{min-height:64px;padding-inline:14px}}
