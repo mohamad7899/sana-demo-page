@@ -119,6 +119,19 @@ function frame(now){
  const dt=Math.min((now-last)/1000,.04);last=now;
  if(!drag){if(auto)targetYaw+=dt*.075;else targetYaw+=vx*dt*60;targetPitch=clamp(targetPitch+vy*dt*60,-1.48,1.48);vx*=Math.pow(.94,dt*60);vy*=Math.pow(.94,dt*60);}
  yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);applyRotation();
+ const seconds=now*.001;
+ cardMotion.forEach(({card,index,phase,baseZ})=>{
+  if(card.matches(":hover")||card.dataset.pointerTilt==="1")return;
+  const wave=seconds*0.72+phase;
+  const rx=Math.sin(wave*.83)*3.2+Math.sin(yaw*.3+phase)*1.4;
+  const ry=Math.cos(wave*.71)*5.5+Math.sin(yaw*.55+phase)*2.1;
+  const z=baseZ+Math.sin(wave)*13;
+  const lift=Math.sin(wave*1.1)*5;
+  card.style.setProperty("--sd-rx",rx.toFixed(2)+"deg");
+  card.style.setProperty("--sd-ry",ry.toFixed(2)+"deg");
+  card.style.setProperty("--sd-z",z.toFixed(1)+"px");
+  card.style.setProperty("--sd-float-y",lift.toFixed(1)+"px");
+ });
  if(renderer&&scene&&camera){
   planet.rotation.y=yaw*.22+now*.00012;planet.rotation.x=pitch*.22+Math.sin(now*.0002)*.035;
   
@@ -141,6 +154,8 @@ addEventListener("pagehide",()=>{cancelAnimationFrame(raf);resizeObserver?.disco
 
 /* Interactive pointer tilt for dashboard cards */
 const tiltCards=main.querySelectorAll("#dashboard .dashboard-card");
+const cardMotion=[...tiltCards].map((card,index)=>({card,index,phase:index*0.91,baseZ:12+(index%3)*7}));
+
 if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced){
  tiltCards.forEach(card=>{
   card.addEventListener("pointermove",e=>{
@@ -153,14 +168,14 @@ if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced){
    card.style.setProperty("--sd-ry",ry.toFixed(2)+"deg");
    card.style.setProperty("--sd-lx",(x*100).toFixed(1)+"%");
    card.style.setProperty("--sd-ly",(y*100).toFixed(1)+"%");
-   card.classList.add("is-tilting");
+   card.dataset.pointerTilt="1";card.classList.add("is-tilting");
   });
   const reset=()=>{
    card.style.setProperty("--sd-rx","0deg");
    card.style.setProperty("--sd-ry","0deg");
    card.style.setProperty("--sd-lx","50%");
    card.style.setProperty("--sd-ly","0%");
-   card.classList.remove("is-tilting");
+   card.dataset.pointerTilt="0";card.classList.remove("is-tilting");
   };
   card.addEventListener("pointerleave",reset);
   card.addEventListener("pointercancel",reset);
