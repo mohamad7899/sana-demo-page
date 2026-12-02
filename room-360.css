@@ -587,3 +587,41 @@ main{width:100%;max-width:none!important;overflow:visible!important}
   width:94vw!important;max-height:calc(100svh - 150px)!important;
  }
 }
+
+
+/* Cards are independent 3D objects, not a flat static sheet */
+.sd-world-panel-dashboard .dashboard-section,
+.sd-world-panel-dashboard .dashboard-grid{
+ transform-style:preserve-3d!important;
+ perspective:1250px!important;
+}
+.sd-world-panel-dashboard .dashboard-card{
+ --sd-z:16px;--sd-float-y:0px;
+ transform:perspective(950px)
+   rotateX(var(--sd-rx,0deg))
+   rotateY(var(--sd-ry,0deg))
+   translateZ(var(--sd-z))
+   translateY(var(--sd-float-y))!important;
+ transform-style:preserve-3d!important;
+ backface-visibility:visible!important;
+ will-change:transform,box-shadow;
+ transition:box-shadow .3s ease,border-color .3s ease!important;
+}
+.sd-world-panel-dashboard .dashboard-card .card-icon{
+ transform:translateZ(42px)!important;
+}
+.sd-world-panel-dashboard .dashboard-card h3{
+ transform:translateZ(30px)!important;
+}
+.sd-world-panel-dashboard .dashboard-card:after{
+ transform:translateZ(2px);
+}
+@media(max-width:700px){
+ .sd-world-panel-dashboard .dashboard-card{
+  transform:perspective(850px) rotateX(var(--sd-rx,0deg)) rotateY(var(--sd-ry,0deg))
+    translateZ(var(--sd-z,10px)) translateY(var(--sd-float-y,0px))!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .sd-world-panel-dashboard .dashboard-card{transform:none!important;will-change:auto}
+}
