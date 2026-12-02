@@ -2977,3 +2977,55 @@ footer,.footer{
   .sd-v2-core,#dashboard .sd-clean-grid>.dashboard-card{animation:none!important}
   #dashboard .sd-clean-grid>.dashboard-card{transition:none!important}
 }
+
+
+/* SanaDemo 2.0 — refined 3D dashboard interaction */
+#dashboard .sd-clean-grid>.dashboard-card{
+  transform-style:preserve-3d;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+#dashboard .sd-clean-grid>.dashboard-card::before{
+  background:
+    radial-gradient(circle at var(--sd-card-x,80%) var(--sd-card-y,15%),rgba(91,235,255,.26),transparent 43%),
+    linear-gradient(115deg,transparent 25%,rgba(255,255,255,.055) 48%,transparent 68%);
+  background-size:auto,220% 100%;
+  background-position:center,-130% 0;
+  transition:opacity .28s ease,background-position .8s ease;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover::before{
+  background-position:center,130% 0;
+  opacity:1;
+}
+#dashboard .sd-clean-grid>.dashboard-card .card-icon{
+  transform:translateZ(28px);
+  transition:transform .32s ease,filter .32s ease;
+}
+#dashboard .sd-clean-grid>.dashboard-card h3,
+#dashboard .sd-clean-grid>.dashboard-card .sd-threat-card-note,
+#dashboard .sd-clean-grid>.dashboard-card .clock-display,
+#dashboard .sd-clean-grid>.dashboard-card .date-display{
+  transform:translateZ(17px);
+  transition:transform .32s ease;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover .card-icon{
+  transform:translateZ(42px) scale(1.06);
+  filter:drop-shadow(0 0 14px rgba(80,225,255,.38));
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover h3,
+#dashboard .sd-clean-grid>.dashboard-card:hover .sd-threat-card-note,
+#dashboard .sd-clean-grid>.dashboard-card:hover .clock-display,
+#dashboard .sd-clean-grid>.dashboard-card:hover .date-display{
+  transform:translateZ(25px);
+}
+@media(hover:none),(pointer:coarse){
+  #dashboard .sd-clean-grid>.dashboard-card{will-change:auto}
+  #dashboard .sd-clean-grid>.dashboard-card .card-icon,
+  #dashboard .sd-clean-grid>.dashboard-card h3{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sd-clean-grid>.dashboard-card,
+  #dashboard .sd-clean-grid>.dashboard-card::before,
+  #dashboard .sd-clean-grid>.dashboard-card .card-icon,
+  #dashboard .sd-clean-grid>.dashboard-card h3{transition:none!important;animation:none!important}
+}
