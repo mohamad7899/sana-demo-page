@@ -695,3 +695,60 @@ body.sd-spherical-active .background-effects{display:none!important}
 .sd-world-panel-dashboard .dashboard-card:hover{
  filter:brightness(1.16);
 }
+
+
+/* TRUE SURFACE-MOUNTED CARDS: same spherical coordinate frame as the globe */
+.sd-universe-viewport{
+ perspective:var(--sd-camera-focal,900px)!important;
+ perspective-origin:50% 50%!important;
+}
+.sd-universe-world{
+ left:50%!important;top:50%!important;
+ width:0!important;height:0!important;
+ transform-style:preserve-3d!important;
+}
+.sd-universe-panels{
+ position:absolute!important;left:0!important;top:0!important;
+ width:0!important;height:0!important;
+ transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard{
+ position:absolute!important;left:0!important;top:0!important;
+ width:0!important;height:0!important;
+ padding:0!important;margin:0!important;
+ overflow:visible!important;border:0!important;
+ background:transparent!important;box-shadow:none!important;
+ transform:none!important;transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard .dashboard-section{
+ position:absolute!important;left:0!important;top:0!important;
+ width:0!important;height:0!important;
+ margin:0!important;padding:0!important;
+ overflow:visible!important;transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard .section-title{display:none!important}
+.sd-world-panel-dashboard .dashboard-grid{
+ position:absolute!important;left:0!important;top:0!important;
+ display:block!important;width:0!important;height:0!important;
+ overflow:visible!important;perspective:none!important;
+ transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard .dashboard-card{
+ position:absolute!important;left:0!important;top:0!important;
+ width:190px!important;height:132px!important;min-height:132px!important;
+ margin:0!important;pointer-events:auto!important;
+ transform:var(--sd-orbit-transform,translate(-50%,-50%) translateZ(445px))!important;
+ transform-style:preserve-3d!important;
+ transform-origin:50% 50%!important;
+ backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;
+ will-change:transform;
+}
+.sd-world-panel-dashboard .dashboard-card .card-icon{transform:translateZ(22px)!important}
+.sd-world-panel-dashboard .dashboard-card h3{transform:translateZ(14px)!important}
+@media(max-width:700px){
+ .sd-world-panel-dashboard .dashboard-card{
+  width:142px!important;height:102px!important;min-height:102px!important;
+  padding:8px!important;
+ }
+ .sd-world-panel-dashboard .dashboard-card .card-icon{transform:translateZ(14px)!important}
+}
