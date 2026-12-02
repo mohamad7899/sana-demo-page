@@ -13,6 +13,7 @@ stage.innerHTML=`
   <span class="sd-universe-kicker">SANADEMO • CYBER UNIVERSE</span>
   <strong>جهان دیجیتال خود را کشف کنید</strong>
   <small>هستهٔ مرکزی را بچرخانید و کارت‌های شناور را انتخاب کنید</small>
+  <div class="sd-universe-stats"><span>۸ ماژول هوشمند</span><span>محیط سه‌بعدی تعاملی</span><span>رابط نئونی زنده</span></div>
  </div>
  <div class="sd-universe-viewport" tabindex="0" aria-label="صحنه سه‌بعدی تعاملی">
   <canvas class="sd-universe-canvas"></canvas>
@@ -155,7 +156,7 @@ async function start(){
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(42,1,.1,200);
   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x020817,1);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x020817,0);
   raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
   createCore();createCards();
   const starPos=[];
