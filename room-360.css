@@ -625,3 +625,63 @@ main{width:100%;max-width:none!important;overflow:visible!important}
 @media(prefers-reduced-motion:reduce){
  .sd-world-panel-dashboard .dashboard-card{transform:none!important;will-change:auto}
 }
+
+
+/* Spherical orbit layout: remove the flat dashboard slab */
+.sd-universe{height:100svh!important;min-height:100svh!important;max-height:100svh!important;background:#020817!important}
+.sd-universe-viewport{position:absolute!important;inset:0!important;overflow:hidden!important}
+.sd-universe-world{position:absolute!important;left:50%!important;top:50%!important;transform-style:preserve-3d!important}
+.sd-universe-panels{
+ position:absolute!important;inset:0!important;
+ transform-style:preserve-3d!important;pointer-events:none!important;
+}
+.sd-world-panel-dashboard{
+ position:absolute!important;left:0!important;top:0!important;
+ width:0!important;height:0!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;transform:none!important;pointer-events:none!important;
+}
+.sd-world-panel-dashboard .dashboard-section{
+ position:absolute!important;left:0!important;top:0!important;
+ width:0!important;height:0!important;margin:0!important;padding:0!important;
+ overflow:visible!important;transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard .section-title{
+ position:absolute!important;left:50%!important;top:-390px!important;
+ width:max-content!important;max-width:90vw!important;
+ transform:translateX(-50%)!important;z-index:20!important;
+ pointer-events:none!important;text-align:center!important;
+}
+.sd-world-panel-dashboard .dashboard-grid{
+ position:absolute!important;left:0!important;top:0!important;
+ display:block!important;width:0!important;height:0!important;
+ overflow:visible!important;transform-style:preserve-3d!important;
+ perspective:none!important;pointer-events:none!important;
+}
+.sd-world-panel-dashboard .dashboard-card{
+ position:absolute!important;left:0!important;top:0!important;
+ width:220px!important;height:148px!important;min-height:148px!important;
+ margin:0!important;pointer-events:auto!important;
+ transform-style:preserve-3d!important;
+ backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;
+}
+.sd-world-panel-dashboard .dashboard-card .card-icon{transform:translateZ(34px)!important}
+.sd-world-panel-dashboard .dashboard-card h3{transform:translateZ(24px)!important}
+.sd-universe-controls{z-index:100!important}
+.sd-universe-hud{z-index:100!important}
+body.sd-spherical-active footer{display:none!important}
+body.sd-spherical-active main{background:transparent!important}
+body.sd-spherical-active .background-effects{display:none!important}
+@media(max-width:700px){
+ .sd-world-panel-dashboard .section-title{top:-310px!important}
+ .sd-world-panel-dashboard .dashboard-card{
+  width:158px!important;height:116px!important;min-height:116px!important;
+  padding:10px!important;border-radius:17px!important;
+ }
+ .sd-world-panel-dashboard .dashboard-card .card-icon{width:42px!important;height:42px!important;font-size:23px!important}
+ .sd-world-panel-dashboard .dashboard-card h3{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .sd-world-panel-dashboard .dashboard-card{animation:none!important}
+}
