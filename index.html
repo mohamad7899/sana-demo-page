@@ -52,9 +52,11 @@
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     </style>
     <script src="script.js" defer></script>
+    <link rel="stylesheet" href="room-360.css?v=1">
 </head>
 
 <body>
+    <canvas id="sd-room-canvas" aria-hidden="true"></canvas>
 
     <!-- Background Effects -->
     <div class="background-effects">
@@ -1220,6 +1222,15 @@
       });
     })();
     </script>ipt>
+
+
+    <div id="sd-room-status" role="status" aria-live="polite"></div>
+    <div id="sd-room-hud" aria-label="کنترل اتاق سه‌بعدی">
+      <button id="sd-room-toggle" type="button" aria-pressed="false">چرخش اتاق</button>
+      <button id="sd-room-reset" type="button">نمای اولیه</button>
+      <span class="sd-room-hint">برای دیدن اطراف، چرخش را فعال و صفحه را بکش.</span>
+    </div>
+    <script type="module" src="room-360.js?v=1"></script>
 
 </body>
 </html>
