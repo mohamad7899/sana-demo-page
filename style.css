@@ -4123,3 +4123,103 @@ p{ text-wrap:pretty }
   #home-hero .sd-3d-cube,#home-hero .sd-3d-orb,
   #home-hero .sd-3d-ring,#home-hero .sd-3d-crystal{animation:none!important}
 }
+
+
+/* SanaDemo Galaxy — living 3D cards and dimensional icons */
+#dashboard .sd-clean-grid>.dashboard-card,
+.features-grid>.card,
+.features-page-grid>.card,
+.monitor-grid>.monitor-item{
+  transform-style:preserve-3d!important;
+  will-change:transform;
+  translate:0 0;
+  animation:sdCardDrift 7.5s ease-in-out infinite;
+}
+#dashboard .sd-clean-grid>.dashboard-card:nth-child(3n+2),
+.features-grid>.card:nth-child(3n+2),
+.features-page-grid>.card:nth-child(3n+2),
+.monitor-grid>.monitor-item:nth-child(3n+2){animation-delay:-2.4s}
+#dashboard .sd-clean-grid>.dashboard-card:nth-child(3n),
+.features-grid>.card:nth-child(3n),
+.features-page-grid>.card:nth-child(3n),
+.monitor-grid>.monitor-item:nth-child(3n){animation-delay:-4.8s}
+#dashboard .sd-clean-grid>.dashboard-card{
+  transform:perspective(1000px) rotateX(var(--sd-tilt-y,0deg)) rotateY(var(--sd-tilt-x,0deg));
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,filter .35s ease!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover{
+  transform:perspective(1000px) translateY(-9px) translateZ(12px)
+    rotateX(calc(var(--sd-tilt-y,0deg) + 3deg))
+    rotateY(var(--sd-tilt-x,0deg)) scale(1.025)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card .card-icon,
+.features-grid .card .card-icon,
+.features-page-grid .card .card-icon,
+.monitor-grid .monitor-icon{
+  position:relative;
+  display:grid;
+  place-items:center;
+  transform-style:preserve-3d;
+  perspective:500px;
+  transform:translateZ(28px);
+  text-shadow:0 2px 0 rgba(5,15,38,.85),0 5px 0 rgba(12,37,75,.55),
+    0 9px 18px rgba(0,0,0,.4),0 0 19px rgba(74,220,255,.48);
+  filter:drop-shadow(0 7px 5px rgba(0,0,0,.28))
+    drop-shadow(0 0 12px rgba(73,218,255,.34));
+  animation:sdIconHover 4.8s ease-in-out infinite;
+  transform-origin:50% 65%;
+}
+#dashboard .sd-clean-grid>.dashboard-card .card-icon::after,
+.features-grid .card .card-icon::after,
+.features-page-grid .card .card-icon::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:78%;height:78%;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(49,218,255,.3),rgba(121,89,255,.12) 48%,transparent 72%);
+  filter:blur(8px);
+  transform:translateZ(-13px) scale(1.25);
+  pointer-events:none;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover .card-icon,
+.features-grid .card:hover .card-icon,
+.features-page-grid .card:hover .card-icon{
+  animation:sdIconSpinUp .9s cubic-bezier(.2,.8,.2,1) both;
+  filter:drop-shadow(0 9px 6px rgba(0,0,0,.34))
+    drop-shadow(0 0 20px rgba(67,224,255,.65));
+}
+#dashboard .sd-clean-grid>.dashboard-card h3,
+.features-grid .card h3,
+.features-page-grid .card h3{
+  transform:translateZ(17px);
+}
+@keyframes sdCardDrift{
+  0%,100%{translate:0 0}
+  50%{translate:0 -5px}
+}
+@keyframes sdIconHover{
+  0%,100%{transform:translate3d(0,0,28px) rotateX(0deg) rotateY(-5deg)}
+  50%{transform:translate3d(0,-7px,39px) rotateX(9deg) rotateY(8deg)}
+}
+@keyframes sdIconSpinUp{
+  0%{transform:translate3d(0,0,28px) rotateY(0) scale(1)}
+  55%{transform:translate3d(0,-12px,52px) rotateY(190deg) rotateX(16deg) scale(1.17)}
+  100%{transform:translate3d(0,-5px,42px) rotateY(360deg) rotateX(0) scale(1.1)}
+}
+@media(max-width:760px){
+  #dashboard .sd-clean-grid>.dashboard-card{animation-duration:8.5s}
+  #dashboard .sd-clean-grid>.dashboard-card .card-icon{
+    transform:translateZ(22px);
+    animation-duration:5.5s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sd-clean-grid>.dashboard-card,
+  .features-grid>.card,.features-page-grid>.card,.monitor-grid>.monitor-item,
+  #dashboard .sd-clean-grid>.dashboard-card .card-icon,
+  .features-grid .card .card-icon,.features-page-grid .card .card-icon,
+  .monitor-grid .monitor-icon{animation:none!important;translate:0 0!important}
+  #dashboard .sd-clean-grid>.dashboard-card,
+  #dashboard .sd-clean-grid>.dashboard-card:hover{transform:none!important}
+}
