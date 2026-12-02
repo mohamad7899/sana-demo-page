@@ -6264,3 +6264,42 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(max-width:420px){
   .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{width:76px!important;height:76px!important}
 }
+
+
+/* Sana 3D Assistant — floating holographic orb and Persian guide */
+.sd-sana-assistant{position:fixed;z-index:1200;right:clamp(14px,2.4vw,30px);bottom:clamp(16px,3vh,28px);direction:rtl;font-family:inherit}
+.sd-sana-orb-button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:transparent;color:#f5dfb0;cursor:pointer}
+.sd-sana-orb{position:relative;display:block;width:76px;height:76px;border-radius:50%;isolation:isolate;transform-style:preserve-3d;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));transition:transform .35s ease,filter .35s ease}
+.sd-sana-orb:before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff5d5 0 2%,#eac77f 8%,#946b37 27%,#182b42 55%,#07111f 72%);border:1px solid rgba(255,226,164,.8);box-shadow:inset -9px -10px 20px rgba(0,0,0,.7),inset 5px 5px 14px rgba(255,255,255,.35),0 0 18px rgba(223,183,106,.45),0 0 35px rgba(59,206,222,.18);z-index:1}
+.sd-sana-orb-core{position:absolute;z-index:2;inset:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eaffff,#55d9e7 25%,#137c9a 62%,#091d36);box-shadow:0 0 13px #51dce8,0 0 27px rgba(77,213,231,.72);animation:sdSanaCore 3.2s ease-in-out infinite}
+.sd-sana-orb-ring{position:absolute;z-index:3;inset:1px;border:1px solid rgba(255,220,155,.78);border-radius:50%;transform:rotateX(68deg) rotateZ(-24deg);box-shadow:0 0 10px rgba(234,197,126,.38)}
+.sd-ring-two{inset:5px;border-color:rgba(69,216,231,.78);transform:rotateY(68deg) rotateZ(25deg);animation:sdSanaOrbit 8s linear infinite}
+.sd-ring-one{animation:sdSanaOrbit 11s linear infinite reverse}
+.sd-sana-orb-glint{position:absolute;z-index:4;top:17px;left:20px;width:13px;height:7px;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(2px);transform:rotate(-35deg)}
+.sd-sana-orb-caption{font-size:9px;font-weight:900;letter-spacing:2px;text-shadow:0 0 10px rgba(232,196,125,.65)}
+.sd-sana-orb-button:hover .sd-sana-orb,.sd-sana-orb-button:focus-visible .sd-sana-orb{transform:translateY(-5px) scale(1.08);filter:drop-shadow(0 12px 22px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(75,216,231,.4))}
+.sd-sana-panel{position:absolute;right:0;bottom:104px;width:min(365px,calc(100vw - 28px));max-height:min(570px,calc(100vh - 150px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(226,190,117,.42);border-radius:22px;background:linear-gradient(155deg,rgba(13,23,42,.98),rgba(8,12,26,.98));box-shadow:0 22px 70px rgba(0,0,0,.58),0 0 35px rgba(59,205,222,.12);backdrop-filter:blur(18px);animation:sdSanaPanelIn .28s ease both}
+.sd-sana-panel[hidden]{display:none}
+.sd-sana-panel-head{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(100deg,rgba(222,177,99,.12),rgba(42,183,204,.08))}
+.sd-sana-mini-orb{width:35px;height:35px;flex:0 0 35px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff4cb,#e6bd70 18%,#1b3851 53%,#06101e 75%);box-shadow:inset -4px -5px 9px #020711,0 0 15px rgba(71,208,225,.35);border:1px solid rgba(255,224,164,.7)}
+.sd-sana-panel-head div{display:flex;flex-direction:column;gap:3px;flex:1}
+.sd-sana-panel-head strong{font-size:14px;color:#ffe5b1}
+.sd-sana-panel-head small{font-size:10px;color:#9eb4c9}
+.sd-sana-close{width:30px;height:30px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.05);color:#e9edf5;font-size:21px;cursor:pointer}
+.sd-sana-chat{padding:16px;overflow:auto;min-height:110px;max-height:250px;display:flex;flex-direction:column;gap:10px}
+.sd-sana-message{max-width:92%;margin:0;padding:11px 13px;border-radius:14px;font-size:12px;line-height:1.9;white-space:pre-wrap}
+.sd-sana-bot-message{align-self:flex-start;border:1px solid rgba(70,206,221,.2);background:rgba(45,170,190,.09);color:#e1edf4;border-top-right-radius:4px}
+.sd-sana-user-message{align-self:flex-end;border:1px solid rgba(229,190,117,.22);background:rgba(206,160,82,.12);color:#ffedcf;border-top-left-radius:4px}
+.sd-sana-quick-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 12px}
+.sd-sana-quick-actions button{padding:7px 10px;border:1px solid rgba(226,190,117,.25);border-radius:20px;background:rgba(226,190,117,.07);color:#e8d5ae;font:inherit;font-size:10px;cursor:pointer}
+.sd-sana-quick-actions button:hover{background:rgba(65,200,218,.12);border-color:rgba(65,200,218,.5)}
+.sd-sana-compose{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.sd-sana-compose input{flex:1;min-width:0;padding:11px 12px;border:1px solid rgba(255,255,255,.13);border-radius:12px;outline:none;background:rgba(0,0,0,.22);color:#fff;font:inherit;font-size:12px}
+.sd-sana-compose input:focus{border-color:rgba(75,210,226,.65);box-shadow:0 0 0 3px rgba(75,210,226,.08)}
+.sd-sana-compose button{padding:0 15px;border:0;border-radius:12px;background:linear-gradient(110deg,#e8c47d,#4ac9d9);color:#101827;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.sd-sana-footnote{margin:0;padding:0 14px 12px;color:#7f93a9;font-size:9px;text-align:center}
+@keyframes sdSanaCore{0%,100%{transform:scale(.92);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+@keyframes sdSanaOrbit{to{transform:rotateX(68deg) rotateZ(336deg)}}
+@keyframes sdSanaPanelIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.sd-sana-assistant{right:12px;bottom:14px}.sd-sana-orb{width:65px;height:65px}.sd-sana-panel{bottom:91px;right:0;width:min(350px,calc(100vw - 24px))}}
+@media(prefers-reduced-motion:reduce){.sd-sana-orb-core,.sd-sana-orb-ring,.sd-sana-panel{animation:none!important;transition:none!important}}
