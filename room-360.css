@@ -331,3 +331,41 @@ body.sd-spherical-active main{width:100%!important;max-width:none!important;marg
 @media(prefers-reduced-motion:reduce){
   .sd-world-panel-dashboard .dashboard-card{animation:none!important;transition:none!important}
 }
+
+
+/* Precision 3D card motion and animated holographic light */
+.sd-world-panel-dashboard .dashboard-card{
+  --sd-rx:0deg;--sd-ry:0deg;--sd-lx:50%;--sd-ly:0%;
+  transform:perspective(900px) rotateX(var(--sd-rx)) rotateY(var(--sd-ry)) translateZ(0)!important;
+  transform-style:preserve-3d!important;
+  background:
+    radial-gradient(circle at var(--sd-lx) var(--sd-ly),rgba(83,235,255,.24),transparent 42%),
+    linear-gradient(145deg,rgba(17,39,78,.97),rgba(22,16,61,.96))!important;
+  transition:transform .16s ease-out,box-shadow .25s,border-color .25s!important;
+}
+.sd-world-panel-dashboard .dashboard-card:before{
+  opacity:.9!important;
+  background:linear-gradient(115deg,transparent 20%,rgba(113,241,255,.12) 48%,transparent 72%)!important;
+  background-size:220% 100%!important;
+  animation:sdHoloSweep 6s linear infinite;
+}
+.sd-world-panel-dashboard .dashboard-card:nth-child(2n){--sd-card-accent:rgba(160,105,255,.3)}
+.sd-world-panel-dashboard .dashboard-card:nth-child(3n){--sd-card-accent:rgba(0,231,255,.3)}
+.sd-world-panel-dashboard .dashboard-card .card-icon{
+  transform:translateZ(38px)!important;
+  text-shadow:0 0 20px rgba(0,225,255,.38);
+}
+.sd-world-panel-dashboard .dashboard-card h3{transform:translateZ(27px)!important}
+.sd-world-panel-dashboard .dashboard-card .sd-threat-card-note{transform:translateZ(20px)!important}
+.sd-world-panel-dashboard .dashboard-card.is-tilting{
+  border-color:rgba(112,239,255,.82)!important;
+  box-shadow:0 22px 45px rgba(0,0,0,.4),0 0 36px rgba(0,205,255,.2),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+@keyframes sdHoloSweep{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@media(max-width:700px){
+ .sd-world-panel-dashboard .dashboard-card{transform:perspective(700px) rotateX(0) rotateY(0)!important}
+ .sd-world-panel-dashboard .dashboard-card:before{animation-duration:9s}
+}
+@media(prefers-reduced-motion:reduce){
+ .sd-world-panel-dashboard .dashboard-card:before{animation:none}
+}
