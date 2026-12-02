@@ -7,6 +7,7 @@ const dashboard=main.querySelector("#dashboard");
 const speed=main.querySelector("#speed-test");
 if(!dashboard)return;
 main.dataset.sdSpherical="1";
+document.body.classList.add("sd-spherical-active");
 const stage=document.createElement("div");
 stage.className="sd-universe";
 stage.innerHTML=`
@@ -37,8 +38,7 @@ panelDefs.forEach((p,i)=>{
 const hidden=main.querySelector("#home-cms-extra");
 if(hidden)panels.appendChild(hidden);
 const viewport=stage.querySelector(".sd-universe-viewport"),world=stage.querySelector(".sd-universe-world");
-/* Keep the interactive dashboard in the viewport layer so it cannot disappear behind the globe transform. */
-viewport.appendChild(panels);
+/* Panels stay inside the rotating 3D world so orbiting cards follow the globe. */
 const autoBtn=stage.querySelector(".sd-world-auto");
 let yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=false,lastX=0,lastY=0,lastT=0,vx=0,vy=0,auto=true;
 let raf=0,last=performance.now(),renderer=null,scene=null,camera=null,planet=null,resizeObserver=null,keyLight=null,violetLight=null,rimLight=null;
@@ -46,12 +46,20 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduced){auto=false;autoBtn.textContent="شروع چرخش";autoBtn.setAttribute("aria-pressed","false");}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function layout(){
- const radius=Math.max(690,Math.min(980,innerWidth*.78));
+ const radius=Math.max(610,Math.min(690,innerWidth*.48));
  stage.style.setProperty("--sd-world-radius",radius+"px");
- [...panels.children].filter(x=>x.classList.contains("sd-world-panel")).forEach(p=>{
-  const lon=+p.dataset.lon,lat=+p.dataset.lat;
-  p.style.transform="translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+radius+"px)";
- });
+ const grid=dashboard.querySelector(".dashboard-grid");
+ if(grid){
+  const cards=[...grid.querySelectorAll(".dashboard-card")];
+  const count=cards.length;
+  cards.forEach((card,index)=>{
+   const lon=(index/count)*Math.PI*2;
+   const lat=((index%2===0)?1:-1)*(0.16+Math.floor(index/2)*0.10);
+   card.dataset.orbitLon=String(lon);
+   card.dataset.orbitLat=String(lat);
+   card.style.transform="translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+radius+"px)";
+  });
+ }
 }
 function applyRotation(){
  world.style.transform="rotateX("+pitch+"rad) rotateY("+yaw+"rad)";
@@ -131,6 +139,9 @@ function frame(now){
   card.style.setProperty("--sd-ry",ry.toFixed(2)+"deg");
   card.style.setProperty("--sd-z",z.toFixed(1)+"px");
   card.style.setProperty("--sd-float-y",lift.toFixed(1)+"px");
+  const lon=Number(card.dataset.orbitLon||0),lat=Number(card.dataset.orbitLat||0);
+  const orbitRadius=Number(stage.style.getPropertyValue("--sd-world-radius"))||640;
+  card.style.transform="translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+(orbitRadius+Math.sin(wave)*10)+"px)";
  });
  if(renderer&&scene&&camera){
   planet.rotation.y=yaw*.22+now*.00012;planet.rotation.x=pitch*.22+Math.sin(now*.0002)*.035;
