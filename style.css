@@ -3400,3 +3400,26 @@ body>.sd-particle-field::after{
 @media(prefers-reduced-motion:reduce){
   .sd-starfield-canvas{opacity:.42}
 }
+
+
+/* SanaDemo 4.0 — cinematic universe polish */
+body>.sd-particle-field{z-index:0!important;isolation:isolate}
+.sd-starfield-canvas{
+  position:absolute!important;inset:0!important;z-index:0!important;
+  display:block!important;width:100%;height:100%;
+  opacity:1!important;pointer-events:none!important;
+  mix-blend-mode:screen;
+}
+body>.sd-particle-field::before{z-index:1;opacity:.38!important}
+body>.sd-particle-field::after{z-index:1;opacity:.7!important}
+body>.sd-particle-field>.sd-particle{z-index:2}
+body>*:not(.sd-particle-field){position:relative;z-index:1}
+.sd-v3-hero,.dashboard-card,.monitor-item,.features-grid .card,.features-page-grid .card{
+  transform-style:preserve-3d;
+}
+@media(max-width:767px){
+  .sd-starfield-canvas{opacity:.76!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-starfield-canvas{opacity:.45!important}
+}
