@@ -369,3 +369,45 @@ body.sd-spherical-active main{width:100%!important;max-width:none!important;marg
 @media(prefers-reduced-motion:reduce){
  .sd-world-panel-dashboard .dashboard-card:before{animation:none}
 }
+
+
+/* Deep-space atmosphere: layered nebula, drifting stars and orbital glow */
+.sd-universe{
+ background:
+  radial-gradient(ellipse at 50% 48%,rgba(12,70,135,.20),transparent 48%),
+  radial-gradient(ellipse at 12% 22%,rgba(0,199,255,.16),transparent 38%),
+  radial-gradient(ellipse at 86% 76%,rgba(132,60,255,.19),transparent 42%),
+  radial-gradient(ellipse at 52% 110%,rgba(0,115,190,.16),transparent 48%),
+  #030716!important;
+}
+.sd-universe:before{
+ opacity:.72!important;
+ background-image:
+  radial-gradient(1px 1px at 12% 18%,#e9fcff 99%,transparent),
+  radial-gradient(1px 1px at 76% 29%,#9cecff 99%,transparent),
+  radial-gradient(2px 2px at 42% 78%,#fff 99%,transparent),
+  radial-gradient(1px 1px at 90% 65%,#c9baff 99%,transparent),
+  radial-gradient(1px 1px at 28% 58%,#83eaff 99%,transparent);
+ background-size:170px 160px,230px 190px,260px 240px,210px 200px,310px 280px;
+ animation:sdStarDrift 85s linear infinite;
+}
+.sd-universe:after{
+ background:
+  radial-gradient(ellipse at 50% 50%,transparent 24%,rgba(1,5,20,.38) 100%),
+  radial-gradient(ellipse at 18% 34%,rgba(0,211,255,.10),transparent 34%),
+  radial-gradient(ellipse at 82% 66%,rgba(144,74,255,.12),transparent 36%),
+  linear-gradient(115deg,transparent 35%,rgba(0,205,255,.045) 50%,transparent 65%)!important;
+ background-size:100% 100%,180% 180%,180% 180%,220% 100%!important;
+ animation:sdNebulaFlow 24s ease-in-out infinite alternate;
+}
+.sd-universe-canvas{z-index:1;filter:drop-shadow(0 0 14px rgba(0,180,255,.10))}
+.sd-universe-viewport{z-index:2}
+.sd-universe-hud,.sd-universe-controls{z-index:30}
+@keyframes sdStarDrift{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:170px 160px,-230px 190px,260px -240px,-210px 200px,310px -280px}}
+@keyframes sdNebulaFlow{
+ 0%{background-position:0 0,0% 50%,100% 50%,0% 50%}
+ 100%{background-position:0 0,100% 50%,0% 50%,100% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+ .sd-universe:before,.sd-universe:after{animation:none!important}
+}
