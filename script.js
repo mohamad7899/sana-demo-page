@@ -1226,6 +1226,60 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+
+    /* =========================================
+       ICON NAME ANNOUNCER — Persian speech
+       Speaks after hover pause, keyboard focus, or click.
+    ========================================= */
+    const iconDock = document.querySelector(".sd-home-icon-dock");
+    if (iconDock && !iconDock.dataset.voiceNamesReady) {
+        iconDock.dataset.voiceNamesReady = "true";
+        let hoverTimer = null;
+        let lastSpokenName = "";
+        let lastSpokenAt = 0;
+
+        function announceIconName(item, force) {
+            const name = item && (item.dataset.label || item.getAttribute("aria-label") || item.title);
+            if (!name || !("speechSynthesis" in window)) return;
+            const now = Date.now();
+            if (!force && name === lastSpokenName && now - lastSpokenAt < 1300) return;
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(name);
+            utterance.lang = "fa-IR";
+            utterance.rate = 0.9;
+            utterance.pitch = 1.02;
+            const voices = window.speechSynthesis.getVoices();
+            const faVoice = voices.find(voice => /^fa([-_]|$)/i.test(voice.lang));
+            if (faVoice) utterance.voice = faVoice;
+            window.speechSynthesis.speak(utterance);
+            lastSpokenName = name;
+            lastSpokenAt = now;
+        }
+
+        iconDock.querySelectorAll(".sd-home-icon-link").forEach(item => {
+            item.addEventListener("pointerenter", event => {
+                if (event.pointerType === "touch") return;
+                clearTimeout(hoverTimer);
+                hoverTimer = window.setTimeout(() => announceIconName(item, false), 420);
+            });
+            item.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
+            item.addEventListener("focus", () => announceIconName(item, false));
+            item.addEventListener("click", () => announceIconName(item, true));
+        });
+
+        /* Give link clicks a short announcement window before navigation. */
+        iconDock.addEventListener("click", event => {
+            const link = event.target.closest("a.sd-home-icon-link");
+            if (!link || event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const destination = link.href;
+            event.preventDefault();
+            announceIconName(link, true);
+            window.setTimeout(() => { window.location.href = destination; }, 720);
+        }, true);
+    }
+
     console.log(
         "SanaDemo Advanced System Loaded Successfully 🚀"
     );
