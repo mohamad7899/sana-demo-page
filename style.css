@@ -2523,3 +2523,93 @@ footer,.footer{width:100%!important;max-width:none!important;margin:0!important;
 @media(prefers-reduced-motion:reduce){
  #dashboard .sd-clean-grid>.dashboard-card{animation:none!important;transition:none!important}
 }
+
+
+/* =========================================================
+   SanaDemo — final desktop/mobile layout correction
+   Wide desktop cards, balanced page height, clean footer.
+========================================================= */
+html,body{min-height:100svh!important}
+body{
+ display:flex!important;flex-direction:column!important;
+ min-height:100svh!important;
+}
+main{
+ flex:1 0 auto!important;
+ width:100%!important;max-width:none!important;
+ margin:0!important;padding:0!important;
+}
+#dashboard.dashboard-section{
+ box-sizing:border-box!important;
+ position:relative!important;
+ width:100vw!important;max-width:none!important;
+ margin:clamp(28px,5vh,52px) 0 52px!important;
+ margin-inline:calc(50% - 50vw)!important;
+ padding:0 clamp(22px,5vw,88px)!important;
+}
+#dashboard .section-title{
+ max-width:1000px!important;
+ margin:0 auto clamp(30px,4vh,44px)!important;
+}
+#dashboard .dashboard-grid.sd-clean-grid{
+ box-sizing:border-box!important;
+ display:grid!important;
+ width:100%!important;max-width:1500px!important;
+ margin:0 auto!important;padding:0!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:clamp(18px,2vw,30px)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card{
+ box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;
+ min-height:clamp(205px,17vw,250px)!important;
+ padding:clamp(24px,2.5vw,36px)!important;
+ border-radius:25px!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card .card-icon{
+ width:66px!important;height:66px!important;
+ font-size:32px!important;border-radius:19px!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card h3{
+ font-size:clamp(17px,1.3vw,21px)!important;
+}
+footer{
+ flex:0 0 auto!important;
+ width:100%!important;box-sizing:border-box!important;
+ margin-top:auto!important;
+ padding:28px clamp(20px,4vw,64px)!important;
+}
+.footer-content{max-width:1500px!important;margin-inline:auto!important}
+@media(max-width:1100px){
+ #dashboard .dashboard-grid.sd-clean-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ #dashboard .sd-clean-grid>.dashboard-card{min-height:190px!important}
+}
+@media(max-width:700px){
+ #dashboard.dashboard-section{
+  width:100%!important;margin:30px 0 38px!important;
+  padding:0 15px!important;
+ }
+ #dashboard .dashboard-grid.sd-clean-grid{
+  width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+ }
+ #dashboard .sd-clean-grid>.dashboard-card{
+  min-height:158px!important;padding:16px!important;
+  border-radius:19px!important;gap:10px!important;
+ }
+ #dashboard .sd-clean-grid>.dashboard-card .card-icon{
+  width:49px!important;height:49px!important;
+  font-size:25px!important;border-radius:14px!important;
+ }
+ #dashboard .sd-clean-grid>.dashboard-card h3{font-size:14px!important}
+ footer{padding:24px 14px!important}
+}
+@media(max-width:360px){
+ #dashboard .dashboard-grid.sd-clean-grid{gap:9px!important}
+ #dashboard .sd-clean-grid>.dashboard-card{min-height:145px!important;padding:13px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard .sd-clean-grid>.dashboard-card{animation:none!important;transition:none!important}
+}
