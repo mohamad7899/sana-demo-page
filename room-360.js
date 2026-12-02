@@ -1,200 +1,147 @@
 (() => {
 "use strict";
 const main=document.querySelector("main");
-if(!main||main.dataset.sdSpherical==="1")return;
-const hero=main.querySelector(".hero-section");
-const dashboard=main.querySelector("#dashboard");
-const speed=main.querySelector("#speed-test");
-if(!dashboard)return;
-main.dataset.sdSpherical="1";
-document.body.classList.add("sd-spherical-active");
-const stage=document.createElement("div");
+const dashboard=main?.querySelector("#dashboard");
+if(!main||!dashboard||main.dataset.sdGlobeScene==="1")return;
+main.dataset.sdGlobeScene="1";
+const originalCards=[...dashboard.querySelectorAll(".dashboard-card")];
+const stage=document.createElement("section");
 stage.className="sd-universe";
+stage.setAttribute("aria-label","جهان سه‌بعدی SanaDemo");
 stage.innerHTML=`
- <div class="sd-universe-hud"><span class="sd-universe-label">SANADEMO • 360° DIGITAL UNIVERSE</span><span class="sd-universe-help">برای دیدن بخش‌های دیگر، کره را در هر جهت بچرخان</span></div>
- <div class="sd-universe-viewport" tabindex="0" role="application" aria-label="وب‌سایت کروی سه‌بعدی؛ با ماوس یا لمس در همه جهت‌ها بچرخان">
-  <canvas class="sd-universe-canvas" aria-hidden="true"></canvas>
-  <div class="sd-universe-world">
-   <div class="sd-universe-planet-label">SanaDemo</div>
-   <div class="sd-universe-panels"></div>
-  </div>
+ <div class="sd-universe-hud"><strong>SANADEMO • 360° DIGITAL UNIVERSE</strong><span>کره را بکشید و بچرخانید؛ روی هر کارت کلیک کنید</span></div>
+ <div class="sd-universe-viewport" tabindex="0" role="application" aria-label="کره سه‌بعدی تعاملی">
+  <canvas class="sd-universe-canvas"></canvas>
  </div>
- <div class="sd-universe-controls"><button type="button" class="sd-world-auto" aria-pressed="true">توقف چرخش</button><button type="button" class="sd-world-home">نمای آغازین</button><span class="sd-world-status">● جهان زنده فعال است</span></div>`;
-const panels=stage.querySelector(".sd-universe-panels");
-const panelDefs=[
- {el:dashboard,name:"داشبورد",lon:0,lat:0,cls:"sd-world-panel-dashboard"},
- ...(speed?[{el:speed,name:"آزمایشگاه سرعت اینترنت",lon:-1.35,lat:0,cls:"sd-world-panel-speed"}]:[])
-];
-main.insertBefore(stage,hero||dashboard);
-if(hero)hero.remove();
-panelDefs.forEach((p,i)=>{
- const panel=document.createElement("section");
- panel.className="sd-world-panel "+p.cls;
- panel.setAttribute("aria-label",p.name);
- panel.dataset.lon=String(p.lon);panel.dataset.lat=String(p.lat);
- panel.appendChild(p.el);
- panels.appendChild(panel);
-});
-const hidden=main.querySelector("#home-cms-extra");
-if(hidden)panels.appendChild(hidden);
-const viewport=stage.querySelector(".sd-universe-viewport"),world=stage.querySelector(".sd-universe-world");
-/* Panels stay inside the rotating 3D world so orbiting cards follow the globe. */
-const autoBtn=stage.querySelector(".sd-world-auto");
-let yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=false,lastX=0,lastY=0,lastT=0,vx=0,vy=0,auto=true;
-let raf=0,last=performance.now(),renderer=null,scene=null,camera=null,planet=null,resizeObserver=null,keyLight=null,violetLight=null,rimLight=null;
+ <div class="sd-universe-controls"><button type="button" class="sd-world-auto" aria-pressed="true">توقف چرخش</button><button type="button" class="sd-world-home">نمای آغازین</button><span class="sd-world-status" aria-live="polite">● جهان سه‌بعدی فعال است</span></div>
+ <div class="sd-globe-live" aria-live="polite"></div>`;
+main.insertBefore(stage,dashboard);
+dashboard.hidden=true;
+dashboard.setAttribute("aria-hidden","true");
+const viewport=stage.querySelector(".sd-universe-viewport");
+const canvas=stage.querySelector("canvas");
+const status=stage.querySelector(".sd-world-status");
+const live=stage.querySelector(".sd-globe-live");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(reduced){auto=false;autoBtn.textContent="شروع چرخش";autoBtn.setAttribute("aria-pressed","false");}
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-function layout(){
- const grid=dashboard.querySelector(".dashboard-grid");
- const cards=grid?[...grid.querySelectorAll(".dashboard-card")]:[];
- const count=cards.length;
- const radius=445;
- const focal=Math.max(500,viewport.clientHeight/(2*Math.tan(21*Math.PI/180)));
- stage.style.setProperty("--sd-world-radius",radius+"px");
- stage.style.setProperty("--sd-camera-focal",focal+"px");
- /* Arrange the cards across the visible front hemisphere in two staggered latitude bands.
-    As the globe turns, these same cards travel around the sphere and disappear behind it. */
- const longitudes=[-0.96,-0.32,0.32,0.96];
- const latitudes=[0.34,-0.34];
- cards.forEach((card,index)=>{
-  const col=index%4,row=Math.floor(index/4)%2;
-  card.dataset.orbitLon=String(longitudes[col]);
-  card.dataset.orbitLat=String(latitudes[row]);
+let renderer,scene,camera,globe,raf=0,resizeObserver,raycaster,mouse;
+let yaw=0,pitch=0,targetYaw=0,targetPitch=0,dragging=false,lastX=0,lastY=0,auto=!reduced;
+const cardMeshes=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rounded(ctx,x,y,w,h,r){
+ ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function makeCardTexture(card,index){
+ const w=640,h=420,c=document.createElement("canvas");c.width=w;c.height=h;
+ const ctx=c.getContext("2d");
+ ctx.clearRect(0,0,w,h);
+ rounded(ctx,10,10,w-20,h-20,38);
+ const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"rgba(10,43,86,.98)");g.addColorStop(1,"rgba(25,22,76,.97)");
+ ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(100,232,255,.9)";ctx.lineWidth=5;ctx.stroke();
+ ctx.save();ctx.shadowColor="rgba(0,220,255,.55)";ctx.shadowBlur=24;ctx.strokeStyle="rgba(83,220,255,.35)";ctx.lineWidth=3;rounded(ctx,185,55,270,180,42);ctx.stroke();ctx.restore();
+ const icon=card.querySelector(".card-icon")?.textContent?.trim()||"✦";
+ const title=card.querySelector("h3")?.textContent?.trim()||"SanaDemo";
+ const note=card.querySelector(".sd-threat-card-note,.date-display,.clock-display")?.textContent?.trim()||"";
+ ctx.textAlign="center";ctx.direction="rtl";
+ ctx.font="100px sans-serif";ctx.fillStyle="#f4fbff";ctx.fillText(icon,w/2,180,240);
+ ctx.font="bold 48px Tahoma, sans-serif";ctx.fillStyle="#72f1ff";ctx.fillText(title,w/2,300,550);
+ if(note){ctx.font="26px Tahoma, sans-serif";ctx.fillStyle="#c5d8f4";ctx.fillText(note,w/2,350,550);}
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+ return {texture:tex,canvas:c,ctx,title,icon,card};
+}
+function spherePoint(i,n,r){
+ const golden=Math.PI*(3-Math.sqrt(5));
+ const y=1-2*(i+.5)/n;
+ const ring=Math.sqrt(1-y*y),theta=i*golden;
+ return new THREE.Vector3(Math.cos(theta)*ring*r,y*r,Math.sin(theta)*ring*r);
+}
+function createScene(){
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(42,1,.1,1000);camera.position.set(0,0,13.6);
+ renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.setClearColor(0x020817,1);
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+ globe=new THREE.Group();scene.add(globe);
+ const radius=4.15;
+ const core=new THREE.Mesh(new THREE.SphereGeometry(radius,96,72),new THREE.MeshPhongMaterial({color:0x125b9a,emissive:0x08264d,emissiveIntensity:.55,specular:0x8beaff,shininess:65}));
+ globe.add(core);
+ const wire=new THREE.Mesh(new THREE.SphereGeometry(radius+0.025,36,28),new THREE.MeshBasicMaterial({color:0x35dfff,wireframe:true,transparent:true,opacity:.24}));
+ globe.add(wire);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(radius+0.13,48,40),new THREE.MeshBasicMaterial({color:0x159dff,transparent:true,opacity:.12,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+ globe.add(halo);
+ const equator=new THREE.Mesh(new THREE.TorusGeometry(radius+.22,.018,8,180),new THREE.MeshBasicMaterial({color:0x36eaff,transparent:true,opacity:.75}));
+ equator.rotation.x=Math.PI/2.4;globe.add(equator);
+ const ring=new THREE.Group();globe.add(ring);
+ for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.TorusGeometry(radius+.58+k*.25,.012,8,180),new THREE.MeshBasicMaterial({color:k?"#9b73ff":"#28dfff",transparent:true,opacity:.55}));m.rotation.set(.45+k*.8,.35+k*.6,0);ring.add(m);}
+ const count=originalCards.length;
+ originalCards.forEach((card,i)=>{
+  const data=makeCardTexture(card,i);
+  const material=new THREE.MeshBasicMaterial({map:data.texture,transparent:true,side:THREE.DoubleSide,depthTest:true,depthWrite:true});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.72,1.13),material);
+  const pos=spherePoint(i,count,radius+.055);
+  mesh.position.copy(pos);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),pos.clone().normalize());
+  mesh.userData={...data,index:i,href:card.tagName==="A"?card.getAttribute("href"):null,action:card.tagName==="BUTTON"?"button":card.classList.contains("clock-display")?"clock":"none"};
+  globe.add(mesh);cardMeshes.push(mesh);
  });
- if(camera){camera.position.set(0,0,focal);camera.aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight);camera.updateProjectionMatrix();}
+ const starsPos=[];
+ for(let i=0;i<1800;i++){const rr=18+Math.random()*42,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);starsPos.push(rr*Math.sin(p)*Math.cos(t),rr*Math.sin(p)*Math.sin(t),rr*Math.cos(p));}
+ const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(starsPos,3));
+ scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xc8f5ff,size:.075,transparent:true,opacity:.9})));
+ scene.add(new THREE.AmbientLight(0x9bcaff,1.35));
+ const l1=new THREE.PointLight(0x22dcff,95,50);l1.position.set(7,5,8);scene.add(l1);
+ const l2=new THREE.PointLight(0x875bff,85,50);l2.position.set(-7,-4,-6);scene.add(l2);
+ const l3=new THREE.PointLight(0xc6f8ff,55,35);l3.position.set(0,8,5);scene.add(l3);
+ resize();
 }
-function applyRotation(){
- world.style.transform="rotateY("+yaw+"rad) rotateX("+pitch+"rad)";
+function resize(){
+ if(!renderer||!camera)return;
+ const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
 }
-async function init3D(){
- const canvas=stage.querySelector("canvas");
+function pick(e){
+ const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+ raycaster.setFromCamera(mouse,camera);
+ const hits=raycaster.intersectObjects(cardMeshes,false);
+ return hits.length?hits[0].object:null;
+}
+function activate(mesh){
+ if(!mesh)return;
+ const card=mesh.userData.card;
+ if(mesh.userData.href){location.href=new URL(mesh.userData.href,location.href).href;return;}
+ if(mesh.userData.action==="button"){card.click();return;}
+ if(card.classList.contains("clock-display"))return;
+}
+function down(e){if(e.button!==undefined&&e.button!==0)return;dragging=true;lastX=e.clientX;lastY=e.clientY;viewport.setPointerCapture?.(e.pointerId);auto=false;stage.querySelector(".sd-world-auto").textContent="شروع چرخش";}
+function move(e){if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;targetYaw+=dx*.006;targetPitch=clamp(targetPitch+dy*.006,-1.35,1.35);lastX=e.clientX;lastY=e.clientY;}
+function up(e){if(!dragging)return;dragging=false;const dx=Math.abs(e.clientX-lastX),dy=Math.abs(e.clientY-lastY);if(dx+dy<5){const hit=pick(e);if(hit)activate(hit);}}
+function hover(e){const hit=pick(e);canvas.style.cursor=hit?"pointer":dragging?"grabbing":"grab";}
+function animate(){
+ raf=requestAnimationFrame(animate);
+ if(auto)targetYaw+=.0016;
+ yaw+=(targetYaw-yaw)*.075;pitch+=(targetPitch-pitch)*.075;
+ if(globe){globe.rotation.set(pitch,yaw,0);}
+ renderer.render(scene,camera);
+}
+async function start(){
  try{
-  const T=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-  renderer.setSize(viewport.clientWidth,viewport.clientHeight,false);
-  renderer.setClearColor(0x020817,0);
-  scene=new T.Scene();
-  camera=new T.PerspectiveCamera(42,viewport.clientWidth/Math.max(1,viewport.clientHeight),.1,5000);
-  const focal=Math.max(500,viewport.clientHeight/(2*Math.tan(21*Math.PI/180)));
-  camera.position.set(0,0,focal);
-  const globe=new T.Group();scene.add(globe);planet=globe;
-  const core=new T.Mesh(
-   new T.SphereGeometry(430,128,96),
-   new T.MeshPhongMaterial({color:0x1265a0,emissive:0x082b58,emissiveIntensity:.75,specular:0x8beaff,shininess:85})
-  );
-  globe.add(core);
-  const wire=new T.Mesh(
-   new T.SphereGeometry(434,48,36),
-   new T.MeshBasicMaterial({color:0x36e5ff,wireframe:true,transparent:true,opacity:.22})
-  );globe.add(wire);
-  const atmosphere=new T.Mesh(
-   new T.SphereGeometry(458,64,48),
-   new T.MeshBasicMaterial({color:0x159dff,transparent:true,opacity:.13,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false})
-  );globe.add(atmosphere);
-  const equator=new T.Mesh(new T.TorusGeometry(470,3,12,240),new T.MeshBasicMaterial({color:0x37eaff,transparent:true,opacity:.72}));
-  equator.rotation.x=Math.PI/2.35;globe.add(equator);
-  const ringGroup=new T.Group();globe.add(ringGroup);
-  for(let n=0;n<3;n++){
-   const ring=new T.Mesh(new T.TorusGeometry(520+n*36,1.8,8,240),new T.MeshBasicMaterial({color:n===1?0xa17aff:0x23dfff,transparent:true,opacity:.55}));
-   ring.rotation.x=.45+n*.43;ring.rotation.y=.3+n*.72;ringGroup.add(ring);
-  }
-  const starPositions=[];
-  for(let n=0;n<2600;n++){
-   const radius=950+Math.random()*1800,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);
-   starPositions.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi));
-  }
-  const starGeometry=new T.BufferGeometry();
-  starGeometry.setAttribute("position",new T.Float32BufferAttribute(starPositions,3));
-  const stars=new T.Points(starGeometry,new T.PointsMaterial({color:0xc9f6ff,size:2.5,transparent:true,opacity:.9,sizeAttenuation:true}));
-  scene.add(stars);
-  const ambient=new T.AmbientLight(0x9ccaff,1.35);scene.add(ambient);
-  const cyan=new T.PointLight(0x22dcff,1900,2600);cyan.position.set(620,420,700);scene.add(cyan);
-  const violet=new T.PointLight(0x875bff,1550,2600);violet.position.set(-650,-350,-600);scene.add(violet);
-  const white=new T.PointLight(0xc6f8ff,900,1900);white.position.set(0,650,450);scene.add(white);
-  resizeObserver=new ResizeObserver(()=>{
-   if(!renderer)return;
-   const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
-   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-  });
-  resizeObserver.observe(viewport);
-  stage.dataset.webgl="ready";
- }catch(error){
-  console.error("SanaDemo WebGL initialization failed:",error);
-  stage.dataset.webgl="error";
-  const status=stage.querySelector(".sd-world-status");
-  if(status)status.textContent="● موتور سه‌بعدی بارگذاری نشد";
- }
+  const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+  window.THREE=THREE;
+  createScene();
+  resizeObserver=new ResizeObserver(resize);resizeObserver.observe(viewport);
+  window.addEventListener("resize",resize);
+  canvas.addEventListener("pointerdown",down);canvas.addEventListener("pointermove",e=>{if(dragging)move(e);else hover(e);});
+  canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",()=>dragging=false);
+  canvas.addEventListener("pointerleave",()=>canvas.style.cursor="grab");
+  viewport.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")targetYaw-=.15;if(e.key==="ArrowRight")targetYaw+=.15;if(e.key==="ArrowUp")targetPitch=clamp(targetPitch-.12,-1.35,1.35);if(e.key==="ArrowDown")targetPitch=clamp(targetPitch+.12,-1.35,1.35);});
+  stage.querySelector(".sd-world-auto").addEventListener("click",()=>{auto=!auto;stage.querySelector(".sd-world-auto").textContent=auto?"توقف چرخش":"شروع چرخش";stage.querySelector(".sd-world-auto").setAttribute("aria-pressed",String(auto));});
+  stage.querySelector(".sd-world-home").addEventListener("click",()=>{targetYaw=0;targetPitch=0;});
+  if(reduced){stage.querySelector(".sd-world-auto").textContent="شروع چرخش";stage.querySelector(".sd-world-auto").setAttribute("aria-pressed","false");}
+  status.textContent="● "+cardMeshes.length+" کارت سه‌بعدی روی کره";
+  animate();
+ }catch(err){console.error(err);status.textContent="موتور سه‌بعدی بارگذاری نشد؛ اتصال اینترنت را بررسی کنید";}
 }
-function frame(now){
- const dt=Math.min((now-last)/1000,.04);last=now;
- if(!drag){if(auto)targetYaw+=dt*.075;else targetYaw+=vx*dt*60;targetPitch=clamp(targetPitch+vy*dt*60,-1.48,1.48);vx*=Math.pow(.94,dt*60);vy*=Math.pow(.94,dt*60);}
- yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);applyRotation();
- const seconds=now*.001;
- cardMotion.forEach(({card,index,phase,baseZ})=>{
-  if(card.matches(":hover")||card.dataset.pointerTilt==="1")return;
-  const wave=seconds*0.72+phase;
-  const rx=Math.sin(wave*.83)*3.2+Math.sin(yaw*.3+phase)*1.4;
-  const ry=Math.cos(wave*.71)*5.5+Math.sin(yaw*.55+phase)*2.1;
-  const z=baseZ+Math.sin(wave)*13;
-  const lift=Math.sin(wave*1.1)*5;
-  card.style.setProperty("--sd-rx",rx.toFixed(2)+"deg");
-  card.style.setProperty("--sd-ry",ry.toFixed(2)+"deg");
-  card.style.setProperty("--sd-z",z.toFixed(1)+"px");
-  card.style.setProperty("--sd-float-y",lift.toFixed(1)+"px");
-  const lon=Number(card.dataset.orbitLon||0),lat=Number(card.dataset.orbitLat||0);
-  const orbitRadius=Number(stage.style.getPropertyValue("--sd-world-radius"))||445;
-  card.style.setProperty("--sd-orbit-transform","translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+(orbitRadius+Math.sin(wave)*3)+"px) rotateX("+rx+"deg) rotateY("+ry+"deg)");
- });
- if(renderer&&scene&&camera){
-  planet.rotation.y=yaw;planet.rotation.x=pitch;
-  
-  
-  
-  
-  renderer.render(scene,camera);
- }
- raf=requestAnimationFrame(frame);
-}
-function down(e){if(e.target.closest("a,button,input,textarea,select"))return;drag=true;lastX=e.clientX;lastY=e.clientY;lastT=performance.now();viewport.classList.add("dragging");viewport.setPointerCapture?.(e.pointerId);}
-function move(e){if(!drag)return;const now=performance.now(),dt=Math.max(8,now-lastT),dx=e.clientX-lastX,dy=e.clientY-lastY;targetYaw+=dx*.0065;targetPitch=clamp(targetPitch+dy*.0065,-1.48,1.48);vx=dx/dt*.009;vy=dy/dt*.009;lastX=e.clientX;lastY=e.clientY;lastT=now;}
-function up(){drag=false;viewport.classList.remove("dragging");}
-viewport.addEventListener("pointerdown",down);viewport.addEventListener("pointermove",move);viewport.addEventListener("pointerup",up);viewport.addEventListener("pointercancel",up);
-viewport.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")targetYaw-=.15;if(e.key==="ArrowRight")targetYaw+=.15;if(e.key==="ArrowUp")targetPitch=clamp(targetPitch-.12,-1.48,1.48);if(e.key==="ArrowDown")targetPitch=clamp(targetPitch+.12,-1.48,1.48);});
-autoBtn.addEventListener("click",()=>{auto=!auto;vx=vy=0;autoBtn.textContent=auto?"توقف چرخش":"شروع چرخش";autoBtn.setAttribute("aria-pressed",String(auto));});
-stage.querySelector(".sd-world-home").addEventListener("click",()=>{targetYaw=0;targetPitch=0;vx=vy=0;});
-layout();addEventListener("resize",layout);init3D();raf=requestAnimationFrame(frame);
 addEventListener("pagehide",()=>{cancelAnimationFrame(raf);resizeObserver?.disconnect();renderer?.dispose();},{once:true});
-
-/* Interactive pointer tilt for dashboard cards */
-const tiltCards=main.querySelectorAll("#dashboard .dashboard-card");
-const cardMotion=[...tiltCards].map((card,index)=>({card,index,phase:index*0.91,baseZ:12+(index%3)*7}));
-
-if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced){
- tiltCards.forEach(card=>{
-  card.addEventListener("pointermove",e=>{
-   const r=card.getBoundingClientRect();
-   const x=(e.clientX-r.left)/r.width;
-   const y=(e.clientY-r.top)/r.height;
-   const ry=(x-.5)*18;
-   const rx=(.5-y)*14;
-   card.style.setProperty("--sd-rx",rx.toFixed(2)+"deg");
-   card.style.setProperty("--sd-ry",ry.toFixed(2)+"deg");
-   card.style.setProperty("--sd-lx",(x*100).toFixed(1)+"%");
-   card.style.setProperty("--sd-ly",(y*100).toFixed(1)+"%");
-   card.dataset.pointerTilt="1";card.classList.add("is-tilting");
-  });
-  const reset=()=>{
-   card.style.setProperty("--sd-rx","0deg");
-   card.style.setProperty("--sd-ry","0deg");
-   card.style.setProperty("--sd-lx","50%");
-   card.style.setProperty("--sd-ly","0%");
-   card.dataset.pointerTilt="0";card.classList.remove("is-tilting");
-  };
-  card.addEventListener("pointerleave",reset);
-  card.addEventListener("pointercancel",reset);
- });
-}
-
+start();
 })();
