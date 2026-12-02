@@ -70,14 +70,36 @@
 #dashboard .sd-orbit-grid > .dashboard-card .sd-threat-card-note{
   transform:translateZ(18px);font-size:12px;
 }
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(1){--orbit-left:5%;--orbit-top:17%;--orbit-delay:-1s;rotate:-9deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(2){--orbit-left:35%;--orbit-top:3%;--orbit-delay:-3s;rotate:5deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(3){--orbit-left:70%;--orbit-top:15%;--orbit-delay:-2s;rotate:8deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(4){--orbit-left:77%;--orbit-top:43%;--orbit-delay:-4s;rotate:-7deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(5){--orbit-left:65%;--orbit-top:72%;--orbit-delay:-1.5s;rotate:6deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(6){--orbit-left:34%;--orbit-top:78%;--orbit-delay:-3.5s;rotate:-5deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(7){--orbit-left:4%;--orbit-top:68%;--orbit-delay:-2.5s;rotate:7deg}
-#dashboard .sd-orbit-grid > .dashboard-card:nth-child(8){--orbit-left:0%;--orbit-top:42%;--orbit-delay:-5s;rotate:-6deg}
+/* Card positions account for the central hologram as child one */
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(2){--orbit-left:7%;--orbit-top:15%;--orbit-delay:-1s;rotate:-9deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(3){--orbit-left:37%;--orbit-top:4%;--orbit-delay:-3s;rotate:5deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(4){--orbit-left:69%;--orbit-top:15%;--orbit-delay:-2s;rotate:8deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(5){--orbit-left:78%;--orbit-top:43%;--orbit-delay:-4s;rotate:-7deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(6){--orbit-left:66%;--orbit-top:72%;--orbit-delay:-1.5s;rotate:6deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(7){--orbit-left:37%;--orbit-top:79%;--orbit-delay:-3.5s;rotate:-5deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(8){--orbit-left:7%;--orbit-top:69%;--orbit-delay:-2.5s;rotate:7deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(9){--orbit-left:0%;--orbit-top:42%;--orbit-delay:-5s;rotate:-6deg}
+#dashboard .sd-orbit-core{
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:clamp(220px,27%,320px)!important;min-height:180px!important;
+  aspect-ratio:1.55;z-index:4!important;pointer-events:none;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  transform:translate(-50%,-50%) rotate(-4deg)!important;
+  border:1px solid rgba(91,232,255,.85);border-radius:26px;
+  background:linear-gradient(145deg,rgba(4,22,64,.97),rgba(50,12,91,.94));
+  box-shadow:0 0 28px rgba(0,220,255,.32),0 0 70px rgba(193,47,255,.24),inset 0 0 28px rgba(50,170,255,.18);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#dashboard .sd-orbit-core strong{
+  position:relative;z-index:2;font-size:clamp(27px,4vw,48px);font-weight:900;
+  color:#f4fbff;text-shadow:0 0 18px rgba(0,220,255,.75)
+}
+#dashboard .sd-orbit-core strong span{color:#e17aff}
+#dashboard .sd-orbit-core small{position:relative;z-index:2;font-size:10px;letter-spacing:5px;color:#83eaff}
+#dashboard .sd-orbit-core-ring{
+  position:absolute;width:78%;height:135%;border:2px solid rgba(202,70,255,.62);
+  border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 18px rgba(203,65,255,.4)
+}
 @keyframes sdOrbitFloat{
   0%,100%{transform:translate3d(0,0,0) perspective(1000px) rotateX(var(--pointer-rotate-x,0deg)) rotateY(var(--pointer-rotate-y,0deg)) translateZ(0)}
   50%{transform:translate3d(0,-13px,22px) perspective(1000px) rotateX(var(--pointer-rotate-x,0deg)) rotateY(var(--pointer-rotate-y,0deg)) translateZ(8px)}
