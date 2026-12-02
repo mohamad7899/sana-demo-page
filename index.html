@@ -5,14 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#111111">
 
     <meta name="description"
           content="SanaDemo یک تجربه هوشمند، پویا و مدرن در دنیای فناوری وب است.">
 
     <title>SanaDemo</title>
 
-    <link rel="stylesheet" href="style.css?v=20261202-crystal-liquid-v1">
+    <link rel="stylesheet" href="style.css?v=20261202-obsidian-gold-v2">
 
     <style>
         /* SanaDemo Speed Test */
@@ -78,150 +78,62 @@
 
 </head>
 
-<body>
+<body class="home-page">
 
 
-<!-- Crystal Glass + Liquid 3D intro -->
-    <section class="sd-crystal-hero" aria-labelledby="sd-crystal-title">
-        <div class="sd-crystal-hero__copy">
-            <span class="sd-crystal-hero__eyebrow">SANAdemo <i></i> SMART DIGITAL SPACE</span>
-            <h1 id="sd-crystal-title">یک تجربه <span>شفاف‌تر</span> از دنیای دیجیتال</h1>
-            <p>ابزارهای هوشمند و تجربه‌های تعاملی، در یک فضای مدرن و یکپارچه.</p>
-            <a class="sd-crystal-hero__button" href="#dashboard">شروع کاوش <span aria-hidden="true">←</span></a>
-        </div>
-        <div class="sd-liquid-art" aria-hidden="true">
-            <span class="sd-liquid-art__ribbon"></span>
-            <span class="sd-liquid-art__fold"></span>
-            <span class="sd-liquid-art__shine"></span>
-        </div>
-    </section>
-
-    <!-- Navigation -->
-    <header class="navbar">
-        <div class="nav-content">
-
-            <a href="index.html" class="logo">
-                Sana<span>Demo</span>
-            </a>
-
-            <button class="menu-toggle"
-                    id="menu-toggle"
-                    aria-label="باز کردن منو"
-                    aria-expanded="false">
-                ☰
-            </button>
-
-            <nav class="nav-links" id="main-navigation">
-                <a href="index.html" class="active">خانه</a>
-                <a href="features.html">امکانات</a>
-                <a href="about.html">درباره ما</a>
-                <a href="contact.html">ارتباط</a>
-            </nav>
-
-        </div>
-    </header>
-
-    <main>
-
-        <!-- CMS Extra Features -->
-        <section id="home-cms-extra"
-                 class="dashboard-section"
-                 hidden>
-
-            <div id="home-cms-features"></div>
-
-        </section>
-
-        <!-- Main Dashboard: clean glass-card layout -->
-        <!-- Main Dashboard -->
-        <section class="dashboard-section" id="dashboard"><div class="dashboard-grid sd-clean-grid">
-
-
-                <!-- Device -->
-                <a href="device.html"
-                   class="dashboard-card device-link-card">
-
-                    <div class="card-icon">📱</div>
-
-                    <h3>دستگاه</h3>
-
-                </a>
-
-        <!-- Speed test launch card -->
-        <a href="speed-test.html" class="dashboard-card sd-speedtest-launch-card" aria-label="ورود به صفحه اختصاصی تست اینترنت">
-            <div class="card-icon" aria-hidden="true">🚀</div>
-            <h3>تست اینترنت</h3>
-        </a>
-
-                <!-- Music -->
-                <a href="music.html"
-                   class="dashboard-card">
-
-                    <div class="card-icon">🎵</div>
-
-                    <h3>موزیک</h3>
-
-                </a>
-
-                <!-- Safe Cyber Threat Simulation -->
-                <button type="button" class="dashboard-card sd-threat-card" id="sd-threat-open" aria-haspopup="dialog" aria-controls="sd-threat-modal">
-                    <div class="card-icon" aria-hidden="true">☣️</div>
-                    <h3>آزمایشگاه مخرب</h3>
-                    <span class="sd-threat-card-note">شبیه‌سازی زنده و ایمن</span>
-                </button>
-
-                <!-- Connections -->
-                <a href="features.html"
-                   class="dashboard-card">
-
-                    <div class="card-icon">📡</div>
-
-                    <h3>اتصالات</h3>
-
-                </a>
-
-                <!-- System Status -->
-                <a href="features.html"
-                   class="dashboard-card">
-
-                    <div class="card-icon">⚙️</div>
-
-                    <h3>وضعیت سیستم</h3>
-
-                </a>
-
-                <!-- Weather -->
-                <a href="features.html"
-                   class="dashboard-card">
-
-                    <div class="card-icon">🌦️</div>
-
-                    <h3>آب‌وهوا</h3>
-
-                </a>
-
-                <!-- Live Clock -->
-                <div class="dashboard-card">
-
-                    <div class="card-icon">🕒</div>
-
-                    <h3>ساعت زنده</h3>
-
-                    <div class="clock-display" id="live-clock">
-                        --:--:--
-                    </div>
-
-                    <div class="date-display" id="live-date">
-                        در حال دریافت تاریخ...
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
+<!-- SanaDemo Obsidian Gold — redesigned homepage -->
+<header class="navbar sd-home-nav">
+ <div class="nav-content">
+  <a href="index.html" class="logo"><span class="sd-brand-mark" aria-hidden="true">S</span> Sana<span>Demo</span></a>
+  <button class="menu-toggle" id="menu-toggle" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+  <nav class="nav-links" id="main-navigation">
+   <a href="index.html" class="active">خانه</a><a href="features.html">امکانات</a><a href="about.html">درباره ما</a><a href="contact.html">ارتباط</a>
+  </nav>
+ </div>
+</header>
+<main class="sd-home-main">
+ <section class="sd-home-hero" aria-labelledby="sd-home-title">
+  <div class="sd-home-hero-copy">
+   <span class="sd-home-kicker"><i></i> SMART DIGITAL EXPERIENCE</span>
+   <h1 id="sd-home-title">فناوری، در تجربه‌ای <span>فراتر از انتظار</span></h1>
+   <p>ابزارهای هوشمند، تجربه‌های تعاملی و امکانات دیجیتال؛ در یک فضای یکپارچه و مدرن.</p>
+   <div class="sd-home-actions">
+    <a class="sd-home-primary" href="#dashboard">ورود به دنیای SanaDemo <b aria-hidden="true">←</b></a>
+    <a class="sd-home-secondary" href="features.html">مشاهده امکانات</a>
+   </div>
+   <div class="sd-home-hero-note"><span class="sd-note-dot"></span> یک فضای دیجیتال برای کشف، تجربه و یادگیری</div>
+  </div>
+  <div class="sd-home-visual" aria-hidden="true">
+   <div class="sd-home-visual-glow"></div><div class="sd-home-orbit sd-orbit-one"></div><div class="sd-home-orbit sd-orbit-two"></div><div class="sd-home-orbit sd-orbit-three"></div>
+   <div class="sd-home-core"><span class="sd-core-letter">S</span><i></i></div>
+   <span class="sd-home-spark sd-spark-one"></span><span class="sd-home-spark sd-spark-two"></span><span class="sd-home-spark sd-spark-three"></span>
+   <div class="sd-home-float-tag sd-tag-top">SANA <b>2.0</b></div><div class="sd-home-float-tag sd-tag-bottom"><span></span> DIGITAL SPACE</div>
+  </div>
+  <div class="sd-home-hero-line"></div>
+ </section>
+ <section id="home-cms-extra" class="dashboard-section" hidden><div id="home-cms-features"></div></section>
+ <section class="sd-home-status" aria-label="اطلاعات زنده">
+  <div class="sd-status-item"><span class="sd-status-icon">◷</span><div><small>زمان محلی</small><strong id="live-clock">--:--:--</strong><em id="live-date">در حال دریافت تاریخ...</em></div></div>
+  <div class="sd-status-item"><span class="sd-status-icon sd-status-blue">⌁</span><div><small>اتصال مرورگر</small><strong id="sd-network-state">در حال بررسی</strong><em>وضعیت اتصال این دستگاه</em></div></div>
+  <div class="sd-status-item"><span class="sd-status-icon sd-status-green">✓</span><div><small>محیط اجرا</small><strong>نمایشی و ایمن</strong><em>بدون اجرای عملیات مخرب</em></div></div>
+  <div class="sd-status-item"><span class="sd-status-icon sd-status-purple">✧</span><div><small>نسخه رابط</small><strong>2.0 <b class="sd-version-live">LIVE</b></strong><em>تجربه SanaDemo</em></div></div>
+ </section>
+ <section class="dashboard-section sd-home-tools" id="dashboard">
+  <div class="sd-home-section-head"><div><span class="sd-home-kicker">EXPLORE THE PLATFORM</span><h2>مرکز ابزارهای <span>هوشمند</span></h2><p>امکانات موردنیازت را انتخاب کن و تجربه‌ای تازه بساز.</p></div><a href="features.html" class="sd-home-all-tools">همه امکانات <span>←</span></a></div>
+  <div class="dashboard-grid sd-clean-grid sd-home-grid">
+   <a href="device.html" class="dashboard-card device-link-card sd-home-tool-card"><span class="sd-tool-icon">▣</span><h3>اطلاعات دستگاه</h3><p>مشاهده مشخصات مرورگر و دستگاه</p><span class="sd-tool-arrow">←</span></a>
+   <a href="speed-test.html" class="dashboard-card sd-speedtest-launch-card sd-home-tool-card"><span class="sd-tool-icon">⌁</span><h3>تست اینترنت</h3><p>بررسی سرعت و کیفیت اتصال</p><span class="sd-tool-arrow">←</span></a>
+   <a href="music.html" class="dashboard-card sd-home-tool-card"><span class="sd-tool-icon">♫</span><h3>موزیک</h3><p>ورود به فضای پخش موسیقی</p><span class="sd-tool-arrow">←</span></a>
+   <button type="button" class="dashboard-card sd-threat-card sd-home-tool-card" id="sd-threat-open" aria-haspopup="dialog" aria-controls="sd-threat-modal"><span class="sd-tool-icon">⌬</span><h3>آزمایشگاه امنیتی</h3><p>تجربه یک شبیه‌سازی نمایشی و ایمن</p><span class="sd-tool-arrow">←</span></button>
+   <a href="features.html" class="dashboard-card sd-home-tool-card"><span class="sd-tool-icon">⌘</span><h3>اتصالات</h3><p>آشنایی با ابزارهای ارتباطی</p><span class="sd-tool-arrow">←</span></a>
+   <a href="features.html" class="dashboard-card sd-home-tool-card"><span class="sd-tool-icon">◈</span><h3>وضعیت سیستم</h3><p>مشاهده امکانات پایش سیستم</p><span class="sd-tool-arrow">←</span></a>
+   <a href="features.html" class="dashboard-card sd-home-tool-card"><span class="sd-tool-icon">☼</span><h3>آب‌وهوا</h3><p>دسترسی به بخش اطلاعات آب‌وهوا</p><span class="sd-tool-arrow">←</span></a>
+   <div class="dashboard-card sd-home-tool-card sd-home-clock-card"><span class="sd-tool-icon">◷</span><h3>ساعت زنده</h3><p>نمایش لحظه‌ای زمان محلی</p><strong id="sd-home-clock-copy">--:--:--</strong></div>
+  </div>
+ </section>
+ <script>
+ (function(){const s=document.getElementById("sd-network-state"),c=document.getElementById("sd-home-clock-copy");function n(){if(!s)return;const on=navigator.onLine;s.textContent=on?"متصل":"بدون اتصال";s.classList.toggle("is-offline",!on)}function t(){const x=document.getElementById("live-clock");if(c&&x)c.textContent=x.textContent.trim()}n();window.addEventListener("online",n);window.addEventListener("offline",n);window.setInterval(t,1000);t()})();
+ </script>
     <style>
 .sd-ai-network{margin-top:22px;padding:20px;border:1px solid rgba(0,229,255,.22);border-radius:18px;background:linear-gradient(145deg,rgba(0,229,255,.055),rgba(118,85,255,.07))}
 .sd-ai-network-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
