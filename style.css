@@ -4322,3 +4322,106 @@ p{ text-wrap:pretty }
   #home-hero .sd-home-eyebrow-dot{animation:none}
   #home-hero .sd-home-actions a{transition:none}
 }
+
+
+/* SanaDemo — clean graphite glass UI (remove space theme, preserve dashboard cards) */
+html,body{
+  background:#111827!important;
+  background-image:
+    radial-gradient(ellipse at 12% 0%,rgba(148,163,184,.13),transparent 38%),
+    radial-gradient(ellipse at 92% 100%,rgba(71,85,105,.16),transparent 42%),
+    linear-gradient(145deg,#111827 0%,#172033 52%,#101722 100%)!important;
+}
+body{color:#eef2f7!important}
+.background-effects,
+body>.sd-particle-field,
+.sd-starfield-canvas,
+.sd-particle-field::before,
+.sd-particle-field::after{
+  display:none!important;
+  opacity:0!important;
+  animation:none!important;
+  background-image:none!important;
+}
+#dashboard.dashboard-section{
+  margin:clamp(34px,5vw,62px) auto 70px!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card,
+.dashboard-card,
+.features-grid .card,
+.features-page-grid .card,
+.monitor-item{
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.045) 52%,rgba(148,163,184,.055)) padding-box,
+    linear-gradient(135deg,rgba(255,255,255,.34),rgba(203,213,225,.10) 48%,rgba(148,163,184,.25)) border-box!important;
+  border:1px solid transparent!important;
+  -webkit-backdrop-filter:blur(30px) saturate(135%)!important;
+  backdrop-filter:blur(30px) saturate(135%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(255,255,255,.055),
+    0 18px 42px rgba(0,0,0,.24),
+    0 5px 12px rgba(0,0,0,.12)!important;
+  transform-style:preserve-3d!important;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card::before,
+.dashboard-card::before,
+.features-grid .card::before,
+.features-page-grid .card::before,
+.monitor-item::before{
+  background:
+    radial-gradient(260px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(255,255,255,.19),transparent 62%),
+    linear-gradient(125deg,rgba(255,255,255,.15),transparent 42%)!important;
+  opacity:.72!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover,
+.dashboard-card:hover,
+.features-grid .card:hover,
+.features-page-grid .card:hover,
+.monitor-item:hover{
+  transform:perspective(1000px) translateY(-9px) translateZ(18px) rotateX(3deg) rotateY(-2deg)!important;
+  border-color:rgba(226,232,240,.42)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.34),
+    0 28px 58px rgba(0,0,0,.32),
+    0 10px 24px rgba(148,163,184,.10)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card .card-icon,
+.features-grid .card .card-icon,
+.features-page-grid .card .card-icon,
+.monitor-grid .monitor-icon{
+  filter:drop-shadow(0 7px 5px rgba(0,0,0,.35))!important;
+  text-shadow:0 2px 0 rgba(15,23,42,.8),0 8px 16px rgba(0,0,0,.28)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card h3,
+.dashboard-card h3,
+.features-grid .card h3,
+.features-page-grid .card h3{
+  color:#f1f5f9!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.3)!important;
+}
+.navbar{
+  background:rgba(30,41,59,.56)!important;
+  border-color:rgba(226,232,240,.17)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(135%)!important;
+  backdrop-filter:blur(26px) saturate(135%)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.14)!important;
+}
+.nav-links a:hover,.nav-links a.active{
+  background:rgba(226,232,240,.10)!important;
+  border-color:rgba(226,232,240,.20)!important;
+}
+@media(max-width:760px){
+  #dashboard .sd-clean-grid>.dashboard-card,
+  .dashboard-card,.features-grid .card,.features-page-grid .card{
+    -webkit-backdrop-filter:blur(24px) saturate(130%)!important;
+    backdrop-filter:blur(24px) saturate(130%)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sd-clean-grid>.dashboard-card,
+  .dashboard-card,.features-grid .card,.features-page-grid .card,.monitor-item{
+    animation:none!important;transition:none!important;
+  }
+}
