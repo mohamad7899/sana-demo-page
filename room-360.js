@@ -53,43 +53,51 @@ function cardTexture(card){
 }
 function createCore(){
  coreGroup=new THREE.Group();scene.add(coreGroup);
- const r=2.72;
- const planet=new THREE.Mesh(new THREE.SphereGeometry(r,80,64),new THREE.MeshPhongMaterial({color:0x1264a5,emissive:0x092b59,emissiveIntensity:.7,specular:0x8cecff,shininess:85}));
- coreGroup.add(planet);
- const wire=new THREE.Mesh(new THREE.SphereGeometry(r+.025,32,24),new THREE.MeshBasicMaterial({color:0x4ce7ff,wireframe:true,transparent:true,opacity:.23}));
- coreGroup.add(wire);
- const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(r+.14,48,40),new THREE.MeshBasicMaterial({color:0x159eff,transparent:true,opacity:.14,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
- coreGroup.add(atmosphere);
+ // مرکزی سایبرنتیک: هسته انرژی منشوری، نه سیاره یا کره
+ const core=new THREE.Group();coreGroup.add(core);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.72,1.05,3.15,6,1,true),new THREE.MeshPhongMaterial({color:0x123c70,emissive:0x07528a,emissiveIntensity:1.05,transparent:true,opacity:.72,side:THREE.DoubleSide,shininess:90}));
+ core.add(body);
+ const inner=new THREE.Mesh(new THREE.OctahedronGeometry(1.05,1),new THREE.MeshPhongMaterial({color:0x24dfff,emissive:0x087bba,emissiveIntensity:1.8,transparent:true,opacity:.86,wireframe:true}));
+ core.add(inner);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.58,0),new THREE.MeshPhongMaterial({color:0x9af8ff,emissive:0x16bfff,emissiveIntensity:1.6,transparent:true,opacity:.9}));
+ core.add(crystal);
+ for(let i=0;i<4;i++){
+  const y=-1.35+i*.9;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35+i*.12,.018,8,100),new THREE.MeshBasicMaterial({color:i%2?0xa36bff:0x36eaff,transparent:true,opacity:.78}));
+  ring.rotation.x=Math.PI/2;ring.position.y=y;core.add(ring);
+ }
+ // ستون‌ها و خطوط معماری پیرامون هسته
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  const pillar=new THREE.Mesh(new THREE.BoxGeometry(.075,4.2,.075),new THREE.MeshBasicMaterial({color:i%2?0x9a69ff:0x37eaff,transparent:true,opacity:.8}));
+  pillar.position.set(Math.cos(a)*1.72,0,Math.sin(a)*1.72);pillar.rotation.y=-a;core.add(pillar);
+  const node=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:i%2?0xff63d7:0x9afaff}));
+  node.position.set(Math.cos(a)*1.78,2.18,Math.sin(a)*1.78);core.add(node);
+ }
+ // سکوهای مداری و شبکه کف
  for(let i=0;i<3;i++){
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.35+i*.24,.012+i*.002,8,180),new THREE.MeshBasicMaterial({color:i===1?0x9b70ff:0x39eaff,transparent:true,opacity:.58}));
-  ring.rotation.set(.45+i*.55,.25+i*.8,.2+i*.35);coreGroup.add(ring);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.05+i*.48,.012,6,160),new THREE.MeshBasicMaterial({color:i===1?0x986bff:0x24dfff,transparent:true,opacity:.36}));
+  ring.rotation.x=Math.PI/2.25+i*.16;ring.position.y=-.65+i*.65;coreGroup.add(ring);
  }
- const nodes=new THREE.Group();coreGroup.add(nodes);
- for(let i=0;i<18;i++){
-  const a=i/18*Math.PI*2;
-  const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:i%3===0?0xff62d5:0x79f5ff}));
-  dot.position.set(Math.cos(a)*3.12,Math.sin(a*2)*.45,Math.sin(a)*3.12);nodes.add(dot);
- }
+ const grid=new THREE.GridHelper(18,36,0x168bb8,0x12365c);grid.position.y=-3.1;
+ grid.material.transparent=true;grid.material.opacity=.32;coreGroup.add(grid);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(5.8,64),new THREE.MeshBasicMaterial({color:0x06152d,transparent:true,opacity:.22,side:THREE.DoubleSide}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-3.12;coreGroup.add(floor);
 }
 function createCards(){
- // کارت‌ها فرزند مستقیم هسته‌اند؛ بنابراین دقیقاً همراه کره می‌چرخند.
+ // پنل‌ها در مدارهای فضایی پیرامون هسته شناورند؛ دیگر به سطح کره متصل نیستند.
  cardGroup=new THREE.Group();coreGroup.add(cardGroup);
  const n=sourceCards.length;
- const goldenAngle=Math.PI*(3-Math.sqrt(5));
- const frontRotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1));
  sourceCards.forEach((card,i)=>{
-  // توزیع فیبوناچی برای پخش یکنواخت کارت‌ها روی تمام سطح کره
-  const y=1-2*(i+.5)/n;
-  const ring=Math.sqrt(Math.max(0,1-y*y));
-  const theta=i*goldenAngle;
-  const normal=new THREE.Vector3(Math.cos(theta)*ring,y,Math.sin(theta)*ring).applyQuaternion(frontRotation).normalize();
-  const radius=2.79;
+  const a=-Math.PI/2+i*Math.PI*2/n;
+  const ring= i%2===0 ? 5.05 : 5.75;
+  const y=((i%3)-1)*1.35;
+  const pos=new THREE.Vector3(Math.cos(a)*ring,y,Math.sin(a)*ring);
   const mat=new THREE.MeshBasicMaterial({map:cardTexture(card),transparent:true,side:THREE.DoubleSide,depthTest:true});
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.62),mat);
-  mesh.position.copy(normal).multiplyScalar(radius);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
-  mesh.rotateZ((i%2?1:-1)*.035);
-  mesh.userData={card,href:card.tagName==="A"?card.getAttribute("href"):null,phase:i*1.37,base:mesh.position.clone(),normal:normal.clone()};
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.35,1.48),mat);
+  mesh.position.copy(pos);
+  mesh.lookAt(0,y*.22,0);
+  mesh.userData={card,href:card.tagName==="A"?card.getAttribute("href"):null,phase:i*1.37,base:pos.clone(),baseRotation:mesh.quaternion.clone()};
   cardGroup.add(mesh);meshes.push(mesh);
  });
 }
@@ -99,7 +107,7 @@ function resize(){
  renderer.setSize(w,h,false);
  const mobile=w<700;
  camera.fov=mobile?54:42;
- camera.position.z=mobile?18.5:14.5;
+ camera.position.z=mobile?22:17;
  camera.aspect=w/h;camera.updateProjectionMatrix();
  if(mobile){
   const scale=.78;cardGroup.scale.setScalar(scale);coreGroup.scale.setScalar(.82);
@@ -131,7 +139,7 @@ function animate(t){
  const time=(t||0)*.001;
  if(auto)targetYaw+=.0008;
  yaw+=(targetYaw-yaw)*.055;pitch+=(targetPitch-pitch)*.055;
- coreGroup.rotation.set(pitch,yaw,time*.025);
+ coreGroup.rotation.set(pitch,yaw,time*.025);\n coreGroup.children.forEach((obj,i)=>{if(obj.geometry?.type==="OctahedronGeometry")obj.rotation.y+=.006;});
  coreGroup.children.forEach((obj,i)=>{if(obj.isMesh&&obj.geometry?.type==="TorusGeometry")obj.rotation.z+=.00045*(i%2?1:-1);});
  meshes.forEach((m,i)=>{
   const p=m.userData.base;
