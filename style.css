@@ -3536,3 +3536,150 @@ body>*:not(.sd-particle-field){position:relative;z-index:1}
     transition:none!important;
   }
 }
+
+
+/* SanaDemo welcome polish — crystal glass and luminous typography */
+#dashboard .sd-clean-grid>.dashboard-card,
+.dashboard-card,
+.features-grid .card,
+.features-page-grid .card,
+.monitor-item{
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.052),rgba(255,255,255,.012) 52%,rgba(28,48,100,.075)) padding-box,
+    linear-gradient(135deg,rgba(150,239,255,.42),rgba(255,255,255,.10) 40%,rgba(177,145,255,.34)) border-box!important;
+  -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+  backdrop-filter:blur(30px) saturate(175%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(170,220,255,.07),
+    0 16px 42px rgba(0,0,0,.20),
+    0 0 22px rgba(54,207,255,.045)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover,
+.dashboard-card:hover,
+.features-grid .card:hover,
+.features-page-grid .card:hover,
+.monitor-item:hover{
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.018) 52%,rgba(45,55,115,.10)) padding-box,
+    linear-gradient(135deg,rgba(123,242,255,.72),rgba(255,255,255,.18) 42%,rgba(190,139,255,.62)) border-box!important;
+  -webkit-backdrop-filter:blur(32px) saturate(185%)!important;
+  backdrop-filter:blur(32px) saturate(185%)!important;
+}
+#home-hero.sd-hero-on-background .sd-welcome-copy{
+  position:relative;
+  max-width:700px;
+  padding:clamp(8px,1.5vw,18px) 0;
+  isolation:isolate;
+}
+#home-hero.sd-hero-on-background .sd-welcome-copy::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:clamp(220px,40vw,440px);
+  height:clamp(160px,24vw,260px);
+  inset:-28px auto auto -42px;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 30% 45%,rgba(0,218,255,.17),transparent 58%),
+    radial-gradient(ellipse at 75% 55%,rgba(153,93,255,.13),transparent 62%);
+  filter:blur(22px);
+  animation:sdWelcomeAura 7s ease-in-out infinite alternate;
+}
+#home-hero.sd-hero-on-background .sd-welcome-copy::after{
+  content:"✦  ·  ✧       ✧  ·  ✦";
+  position:absolute;
+  top:-12px;
+  right:4%;
+  z-index:-1;
+  pointer-events:none;
+  white-space:pre;
+  color:rgba(127,239,255,.78);
+  font-size:clamp(13px,1.6vw,19px);
+  letter-spacing:clamp(7px,1.5vw,18px);
+  text-shadow:0 0 9px rgba(78,225,255,.95),0 0 24px rgba(151,103,255,.75);
+  animation:sdWelcomeSparkle 3.8s ease-in-out infinite;
+}
+#home-hero.sd-hero-on-background .sd-v2-kicker{
+  padding:9px 15px;
+  color:#b9f7ff!important;
+  background:rgba(25,190,230,.055)!important;
+  border-color:rgba(115,236,255,.34)!important;
+  box-shadow:0 0 18px rgba(52,220,255,.12),inset 0 0 14px rgba(93,220,255,.045);
+  animation:sdWelcomeBadge 4.5s ease-in-out infinite;
+}
+#home-hero.sd-hero-on-background #home-hero-title{
+  max-width:780px;
+  margin:22px 0 14px!important;
+  font-size:clamp(34px,5.1vw,66px)!important;
+  line-height:1.48!important;
+  letter-spacing:-1.1px!important;
+  font-weight:950!important;
+  text-wrap:balance;
+  color:#f7fbff!important;
+  text-shadow:0 5px 28px rgba(0,0,0,.42),0 0 30px rgba(48,211,255,.17)!important;
+  animation:sdWelcomeTitleGlow 5s ease-in-out infinite;
+}
+#home-hero.sd-hero-on-background #home-hero-title span{
+  display:inline-block;
+  color:transparent!important;
+  background:linear-gradient(100deg,#74f4ff 4%,#b5a2ff 38%,#ff9bdc 68%,#73efff 96%)!important;
+  background-size:240% 100%!important;
+  background-clip:text!important;
+  -webkit-background-clip:text!important;
+  filter:drop-shadow(0 0 12px rgba(100,222,255,.22));
+  animation:sdWelcomeGradient 6s linear infinite,sdWelcomeWordFloat 4.8s ease-in-out infinite;
+}
+#home-hero.sd-hero-on-background #home-hero-text{
+  max-width:620px!important;
+  margin:0!important;
+  color:rgba(229,241,255,.91)!important;
+  font-size:clamp(14px,1.35vw,17px)!important;
+  line-height:2.25!important;
+  text-wrap:pretty;
+  text-shadow:0 2px 14px rgba(0,0,0,.58)!important;
+}
+#home-hero.sd-hero-on-background .sd-v2-actions{margin-top:27px!important;gap:13px}
+#home-hero.sd-hero-on-background .sd-globe-hint{
+  margin-top:19px;
+  color:rgba(186,221,242,.8);
+  font-size:12px;
+  letter-spacing:.1px;
+}
+@keyframes sdWelcomeAura{
+  from{transform:translate3d(-8px,4px,0) scale(.92);opacity:.65}
+  to{transform:translate3d(20px,-9px,0) scale(1.12);opacity:1}
+}
+@keyframes sdWelcomeSparkle{
+  0%,100%{opacity:.42;transform:translate3d(0,0,0) rotate(-3deg)}
+  50%{opacity:1;transform:translate3d(-9px,7px,0) rotate(4deg)}
+}
+@keyframes sdWelcomeBadge{
+  0%,100%{box-shadow:0 0 12px rgba(52,220,255,.09),inset 0 0 12px rgba(93,220,255,.035)}
+  50%{box-shadow:0 0 24px rgba(52,220,255,.22),0 0 34px rgba(147,105,255,.10),inset 0 0 15px rgba(93,220,255,.08)}
+}
+@keyframes sdWelcomeTitleGlow{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(75,220,255,0))}
+  50%{filter:drop-shadow(0 0 13px rgba(75,220,255,.16))}
+}
+@keyframes sdWelcomeGradient{
+  from{background-position:0% 50%}
+  to{background-position:240% 50%}
+}
+@keyframes sdWelcomeWordFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+@media(max-width:767px){
+  #home-hero.sd-hero-on-background .sd-welcome-copy{padding:10px 0}
+  #home-hero.sd-hero-on-background .sd-welcome-copy::after{top:-3px;right:2%;font-size:12px;letter-spacing:7px}
+  #home-hero.sd-hero-on-background #home-hero-title{font-size:clamp(29px,8vw,42px)!important;line-height:1.65!important;letter-spacing:-.5px!important}
+  #home-hero.sd-hero-on-background #home-hero-text{font-size:13px!important;line-height:2.15!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #home-hero.sd-hero-on-background .sd-welcome-copy::before,
+  #home-hero.sd-hero-on-background .sd-welcome-copy::after,
+  #home-hero.sd-hero-on-background .sd-v2-kicker,
+  #home-hero.sd-hero-on-background #home-hero-title,
+  #home-hero.sd-hero-on-background #home-hero-title span{animation:none!important}
+}
