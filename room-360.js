@@ -5,7 +5,7 @@ if(!main||main.dataset.sdSpherical==="1")return;
 const hero=main.querySelector(".hero-section");
 const dashboard=main.querySelector("#dashboard");
 const speed=main.querySelector("#speed-test");
-if(!dashboard||!speed)return;
+if(!dashboard)return;
 main.dataset.sdSpherical="1";
 const stage=document.createElement("div");
 stage.className="sd-universe";
@@ -22,7 +22,7 @@ stage.innerHTML=`
 const panels=stage.querySelector(".sd-universe-panels");
 const panelDefs=[
  {el:dashboard,name:"داشبورد",lon:1.35,lat:0,cls:"sd-world-panel-dashboard"},
- {el:speed,name:"آزمایشگاه سرعت اینترنت",lon:-1.35,lat:0,cls:"sd-world-panel-speed"}
+ ...(speed?[{el:speed,name:"آزمایشگاه سرعت اینترنت",lon:-1.35,lat:0,cls:"sd-world-panel-speed"}]:[])
 ];
 main.insertBefore(stage,hero||dashboard);
 if(hero)hero.remove();
@@ -84,9 +84,12 @@ function init3D(){
     const orbit=new T.Mesh(new T.TorusGeometry(700+i*42,1.3,8,220),new T.MeshBasicMaterial({color:i===1?0x9b70ff:0x20dfff,transparent:true,opacity:.22}));
     orbit.rotation.x=.45+i*.38;orbit.rotation.y=.35+i*.72;orbitGroup.add(orbit);
    }
-   scene.add(new T.AmbientLight(0x789bff,1.5));
-   const l=new T.PointLight(0x1be4ff,1700);l.position.set(700,400,650);scene.add(l);
-   const v=new T.PointLight(0x7655ff,1000);v.position.set(-700,-300,-500);scene.add(v);
+   scene.add(new T.AmbientLight(0x789bff,1.15));
+   const keyLight=new T.PointLight(0x1be4ff,2100,2600);keyLight.position.set(700,400,650);scene.add(keyLight);
+   const violetLight=new T.PointLight(0x7655ff,1500,2800);violetLight.position.set(-700,-300,-500);scene.add(violetLight);
+   const rimLight=new T.PointLight(0x38aaff,1250,2200);rimLight.position.set(0,650,-700);scene.add(rimLight);
+   const glowShell=new T.Mesh(new T.SphereGeometry(558,64,48),new T.MeshBasicMaterial({color:0x168dff,transparent:true,opacity:.045,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false}));
+   planet.add(glowShell);
    resizeObserver=new ResizeObserver(()=>{if(!renderer)return;const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});resizeObserver.observe(viewport);
   }catch(e){console.warn("3D engine unavailable; CSS globe background retained.",e);}
  };
@@ -99,6 +102,9 @@ function frame(now){
  yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);applyRotation();
  if(renderer&&scene&&camera){
   planet.rotation.y=yaw*.22+now*.000025;planet.rotation.x=pitch*.22;
+  keyLight.position.set(700+Math.sin(now*.00045)*180,400+Math.cos(now*.00032)*130,650);
+  violetLight.position.set(-700+Math.cos(now*.00028)*160,-300+Math.sin(now*.00038)*140,-500);
+  rimLight.intensity=1050+Math.sin(now*.0011)*220;
   if(scene.children.length>0){
    const dustNode=scene.children.find(o=>o.isPoints&&o.material&&o.material.size>2);
    if(dustNode)dustNode.rotation.y=now*.000012;
