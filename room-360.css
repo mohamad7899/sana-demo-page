@@ -534,3 +534,27 @@ main{width:100%;max-width:none!important;overflow:visible!important}
  .sd-world-panel-dashboard .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .sd-universe-hud{top:66px!important}
 }
+
+
+/* Real WebGL globe is the background; remove CSS star-image illusion */
+.sd-universe{
+ background:radial-gradient(ellipse at 50% 50%,#071a35 0%,#030817 58%,#01040d 100%)!important;
+}
+.sd-universe:before,.sd-universe:after{
+ content:none!important;display:none!important;background:none!important;
+}
+.sd-universe-viewport{background:transparent!important}
+.sd-universe-canvas{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;z-index:1!important;opacity:1!important;
+}
+.sd-universe-world{z-index:3!important;pointer-events:none}
+.sd-universe-panels,.sd-world-panel,.sd-world-panel a,.sd-world-panel button{pointer-events:auto}
+.sd-world-panel-dashboard{
+ transform:translate(-50%,-50%) translateZ(610px)!important;
+}
+.sd-universe[data-webgl="ready"] .sd-universe-status{color:#7fffd4}
+.sd-universe[data-webgl="error"] .sd-world-status{color:#ffb4b4}
+@media(max-width:700px){
+ .sd-world-panel-dashboard{transform:translate(-50%,-50%) translateZ(590px)!important}
+}
