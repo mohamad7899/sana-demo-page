@@ -46,20 +46,22 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduced){auto=false;autoBtn.textContent="شروع چرخش";autoBtn.setAttribute("aria-pressed","false");}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function layout(){
- const radius=Math.max(610,Math.min(690,innerWidth*.48));
- stage.style.setProperty("--sd-world-radius",radius+"px");
  const grid=dashboard.querySelector(".dashboard-grid");
- if(grid){
-  const cards=[...grid.querySelectorAll(".dashboard-card")];
-  const count=cards.length;
-  cards.forEach((card,index)=>{
-   const lon=(index/count)*Math.PI*2;
-   const lat=((index%2===0)?1:-1)*(0.16+Math.floor(index/2)*0.10);
-   card.dataset.orbitLon=String(lon);
-   card.dataset.orbitLat=String(lat);
-   card.style.transform="translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+radius+"px)";
-  });
- }
+ const cards=grid?[...grid.querySelectorAll(".dashboard-card")]:[];
+ const count=cards.length;
+ const radius=445;
+ const goldenAngle=Math.PI*(3-Math.sqrt(5));
+ const focal=Math.max(500,viewport.clientHeight/(2*Math.tan(21*Math.PI/180)));
+ stage.style.setProperty("--sd-world-radius",radius+"px");
+ stage.style.setProperty("--sd-camera-focal",focal+"px");
+ cards.forEach((card,index)=>{
+  const y=1-2*(index+.5)/Math.max(1,count);
+  const lat=Math.asin(y);
+  const lon=index*goldenAngle;
+  card.dataset.orbitLon=String(lon);
+  card.dataset.orbitLat=String(lat);
+ });
+ if(camera){camera.position.set(0,0,focal);camera.aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight);camera.updateProjectionMatrix();}
 }
 function applyRotation(){
  world.style.transform="rotateX("+pitch+"rad) rotateY("+yaw+"rad)";
@@ -74,7 +76,8 @@ async function init3D(){
   renderer.setClearColor(0x020817,0);
   scene=new T.Scene();
   camera=new T.PerspectiveCamera(42,viewport.clientWidth/Math.max(1,viewport.clientHeight),.1,5000);
-  camera.position.set(0,0,1450);
+  const focal=Math.max(500,viewport.clientHeight/(2*Math.tan(21*Math.PI/180)));
+  camera.position.set(0,0,focal);
   const globe=new T.Group();scene.add(globe);planet=globe;
   const core=new T.Mesh(
    new T.SphereGeometry(430,128,96),
@@ -140,11 +143,11 @@ function frame(now){
   card.style.setProperty("--sd-z",z.toFixed(1)+"px");
   card.style.setProperty("--sd-float-y",lift.toFixed(1)+"px");
   const lon=Number(card.dataset.orbitLon||0),lat=Number(card.dataset.orbitLat||0);
-  const orbitRadius=Number(stage.style.getPropertyValue("--sd-world-radius"))||640;
-  card.style.setProperty("--sd-orbit-transform","translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+(orbitRadius+Math.sin(wave)*10)+"px)");
+  const orbitRadius=Number(stage.style.getPropertyValue("--sd-world-radius"))||445;
+  card.style.setProperty("--sd-orbit-transform","translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+(orbitRadius+Math.sin(wave)*3)+"px) rotateX("+rx+"deg) rotateY("+ry+"deg)");
  });
  if(renderer&&scene&&camera){
-  planet.rotation.y=yaw*.22+now*.00012;planet.rotation.x=pitch*.22+Math.sin(now*.0002)*.035;
+  planet.rotation.y=yaw;planet.rotation.x=pitch;
   
   
   
