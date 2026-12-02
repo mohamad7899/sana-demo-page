@@ -411,3 +411,29 @@ body.sd-spherical-active main{width:100%!important;max-width:none!important;marg
 @media(prefers-reduced-motion:reduce){
  .sd-universe:before,.sd-universe:after{animation:none!important}
 }
+
+
+/* Visible 3D universe layers — ensure the canvas and atmosphere render */
+.sd-universe{
+ position:relative!important;isolation:isolate!important;
+ min-height:min(100svh,980px)!important;
+ overflow:hidden!important;
+ background-color:#030716!important;
+}
+.sd-universe-viewport{
+ position:relative!important;min-height:min(82svh,850px)!important;
+ perspective:1500px!important;overflow:hidden!important;
+}
+.sd-universe-canvas{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;pointer-events:none!important;z-index:0!important;
+}
+.sd-universe-world{position:relative!important;z-index:2!important;transform-style:preserve-3d!important}
+.sd-universe-panels{transform-style:preserve-3d!important}
+.sd-universe:before,.sd-universe:after{content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important}
+.sd-world-panel-dashboard .dashboard-card{
+ box-shadow:0 18px 42px rgba(0,0,0,.42),0 0 24px rgba(0,194,255,.13),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+@media(max-width:700px){
+ .sd-universe-viewport{min-height:76svh!important}
+}
