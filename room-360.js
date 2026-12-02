@@ -141,7 +141,7 @@ function frame(now){
   card.style.setProperty("--sd-float-y",lift.toFixed(1)+"px");
   const lon=Number(card.dataset.orbitLon||0),lat=Number(card.dataset.orbitLat||0);
   const orbitRadius=Number(stage.style.getPropertyValue("--sd-world-radius"))||640;
-  card.style.transform="translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+(orbitRadius+Math.sin(wave)*10)+"px)";
+  card.style.setProperty("--sd-orbit-transform","translate(-50%,-50%) rotateY("+lon+"rad) rotateX("+(-lat)+"rad) translateZ("+(orbitRadius+Math.sin(wave)*10)+"px)");
  });
  if(renderer&&scene&&camera){
   planet.rotation.y=yaw*.22+now*.00012;planet.rotation.x=pitch*.22+Math.sin(now*.0002)*.035;
