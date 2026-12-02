@@ -779,3 +779,6 @@ body.sd-spherical-active .background-effects{display:none!important}
  .sd-world-panel-dashboard .dashboard-card h3{font-size:9px!important}
  .sd-world-panel-dashboard .dashboard-card p{font-size:8px!important}
 }
+
+/* Align the DOM-mounted cards' origin exactly with the WebGL globe center */
+.sd-universe-world{top:50%!important}
