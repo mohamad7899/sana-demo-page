@@ -12,7 +12,7 @@
 
     <title>SanaDemo | داشبورد هوشمند</title>
 
-    <link rel="stylesheet" href="style.css?v=20261202-stable-centered">
+    <link rel="stylesheet" href="style.css?v=20261202-hybrid-v2">
 
     <style>
         /* SanaDemo Speed Test */
@@ -105,6 +105,29 @@
 
             <div id="home-cms-features"></div>
 
+        </section>
+
+        <!-- SanaDemo 2.0 Hybrid Hero -->
+        <section class="sd-v2-hero" id="home-hero">
+            <div class="sd-v2-copy">
+                <span class="sd-v2-kicker" id="home-hero-badge">SMART TOOLS • DIGITAL SPACE</span>
+                <h1 id="home-hero-title">به دنیای <span>SanaDemo</span> خوش آمدید</h1>
+                <p id="home-hero-text">مجموعه‌ای از ابزارهای کاربردی و تجربه‌های تعاملی در یک فضای مدرن، سریع و یکپارچه.</p>
+                <div class="sd-v2-actions">
+                    <a class="sd-v2-button" id="home-hero-primary-button" href="#dashboard">مشاهده ابزارها <span aria-hidden="true">←</span></a>
+                    <a class="sd-v2-button secondary" id="home-hero-secondary-button" href="features.html" hidden>آشنایی با امکانات</a>
+                </div>
+            </div>
+            <div class="sd-v2-visual" aria-hidden="true">
+                <div class="sd-v2-orbit"></div>
+                <div class="sd-v2-orbit orbit-two"></div>
+                <span class="sd-v2-spark spark-one"></span>
+                <span class="sd-v2-spark spark-two"></span>
+                <div class="sd-v2-core">
+                    <strong>Sana<span>Demo</span></strong>
+                    <small>CYBER UNIVERSE</small>
+                </div>
+            </div>
         </section>
 
         <!-- Main Dashboard -->
@@ -853,6 +876,34 @@
       });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape") closeMenu();
+      });
+    })();
+    </script>
+
+
+    <script>
+    /* SanaDemo 2.0 interaction: subtle pointer tilt for desktop only. */
+    (() => {
+      const cards = document.querySelectorAll("#dashboard .sd-clean-grid > .dashboard-card");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (!finePointer.matches || reducedMotion.matches) return;
+      cards.forEach(card => {
+        card.addEventListener("pointermove", event => {
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          card.style.setProperty("--sd-tilt-x", ((x - .5) * 5).toFixed(2) + "deg");
+          card.style.setProperty("--sd-tilt-y", ((.5 - y) * 5).toFixed(2) + "deg");
+          card.style.setProperty("--sd-card-x", (x * 100).toFixed(1) + "%");
+          card.style.setProperty("--sd-card-y", (y * 100).toFixed(1) + "%");
+        }, { passive: true });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--sd-tilt-x", "0deg");
+          card.style.setProperty("--sd-tilt-y", "0deg");
+          card.style.setProperty("--sd-card-x", "80%");
+          card.style.setProperty("--sd-card-y", "15%");
+        }, { passive: true });
       });
     })();
     </script>
