@@ -5508,3 +5508,104 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @keyframes sdSculptureFloat{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -13px;rotate:2deg}}
 @media(max-width:650px){.home-page .sd-home-core.sd-home-sculpture{width:166px;height:190px}.home-page .sd-home-core.sd-home-sculpture .sd-core-letter{font-size:88px}.home-page .sd-sculpture-ring{width:218px;height:62px}.home-page .sd-ring-two{width:192px;height:55px}}
 @media(prefers-reduced-motion:reduce){.home-page .sd-home-core.sd-home-sculpture{animation:none}.home-page .sd-status-item,.home-page .sd-home-grid>.sd-home-tool-card{transition:none}}
+
+
+/* SanaDemo — floating holographic control panels */
+.home-page .sd-holo-stage{
+ position:relative;isolation:isolate;padding:35px 22px 42px;margin:10px -8px 0;
+ perspective:1300px;transform-style:preserve-3d;
+}
+.home-page .sd-holo-stage:before{
+ content:"";position:absolute;z-index:-2;inset:0;border-radius:28px;
+ background:radial-gradient(ellipse at 50% 45%,rgba(53,175,207,.11),transparent 58%),radial-gradient(ellipse at 12% 80%,rgba(167,139,250,.10),transparent 40%),linear-gradient(180deg,rgba(13,20,27,.28),rgba(8,10,14,.04));
+ border:1px solid rgba(102,202,220,.12);
+ box-shadow:inset 0 1px rgba(255,255,255,.035),0 25px 65px rgba(0,0,0,.15);
+}
+.home-page .sd-holo-stage-grid{
+ position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:28px;pointer-events:none;
+ background-image:linear-gradient(rgba(88,194,215,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(88,194,215,.055) 1px,transparent 1px);
+ background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000 5%,transparent 78%);
+ transform:perspective(700px) rotateX(58deg) scale(1.35);transform-origin:50% 100%;opacity:.48;
+}
+.home-page .sd-holo-stage:after{
+ content:"SANADEMO / HOLOGRAPHIC INTERFACE";position:absolute;top:13px;left:20px;
+ color:rgba(120,211,224,.44);font:700 8px/1.5 Arial,sans-serif;letter-spacing:2px;pointer-events:none;
+}
+.home-page .sd-home-grid.sd-clean-grid{
+ position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;
+ perspective:1100px;transform-style:preserve-3d;
+}
+.home-page .sd-home-grid>.sd-holo-panel{
+ --panel-glow:rgba(77,211,231,.23);
+ position:relative;isolation:isolate;min-height:180px;padding:24px 21px 22px!important;
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ overflow:hidden;text-align:right;text-decoration:none;cursor:pointer;
+ border:1px solid rgba(129,220,232,.28)!important;border-radius:15px 15px 24px 15px!important;
+ background:linear-gradient(138deg,rgba(33,62,70,.46),rgba(16,25,32,.76) 42%,rgba(18,19,29,.84))!important;
+ -webkit-backdrop-filter:blur(17px) saturate(135%);backdrop-filter:blur(17px) saturate(135%);
+ box-shadow:inset 0 1px rgba(220,252,255,.16),inset 0 -18px 34px rgba(0,0,0,.16),0 15px 32px rgba(0,0,0,.24),0 0 24px var(--panel-glow);
+ transform:translate3d(0,0,0) rotateX(var(--sd-tilt-y,0deg)) rotateY(var(--sd-tilt-x,0deg));
+ transform-style:preserve-3d;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease;
+ animation:sdHoloDrift 6.5s ease-in-out infinite;animation-delay:calc(var(--panel-index,0)*-.55s);
+}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(1){--panel-index:0;--panel-glow:rgba(225,183,105,.2);margin-top:12px}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(2){--panel-index:1;--panel-glow:rgba(68,218,237,.25);margin-top:0}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(3){--panel-index:2;--panel-glow:rgba(177,145,255,.22);margin-top:18px}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(4){--panel-index:3;--panel-glow:rgba(224,183,105,.2);margin-top:5px}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(5){--panel-index:4;--panel-glow:rgba(68,218,237,.2);margin-top:3px}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(6){--panel-index:5;--panel-glow:rgba(225,183,105,.2);margin-top:17px}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(7){--panel-index:6;--panel-glow:rgba(177,145,255,.22);margin-top:0}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(8){--panel-index:7;--panel-glow:rgba(68,218,237,.2);margin-top:12px}
+.home-page .sd-home-grid>.sd-holo-panel:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(112deg,transparent 10%,rgba(219,250,255,.10) 27%,transparent 43%),radial-gradient(circle at var(--sd-card-x,80%) var(--sd-card-y,15%),rgba(106,226,240,.15),transparent 44%);
+ opacity:.8;transition:opacity .25s ease;
+}
+.home-page .sd-home-grid>.sd-holo-panel:after{
+ content:"";position:absolute;top:0;left:14px;right:14px;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(124,231,242,.85),rgba(235,202,139,.75),transparent);
+ box-shadow:0 0 12px rgba(93,220,235,.45);
+}
+.home-page .sd-home-grid>.sd-holo-panel:hover,
+.home-page .sd-home-grid>.sd-holo-panel:focus-visible{
+ z-index:4;transform:translate3d(0,-9px,35px) rotateX(var(--sd-tilt-y,0deg)) rotateY(var(--sd-tilt-x,0deg)) scale(1.025);
+ border-color:rgba(157,237,245,.72)!important;
+ background:linear-gradient(138deg,rgba(43,91,99,.58),rgba(18,31,40,.86) 45%,rgba(25,23,40,.9))!important;
+ box-shadow:inset 0 1px rgba(235,255,255,.25),0 24px 45px rgba(0,0,0,.34),0 0 32px var(--panel-glow);
+ outline:none;
+}
+.home-page .sd-home-grid>.sd-holo-panel .sd-tool-icon{
+ position:relative;width:49px;height:49px;display:grid;place-items:center;margin:0 0 17px;
+ border-radius:50%;font-size:25px;color:#e8ce91;
+ background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.19),rgba(65,169,186,.12) 48%,rgba(8,17,25,.5));
+ border:1px solid rgba(133,222,232,.46);
+ box-shadow:0 0 0 5px rgba(92,207,222,.045),0 0 24px rgba(81,207,224,.16),inset 0 1px rgba(255,255,255,.18);
+ transform:translateZ(28px);transition:transform .28s ease,box-shadow .28s ease;
+}
+.home-page .sd-home-grid>.sd-holo-panel:hover .sd-tool-icon{transform:translateZ(42px) scale(1.08);box-shadow:0 0 0 7px rgba(92,207,222,.06),0 0 30px rgba(81,207,224,.25)}
+.home-page .sd-home-grid>.sd-holo-panel h3{margin:0 0 7px;color:#f0e5cd!important;font-size:15px;font-weight:850;transform:translateZ(20px)}
+.home-page .sd-home-grid>.sd-holo-panel p{margin:0;color:#aabdc1!important;font-size:10px;line-height:1.9;transform:translateZ(13px)}
+.home-page .sd-home-grid>.sd-holo-panel .sd-tool-arrow{position:absolute;left:17px;bottom:15px;color:#8ce5ed;font-size:19px;transform:translateZ(18px);transition:transform .2s ease}
+.home-page .sd-home-grid>.sd-holo-panel:hover .sd-tool-arrow{transform:translate3d(-5px,0,24px)}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(1) .sd-tool-icon,.home-page .sd-home-grid>.sd-holo-panel:nth-child(4) .sd-tool-icon,.home-page .sd-home-grid>.sd-holo-panel:nth-child(6) .sd-tool-icon{color:#f0d08e;border-color:rgba(235,196,124,.52);box-shadow:0 0 0 5px rgba(225,183,105,.05),0 0 25px rgba(225,183,105,.17)}
+.home-page .sd-home-grid>.sd-holo-panel:nth-child(3) .sd-tool-icon,.home-page .sd-home-grid>.sd-holo-panel:nth-child(7) .sd-tool-icon{color:#c4b1ff;border-color:rgba(181,153,255,.52)}
+.home-page .sd-home-grid>.sd-holo-panel.sd-home-clock-card #sd-home-clock-copy{margin-top:10px;color:#9beaf0;font-size:19px;direction:ltr;font-variant-numeric:tabular-nums;transform:translateZ(22px)}
+.home-page .sd-home-grid>.sd-holo-panel.sd-threat-card{font:inherit}
+@keyframes sdHoloDrift{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(max-width:900px){
+ .home-page .sd-holo-stage{padding:27px 15px 32px}
+ .home-page .sd-home-grid.sd-clean-grid{gap:14px}
+ .home-page .sd-home-grid>.sd-holo-panel:nth-child(n){margin-top:0}
+}
+@media(max-width:650px){
+ .home-page .sd-holo-stage{padding:27px 10px 24px;margin:6px -4px 0}
+ .home-page .sd-holo-stage:before{border-radius:20px}
+ .home-page .sd-home-grid.sd-clean-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .home-page .sd-home-grid>.sd-holo-panel{min-height:164px;padding:18px 13px 18px!important;border-radius:12px 12px 19px 12px!important}
+ .home-page .sd-home-grid>.sd-holo-panel .sd-tool-icon{width:42px;height:42px;font-size:22px;margin-bottom:13px}
+ .home-page .sd-home-grid>.sd-holo-panel h3{font-size:13px}
+ .home-page .sd-home-grid>.sd-holo-panel p{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page .sd-home-grid>.sd-holo-panel{animation:none;transition:none}
+}
