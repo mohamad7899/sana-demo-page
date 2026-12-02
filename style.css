@@ -5780,3 +5780,22 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(max-width:420px){
  .home-page .sd-home-icon-link .sd-real-icon{width:34px;height:34px}
 }
+
+
+/* Premium detailed SVG icon treatment */
+.home-page .sd-home-icon-link .sd-real-icon{
+ width:clamp(46px,5vw,60px);height:clamp(46px,5vw,60px);
+ overflow:visible;filter:drop-shadow(0 5px 10px rgba(0,0,0,.28)) drop-shadow(0 0 9px rgba(99,220,232,.16));
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease;
+}
+.home-page .sd-home-icon-link:nth-child(3n+1) .sd-real-icon{filter:drop-shadow(0 0 11px rgba(231,190,112,.25))}
+.home-page .sd-home-icon-link:hover .sd-real-icon,
+.home-page .sd-home-icon-link:focus-visible .sd-real-icon{
+ transform:translateY(-5px) scale(1.13);
+ filter:drop-shadow(0 7px 13px rgba(0,0,0,.25)) drop-shadow(0 0 17px rgba(125,231,240,.42));
+}
+.home-page .sd-home-icon-link{width:88px;height:88px}
+@media(max-width:420px){
+ .home-page .sd-home-icon-link{width:64px;height:64px}
+ .home-page .sd-home-icon-link .sd-real-icon{width:44px;height:44px}
+}
