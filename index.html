@@ -12,7 +12,7 @@
 
     <title>SanaDemo</title>
 
-    <link rel="stylesheet" href="style.css?v=20261202-clean-home-v2">
+    <link rel="stylesheet" href="style.css?v=20261202-clean-home-v3">
 
     <style>
         /* SanaDemo Speed Test */
@@ -57,6 +57,23 @@
       .sd-speedtest-launch-card:before{content:"";position:absolute;width:150px;height:150px;top:-90px;right:-50px;border-radius:50%;background:rgba(0,229,255,.2);filter:blur(35px);pointer-events:none}
       .sd-speedtest-launch-card .card-icon{font-size:36px;filter:drop-shadow(0 0 12px rgba(0,229,255,.55))}
       .sd-speedtest-launch-card:hover{border-color:rgba(0,229,255,.7);box-shadow:0 0 28px rgba(0,229,255,.16)}
+    </style>
+
+
+    <style id="sd-home-clean-headings">
+      /* Force-remove legacy CMS/dashboard labels on the home page */
+      #home-hero-badge,
+      #dashboard > .section-title,
+      #dashboard .section-title,
+      #dashboard .section-heading {
+        display:none !important;
+        visibility:hidden !important;
+        height:0 !important;
+        min-height:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+        overflow:hidden !important;
+      }
     </style>
 
 </head>
@@ -382,13 +399,13 @@
             }
 
             // Badge
-            if (content.badge || content.eyebrow) {
+            if (heroBadge && (content.badge || content.eyebrow)) {
                 heroBadge.textContent =
                     content.badge || content.eyebrow;
             }
 
             // Title
-            if (typeof content.title === "string") {
+            if (heroTitle && typeof content.title === "string") {
 
                 heroTitle.replaceChildren();
 
@@ -412,7 +429,7 @@
             }
 
             // Description
-            if (typeof content.text === "string") {
+            if (heroText && typeof content.text === "string") {
                 heroText.textContent = content.text;
             }
 
