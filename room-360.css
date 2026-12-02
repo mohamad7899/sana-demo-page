@@ -1,29 +1,28 @@
-/* Live 3D card globe — real DOM cards, not a screenshot texture */
-.sd-globe-stage{--globe-radius:315px;position:relative;width:min(100%,1050px);margin:28px auto 44px;padding:8px 12px 22px;text-align:center;isolation:isolate}
-.sd-globe-instructions{color:#b8d9f4;font-size:13px;line-height:1.9;margin:0 auto 8px}
-.sd-globe-scene{height:clamp(430px,58vw,650px);min-height:430px;position:relative;display:grid;place-items:center;perspective:1250px;perspective-origin:50% 48%;overflow:hidden;touch-action:pan-y;outline:none;cursor:grab}
+/* SanaDemo — immersive 3D globe world */
+.sd-globe-stage{--globe-radius:clamp(205px,27vw,315px);position:relative;width:100%;max-width:1240px;margin:22px auto 50px;padding:12px 10px 24px;text-align:center;isolation:isolate}
+.sd-globe-instructions{position:relative;z-index:4;color:#b8d9f4;font-size:13px;line-height:1.9;margin:0 auto 8px}
+.sd-globe-scene{height:clamp(570px,70vw,790px);min-height:570px;position:relative;display:grid;place-items:center;perspective:1500px;perspective-origin:50% 48%;overflow:hidden;touch-action:pan-y;outline:none;cursor:grab;border-radius:32px;background:radial-gradient(ellipse at 50% 48%,rgba(0,184,255,.12),rgba(9,12,35,.12) 38%,rgba(4,7,22,.2) 72%,transparent 100%)}
+.sd-globe-scene:before{content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,rgba(0,183,255,.13),rgba(93,57,255,.06) 42%,transparent 70%);filter:blur(28px);pointer-events:none}
 .sd-globe-scene.is-dragging{cursor:grabbing;touch-action:none}
-.sd-globe-shell{width:2px;height:2px;position:relative;transform-style:preserve-3d;will-change:transform}
+.sd-globe-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sd-globe-shell{width:2px;height:2px;position:relative;z-index:2;transform-style:preserve-3d;will-change:transform}
 .sd-globe-cards{position:absolute;inset:0;transform-style:preserve-3d}
-.sd-globe-card{position:absolute!important;left:0;top:0;width:clamp(150px,19vw,215px)!important;min-height:145px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:20px 14px!important;border:1px solid rgba(91,230,255,.62)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(7,23,54,.96),rgba(32,20,73,.94))!important;box-shadow:0 0 22px rgba(0,213,255,.19),inset 0 0 25px rgba(64,130,255,.1),0 15px 35px rgba(0,0,0,.32)!important;color:#f4fbff!important;text-decoration:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;cursor:pointer;transition:border-color .25s,box-shadow .25s}
-.sd-globe-card:hover,.sd-globe-card:focus-visible{border-color:#fff!important;box-shadow:0 0 32px rgba(0,225,255,.48),inset 0 0 28px rgba(70,145,255,.18)!important;outline:none}
-.sd-globe-card .card-icon{font-size:34px!important;filter:drop-shadow(0 0 12px rgba(60,225,255,.55))}
-.sd-globe-card h3{font-size:16px!important;margin:0!important;color:#fff!important}
+.sd-globe-card{position:absolute!important;left:0;top:0;width:clamp(145px,17vw,205px)!important;min-height:132px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:17px 12px!important;border:1px solid rgba(91,230,255,.68)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(5,20,49,.97),rgba(26,17,66,.96))!important;box-shadow:0 0 25px rgba(0,213,255,.22),inset 0 0 25px rgba(64,130,255,.12),0 18px 40px rgba(0,0,0,.38)!important;color:#f4fbff!important;text-decoration:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.sd-globe-card:hover,.sd-globe-card:focus-visible{border-color:#fff!important;box-shadow:0 0 38px rgba(0,225,255,.55),inset 0 0 28px rgba(70,145,255,.2)!important;outline:2px solid rgba(0,225,255,.25)}
+.sd-globe-card .card-icon{font-size:32px!important;filter:drop-shadow(0 0 12px rgba(60,225,255,.6))}
+.sd-globe-card h3{font-size:15px!important;margin:0!important;color:#fff!important}
 .sd-globe-card .sd-threat-card-note{font-size:10px}
-.sd-globe-core{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateZ(-28px);width:190px;height:190px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#e9fbff;background:radial-gradient(circle at 35% 30%,rgba(76,221,255,.42),rgba(16,34,83,.88) 48%,rgba(7,10,31,.98) 74%);border:1px solid rgba(100,228,255,.65);box-shadow:0 0 55px rgba(0,205,255,.28),inset 0 0 35px rgba(100,100,255,.2);backface-visibility:hidden}
-.sd-globe-core:before,.sd-globe-core:after{content:"";position:absolute;inset:-22px;border:1px solid rgba(78,221,255,.3);border-radius:50%;transform:rotateX(68deg)}
-.sd-globe-core:after{inset:-36px;transform:rotateY(68deg);border-color:rgba(153,108,255,.35)}
+.sd-globe-core{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateZ(-8px);width:clamp(145px,17vw,190px);height:clamp(145px,17vw,190px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#e9fbff;background:radial-gradient(circle at 35% 28%,rgba(76,221,255,.35),rgba(16,34,83,.7) 48%,rgba(7,10,31,.92) 74%);border:1px solid rgba(100,228,255,.55);box-shadow:0 0 65px rgba(0,205,255,.35),inset 0 0 35px rgba(100,100,255,.22);backface-visibility:hidden;pointer-events:none}
+.sd-globe-core:before,.sd-globe-core:after{content:"";position:absolute;inset:-22px;border:1px solid rgba(78,221,255,.34);border-radius:50%;transform:rotateX(68deg)}
+.sd-globe-core:after{inset:-37px;transform:rotateY(68deg);border-color:rgba(153,108,255,.38)}
 .sd-globe-core span{font-size:30px;color:#75efff;text-shadow:0 0 22px #00dfff}
 .sd-globe-core strong{font-size:20px;letter-spacing:1px}
 .sd-globe-core small{font-size:9px;letter-spacing:2px;color:#9dbce2}
-.sd-globe-wire{position:absolute;left:0;top:0;width:calc(var(--globe-radius)*2);height:calc(var(--globe-radius)*2);margin:calc(var(--globe-radius)*-1);border:1px solid rgba(58,211,255,.2);border-radius:50%;transform-style:preserve-3d;pointer-events:none}
-.sd-wire-one{transform:rotateY(0deg)}
-.sd-wire-two{transform:rotateY(60deg)}
-.sd-wire-three{transform:rotateX(65deg);border-color:rgba(159,112,255,.25)}
-.sd-globe-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
-.sd-globe-controls button{border:1px solid rgba(94,223,255,.38);border-radius:12px;padding:10px 15px;background:rgba(8,24,55,.82);color:#e9faff;font:600 12px Tahoma,sans-serif;cursor:pointer}
+.sd-globe-controls{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sd-globe-controls button{border:1px solid rgba(94,223,255,.42);border-radius:12px;padding:10px 15px;background:rgba(8,24,55,.9);color:#e9faff;font:600 12px Tahoma,sans-serif;cursor:pointer}
 .sd-globe-controls button:hover{background:rgba(0,177,220,.24);border-color:#66edff}
 .sd-globe-live{font-size:11px;color:#75efc4}
-.sd-globe-live:first-letter{color:#36e6a1}
-@media(max-width:650px){.sd-globe-stage{--globe-radius:205px;padding-inline:0}.sd-globe-scene{height:470px;min-height:470px;perspective:900px}.sd-globe-card{width:150px!important;min-height:122px;padding:14px 10px!important;border-radius:16px!important}.sd-globe-card .card-icon{font-size:28px!important}.sd-globe-card h3{font-size:14px!important}.sd-globe-core{width:140px;height:140px}.sd-globe-core strong{font-size:16px}.sd-globe-controls button{padding:9px 11px}}
+#dashboard{position:relative;isolation:isolate}
+#dashboard>.section-title{position:relative;z-index:3}
+@media(max-width:650px){.sd-globe-stage{--globe-radius:205px;padding-inline:0}.sd-globe-scene{height:590px;min-height:590px;perspective:1000px;border-radius:18px}.sd-globe-card{width:142px!important;min-height:116px;padding:12px 8px!important;border-radius:16px!important}.sd-globe-card .card-icon{font-size:27px!important}.sd-globe-card h3{font-size:13px!important}.sd-globe-core{width:135px;height:135px}.sd-globe-core strong{font-size:16px}.sd-globe-controls button{padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){.sd-globe-card{transition:none}}
