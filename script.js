@@ -862,6 +862,57 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+
+
+    /* =========================================
+       20. LIVING BACKGROUND + SCROLL PROGRESS
+    ========================================= */
+    if (!document.querySelector(".sd-particle-field")) {
+        const field = document.createElement("div");
+        field.className = "sd-particle-field";
+        field.setAttribute("aria-hidden", "true");
+        const particleCount = window.matchMedia("(max-width: 767px)").matches ? 18 : 34;
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement("i");
+            particle.className = "sd-particle";
+            particle.style.setProperty("--px", (Math.random() * 100).toFixed(2) + "%");
+            particle.style.setProperty("--py", (Math.random() * 100).toFixed(2) + "%");
+            particle.style.setProperty("--ps", (2 + Math.random() * 3).toFixed(1) + "px");
+            particle.style.setProperty("--pd", (9 + Math.random() * 12).toFixed(1) + "s");
+            particle.style.setProperty("--delay", (-Math.random() * 18).toFixed(1) + "s");
+            particle.style.setProperty("--drift", ((Math.random() - .5) * 90).toFixed(1) + "px");
+            particle.style.setProperty("--po", (.25 + Math.random() * .55).toFixed(2));
+            field.appendChild(particle);
+        }
+        document.body.prepend(field);
+    }
+
+    let scrollProgress = document.querySelector(".sd-scroll-progress");
+    if (!scrollProgress) {
+        scrollProgress = document.createElement("div");
+        scrollProgress.className = "sd-scroll-progress";
+        scrollProgress.setAttribute("aria-hidden", "true");
+        scrollProgress.innerHTML = "<span></span>";
+        document.body.appendChild(scrollProgress);
+    }
+    const progressBar = scrollProgress.querySelector("span");
+    let scrollTicking = false;
+    function updateScrollEffects() {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+        if (progressBar) progressBar.style.width = Math.min(100, Math.max(0, percent)) + "%";
+        const topButton = document.getElementById("back-to-top");
+        if (topButton) topButton.classList.toggle("sd-visible", window.scrollY > 350);
+        scrollTicking = false;
+    }
+    window.addEventListener("scroll", function () {
+        if (!scrollTicking) {
+            window.requestAnimationFrame(updateScrollEffects);
+            scrollTicking = true;
+        }
+    }, { passive: true });
+    updateScrollEffects();
+
     console.log(
         "SanaDemo Advanced System Loaded Successfully 🚀"
     );
