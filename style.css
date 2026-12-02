@@ -5764,3 +5764,19 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(prefers-reduced-motion:reduce){
  .home-page .sd-home-icon-link,.home-page .sd-home-icon-link .sd-tool-icon{transition:none!important}
 }
+
+
+/* Real vector icons for the homepage tool dock */
+.home-page .sd-home-icon-link .sd-real-icon{
+ display:block;width:clamp(35px,4vw,48px);height:clamp(35px,4vw,48px);
+ overflow:visible;stroke:currentColor;fill:none;
+ filter:drop-shadow(0 0 9px currentColor);
+ transition:transform .25s ease,filter .25s ease;
+}
+.home-page .sd-home-icon-link:hover .sd-real-icon,
+.home-page .sd-home-icon-link:focus-visible .sd-real-icon{
+ transform:scale(1.13);filter:drop-shadow(0 0 15px currentColor);
+}
+@media(max-width:420px){
+ .home-page .sd-home-icon-link .sd-real-icon{width:34px;height:34px}
+}
