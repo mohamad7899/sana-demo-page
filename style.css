@@ -5867,3 +5867,45 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(max-width:600px){
  .home-page .sd-home-nav .sd-brand-mark{width:40px;height:40px;margin-inline-end:6px}
 }
+
+
+/* Labels beneath the homepage tool icons */
+.home-page .sd-home-icon-link{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  height:128px;
+  overflow:visible;
+}
+.home-page .sd-home-icon-link::after{
+  content:attr(data-label);
+  display:block;
+  color:#e8d5ad;
+  font-family:Tahoma,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.5;
+  white-space:nowrap;
+  text-shadow:0 0 10px rgba(232,196,125,.18);
+  opacity:.9;
+  transform:translateY(0);
+  transition:color .22s ease,opacity .22s ease,text-shadow .22s ease;
+}
+.home-page .sd-home-icon-link:hover::after,
+.home-page .sd-home-icon-link:focus-visible::after{
+  color:#fff0c5;
+  opacity:1;
+  text-shadow:0 0 12px rgba(232,196,125,.55);
+}
+.home-page .sd-home-clock-icon{height:128px}
+@media(max-width:850px){
+  .home-page .sd-home-icon-link{height:118px}
+  .home-page .sd-home-icon-link::after{font-size:11px}
+}
+@media(max-width:420px){
+  .home-page .sd-home-icon-dock{row-gap:12px}
+  .home-page .sd-home-icon-link{height:104px;width:78px}
+  .home-page .sd-home-icon-link::after{font-size:10px}
+}
