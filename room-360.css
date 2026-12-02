@@ -437,3 +437,50 @@ body.sd-spherical-active main{width:100%!important;max-width:none!important;marg
 @media(max-width:700px){
  .sd-universe-viewport{min-height:76svh!important}
 }
+
+
+/* Critical layout recovery: true viewport stage and front-facing dashboard */
+html,body{min-height:100%!important}
+body.sd-spherical-active{overflow:hidden!important}
+body.sd-spherical-active main{
+ width:100vw!important;max-width:none!important;
+ margin:0!important;padding:0!important;
+}
+.sd-universe{
+ position:relative!important;display:block!important;
+ width:100vw!important;height:100svh!important;min-height:100svh!important;
+ max-height:100svh!important;margin:0!important;
+ margin-left:calc(50% - 50vw)!important;
+ overflow:hidden!important;isolation:isolate!important;
+}
+.sd-universe-viewport{
+ position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ display:block!important;perspective:1500px!important;
+ perspective-origin:50% 50%!important;overflow:hidden!important;
+}
+.sd-universe-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important}
+.sd-universe-world{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:2px!important;height:2px!important;
+ transform-style:preserve-3d!important;will-change:transform!important;
+}
+.sd-universe-panels{position:absolute!important;inset:0!important;transform-style:preserve-3d!important}
+.sd-world-panel{
+ position:absolute!important;left:0!important;top:0!important;
+ backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
+}
+.sd-world-panel-dashboard{
+ width:min(88vw,1060px)!important;max-height:calc(100svh - 190px)!important;
+ overflow-y:auto!important;transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard .dashboard-section{display:block!important;visibility:visible!important;opacity:1!important}
+.sd-world-panel-dashboard .dashboard-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.sd-universe-hud{top:22px!important}
+.sd-universe-controls{bottom:18px!important}
+@media(max-width:700px){
+ .sd-universe{height:100svh!important;min-height:100svh!important}
+ .sd-world-panel-dashboard{width:92vw!important;max-height:calc(100svh - 150px)!important}
+ .sd-world-panel-dashboard .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .sd-universe-hud{top:66px!important}
+}
