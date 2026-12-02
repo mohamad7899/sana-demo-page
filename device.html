@@ -691,43 +691,6 @@
         </section>
 
 
-        <!-- EXPLICIT, GRANULAR DEVICE CONSENT -->
-        <section class="consent-center" aria-labelledby="consent-title">
-            <h2 id="consent-title">🔐 درخواست دسترسی با اجازه صاحب دستگاه</h2>
-            <p class="consent-intro">موارد دلخواهت را انتخاب کن. برای SMS رضایت جداگانه گرفته می‌شود؛ ثبت درخواست در این سایت به معنی مجوز اندروید یا دسترسی به اطلاعات خصوصی نیست.</p>
-            <form id="device-consent-form">
-                <div class="consent-options">
-                    <label class="consent-option">
-                        <strong><input type="checkbox" name="scope" value="گالری: انتخاب دستی فایل توسط صاحب دستگاه"> 🖼️ گالری</strong>
-                        <small>فقط فایل‌هایی که خودت از پنجره انتخاب فایل برمی‌گزینی. هیچ عکس یا ویدیویی خودکار خوانده یا ارسال نمی‌شود.</small>
-                    </label>
-                    <label class="consent-option">
-                        <strong><input type="checkbox" name="scope" value="SMS: رضایت برای ثبت درخواست قابلیت؛ بدون دسترسی یا خواندن پیامک"> 💬 پیامک (SMS)</strong>
-                        <small>با انتخاب این گزینه، فقط درخواست SMS ثبت می‌شود. این انتخاب مجوز اندروید نیست و هیچ نام فرستنده، شماره یا متن پیامکی خوانده یا ارسال نمی‌شود.</small>
-                    </label>
-                    <label id="sms-specific-consent-row" class="consent-agree" hidden>
-                        <input id="sms-specific-consent" type="checkbox">
-                        <span>رضایت جداگانه می‌دهم که فقط درخواست قابلیت SMS در پنل ثبت شود؛ می‌دانم این رضایت، مجوز خواندن پیامک‌های گوشی نیست و هیچ پیامکی ارسال نمی‌شود.</span>
-                    </label>
-                    <label class="consent-option">
-                        <strong><input type="checkbox" name="scope" value="تلگرام: درخواست اتصال رسمی؛ بدون دسترسی به پیام خصوصی"> ✈️ تلگرام</strong>
-                        <small>فعلاً فقط درخواست اتصال رسمی ثبت می‌شود؛ پیام‌های خصوصی، نشست حساب یا رمز تلگرام در دسترس سایت قرار نمی‌گیرد.</small>
-                    </label>
-                </div>
-                <div class="consent-file-row">
-                    <strong>انتخاب اختیاری فایل از گالری (فقط روی همین دستگاه):</strong>
-                    <input id="consent-gallery-files" type="file" accept="image/*,video/*" multiple>
-                    <span id="consent-gallery-count">هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.</span>
-                </div>
-                <label class="consent-agree">
-                    <input id="device-consent-agree" type="checkbox" required>
-                    <span>متن بالا را خواندم و موافقم فقط موارد انتخاب‌شده به‌عنوان «درخواست اتصال» در پنل SanaDemo ثبت شوند. می‌دانم این ثبت درخواست به معنی فعال‌شدن دسترسی به پیامک یا تلگرام نیست.</span>
-                </label>
-                <button class="consent-submit" id="device-consent-submit" type="submit">ثبت یک‌باره همه انتخاب‌ها</button>
-                <div id="device-consent-feedback" class="consent-feedback" role="status" aria-live="polite"></div>
-            </form>
-        </section>
-
         <!-- STATUS -->
         <div class="device-status">
             <div class="status-pill">
@@ -1957,90 +1920,7 @@
 
 
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-    (() => {
-        "use strict";
-        const form = document.getElementById("device-consent-form");
-        if (!form) return;
-        const feedback = document.getElementById("device-consent-feedback");
-        const submit = document.getElementById("device-consent-submit");
-        const galleryInput = document.getElementById("consent-gallery-files");
-        const galleryCount = document.getElementById("consent-gallery-count");
-        const SUPABASE_URL = "https://qtuhpiybzgaepdndjlvf.supabase.co";
-        const SUPABASE_PUBLIC_KEY = "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
 
-        galleryInput.addEventListener("change", () => {
-            const count = galleryInput.files ? galleryInput.files.length : 0;
-            galleryCount.textContent = count
-                ? count + " فایل فقط در همین صفحه انتخاب شده؛ هنوز هیچ فایلی ارسال نشده است."
-                : "هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.";
-        });
-
-        const smsScope = form.querySelector('input[name="scope"][value^="SMS:"]');
-        const smsConsentRow = document.getElementById("sms-specific-consent-row");
-        const smsConsent = document.getElementById("sms-specific-consent");
-
-        smsScope.addEventListener("change", () => {
-            smsConsentRow.hidden = !smsScope.checked;
-            smsConsent.required = smsScope.checked;
-            if (!smsScope.checked) smsConsent.checked = false;
-        });
-
-        function showFeedback(message, type) {
-            feedback.textContent = message;
-            feedback.className = "consent-feedback show " + type;
-        }
-
-        form.addEventListener("submit", async event => {
-            event.preventDefault();
-            const selected = Array.from(form.querySelectorAll('input[name="scope"]:checked'));
-            const scopes = selected.map(item => item.value);
-            if (!scopes.length) {
-                showFeedback("ابتدا حداقل یکی از موارد گالری، SMS یا تلگرام را انتخاب کن.", "err");
-                return;
-            }
-            if (!document.getElementById("device-consent-agree").checked) {
-                showFeedback("برای ثبت درخواست، تأیید آگاهانه لازم است.", "err");
-                return;
-            }
-            if (smsScope.checked && !smsConsent.checked) {
-                showFeedback("برای ثبت درخواست SMS، رضایت جداگانه آن را هم تأیید کن.", "err");
-                return;
-            }
-
-            const ua = navigator.userAgent || "";
-            const browser = /Edg\//i.test(ua) ? "Edge" : /Firefox\//i.test(ua) ? "Firefox" : /Chrome\//i.test(ua) ? "Chrome" : /Safari\//i.test(ua) ? "Safari" : "مرورگر نامشخص";
-            const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "macOS" : "سیستم‌عامل نامشخص";
-            const request = {
-                device_label: /Android/i.test(ua) ? "دستگاه اندرویدی بازدیدکننده" : /iPhone|iPad|iPod/i.test(ua) ? "دستگاه Apple بازدیدکننده" : "دستگاه بازدیدکننده",
-                browser_name: browser,
-                os_name: os,
-                screen_size: String(screen.width) + " × " + String(screen.height),
-                requested_scopes: scopes,
-                consent: true,
-                status: "pending"
-            };
-
-            submit.disabled = true;
-            submit.textContent = "در حال ثبت درخواست...";
-            try {
-                const { error } = await client.from("device_access_requests").insert(request);
-                if (error) throw error;
-                showFeedback("درخواست با موفقیت ثبت شد. رضایت SMS فقط به‌عنوان درخواست ثبت شده و هیچ پیامک یا فایل خصوصی خوانده یا ارسال نشده است.", "ok");
-                form.reset();
-                galleryCount.textContent = "هنوز فایلی انتخاب نشده است. انتخاب فایل به‌تنهایی آن را آپلود نمی‌کند.";
-            } catch (error) {
-                console.error("SanaDemo consent request:", error);
-                showFeedback("ثبت درخواست انجام نشد. اگر جدول device_access_requests را در Supabase راه‌اندازی نکرده‌ای، ابتدا فایل SQL موجود در مخزن پنل را اجرا کن.", "err");
-            } finally {
-                submit.disabled = false;
-                submit.textContent = "ثبت یک‌باره همه انتخاب‌ها";
-            }
-        });
-    })();
-    </script>
 
 </body>
 </html>
