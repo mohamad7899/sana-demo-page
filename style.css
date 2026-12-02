@@ -4560,3 +4560,48 @@ button:hover,.btn:hover{
 .sd-luxury-intro__mark i{position:absolute;top:15%;right:19%;width:9px;height:9px;border-radius:50%;background:#f8fafc;box-shadow:0 0 18px 5px rgba(226,232,240,.3)}
 @media(max-width:650px){.sd-luxury-intro{width:calc(100% - 28px);min-height:0;margin:22px auto;padding:24px 20px;border-radius:23px}.sd-luxury-intro__mark{flex-basis:82px;width:82px}.sd-luxury-intro__eyebrow{font-size:8px;letter-spacing:1.8px}.sd-luxury-intro__action{margin-top:16px}}
 @media(prefers-reduced-motion:reduce){.sd-luxury-intro__action{transition:none}}
+
+
+/* Crystal Glass + Liquid 3D — refined non-space home hero */
+.sd-crystal-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  width:min(1180px,calc(100% - 40px));min-height:300px;
+  margin:34px auto 30px;padding:clamp(30px,5.4vw,62px);
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  border:1px solid rgba(225,235,247,.27);border-radius:30px;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.105),rgba(164,184,208,.045) 43%,rgba(255,255,255,.075)),
+    linear-gradient(145deg,rgba(24,31,42,.92),rgba(10,14,21,.94));
+  -webkit-backdrop-filter:blur(34px) saturate(155%);backdrop-filter:blur(34px) saturate(155%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -30px 65px rgba(0,0,0,.2),0 26px 65px rgba(0,0,0,.34);
+}
+.sd-crystal-hero:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 8%,rgba(230,240,255,.07) 43%,transparent 68%);
+}
+.sd-crystal-hero__copy{position:relative;z-index:2;max-width:690px}
+.sd-crystal-hero__eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;color:#b9c7d8;font-size:10px;font-weight:800;letter-spacing:2.2px}
+.sd-crystal-hero__eyebrow i{width:5px;height:5px;border-radius:50%;background:#dcecff;box-shadow:0 0 12px rgba(220,236,255,.8)}
+.sd-crystal-hero h1{max-width:690px;margin:0 0 14px;color:#f4f7fb;font-size:clamp(27px,4.2vw,46px);font-weight:850;line-height:1.55;letter-spacing:-.8px}
+.sd-crystal-hero h1 span{color:#c8d9ec;text-shadow:0 0 24px rgba(190,218,245,.2)}
+.sd-crystal-hero p{max-width:570px;margin:0;color:rgba(218,229,242,.76);font-size:clamp(13px,1.5vw,15px);line-height:2.1}
+.sd-crystal-hero__button{display:inline-flex;align-items:center;gap:15px;margin-top:24px;padding:12px 20px;border:1px solid rgba(220,235,250,.34);border-radius:14px;background:linear-gradient(135deg,rgba(230,241,255,.19),rgba(170,195,222,.07));color:#f4f8ff;text-decoration:none;font-size:12px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 28px rgba(0,0,0,.18);transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+.sd-crystal-hero__button:hover{transform:translateY(-3px);background:rgba(218,235,255,.2);box-shadow:0 15px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+.sd-liquid-art{position:relative;flex:0 0 clamp(180px,27vw,330px);height:230px;perspective:900px;transform:rotate(-7deg);filter:drop-shadow(0 28px 25px rgba(0,0,0,.34))}
+.sd-liquid-art__ribbon{position:absolute;inset:12% 8%;border:1px solid rgba(240,248,255,.55);border-radius:38% 62% 56% 44% / 44% 36% 64% 56%;background:linear-gradient(135deg,rgba(246,251,255,.52),rgba(174,202,229,.16) 34%,rgba(93,123,157,.12) 57%,rgba(236,246,255,.35));box-shadow:inset 12px 10px 25px rgba(255,255,255,.28),inset -15px -18px 32px rgba(3,10,20,.35),0 0 35px rgba(196,222,248,.13);transform:rotateX(58deg) rotateZ(-24deg) scaleY(1.12);animation:sdLiquidFloat 7s ease-in-out infinite}
+.sd-liquid-art__fold{position:absolute;inset:23% 18%;border:1px solid rgba(245,250,255,.62);border-radius:64% 36% 42% 58% / 37% 62% 38% 63%;background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(179,207,234,.12) 42%,rgba(75,103,137,.28) 72%,rgba(239,248,255,.3));box-shadow:inset 8px 8px 18px rgba(255,255,255,.3),inset -10px -12px 24px rgba(0,0,0,.3);transform:rotateY(-32deg) rotateX(24deg) rotateZ(26deg);animation:sdLiquidFold 8s ease-in-out infinite}
+.sd-liquid-art__shine{position:absolute;left:24%;top:18%;width:38%;height:12%;border-radius:50%;background:rgba(255,255,255,.56);filter:blur(13px);transform:rotate(-28deg);pointer-events:none}
+@keyframes sdLiquidFloat{0%,100%{transform:rotateX(58deg) rotateZ(-24deg) scaleY(1.12) translateY(0)}50%{transform:rotateX(53deg) rotateZ(-18deg) scaleY(1.12) translateY(-9px)}}
+@keyframes sdLiquidFold{0%,100%{transform:rotateY(-32deg) rotateX(24deg) rotateZ(26deg)}50%{transform:rotateY(-24deg) rotateX(30deg) rotateZ(19deg) translateY(-5px)}}
+@media(max-width:700px){
+ .sd-crystal-hero{width:calc(100% - 28px);min-height:0;margin:22px auto;padding:26px 21px;border-radius:24px}
+ .sd-liquid-art{flex-basis:100px;width:100px;height:130px;margin-inline-start:-8px;opacity:.82}
+ .sd-liquid-art__ribbon{inset:15% 2%}
+ .sd-liquid-art__fold{inset:27% 14%}
+ .sd-crystal-hero__eyebrow{font-size:8px;letter-spacing:1.3px}
+ .sd-crystal-hero h1{font-size:clamp(23px,6vw,31px)}
+ .sd-crystal-hero p{font-size:12px}
+ .sd-crystal-hero__button{margin-top:17px}
+}
+@media(max-width:430px){.sd-crystal-hero{gap:4px}.sd-liquid-art{flex-basis:78px;width:78px;height:110px;margin-inline-start:-14px}}
+@media(prefers-reduced-motion:reduce){.sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none}}
