@@ -5829,3 +5829,20 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(prefers-reduced-motion:reduce){
  .home-page .sd-home-icon-link .sd-real-icon{animation:none!important;will-change:auto}
 }
+
+
+/* Larger homepage 3D tool icons */
+.home-page .sd-home-icon-link{
+ width:112px;height:112px;
+}
+.home-page .sd-home-icon-link .sd-real-icon{
+ width:clamp(68px,7vw,82px);height:clamp(68px,7vw,82px);
+}
+@media(max-width:850px){
+ .home-page .sd-home-icon-link{width:100px;height:100px}
+ .home-page .sd-home-icon-link .sd-real-icon{width:72px;height:72px}
+}
+@media(max-width:420px){
+ .home-page .sd-home-icon-link{width:78px;height:78px}
+ .home-page .sd-home-icon-link .sd-real-icon{width:58px;height:58px}
+}
