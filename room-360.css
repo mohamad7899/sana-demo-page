@@ -1,24 +1,29 @@
-/* SanaDemo immersive 360 room */
-#sd-room-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-body.sd-room-enabled{background:transparent!important}
-body.sd-room-enabled>.background-effects{opacity:.28}
-body.sd-room-enabled>header,
-body.sd-room-enabled>main,
-body.sd-room-enabled>footer{position:relative;z-index:2}
-body.sd-room-enabled>.background-effects{z-index:1}
-body.sd-room-enabled>header.navbar{background:rgba(4,8,24,.66)!important}
-body.sd-room-enabled main{isolation:isolate}
-body.sd-room-enabled .hero-section,
-body.sd-room-enabled .sd-speedtest-card,
-body.sd-room-enabled .dashboard-card{backdrop-filter:blur(14px) saturate(135%)}
-#sd-room-hud{position:fixed;z-index:1200;left:18px;bottom:18px;display:flex;align-items:center;gap:9px;padding:9px;border:1px solid rgba(104,231,255,.3);border-radius:16px;background:rgba(4,10,29,.82);box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 24px rgba(0,210,255,.12);backdrop-filter:blur(16px);direction:rtl;color:#eafaff;font:600 12px Tahoma,sans-serif}
-#sd-room-hud button{border:1px solid rgba(105,230,255,.38);border-radius:11px;padding:10px 13px;background:linear-gradient(110deg,rgba(0,214,242,.2),rgba(126,83,255,.24));color:#eafaff;font:700 12px Tahoma,sans-serif;cursor:pointer}
-#sd-room-hud button[aria-pressed=true]{background:linear-gradient(110deg,#00cfe8,#8a6aff);color:#071329}
-#sd-room-hud .sd-room-hint{max-width:175px;color:#a9c7e6;line-height:1.7}
-#sd-room-status{position:fixed;z-index:1199;left:18px;bottom:82px;padding:8px 11px;border:1px solid rgba(104,231,255,.2);border-radius:10px;background:rgba(4,10,29,.75);color:#aeefff;font:11px Tahoma,sans-serif;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s;pointer-events:none}
-#sd-room-status.is-visible{opacity:1;transform:translateY(0)}
-body.sd-room-rotate-mode{cursor:grab;user-select:none}
-body.sd-room-rotate-mode.sd-room-dragging{cursor:grabbing}
-body.sd-room-rotate-mode main{touch-action:none}
-@media(max-width:600px){#sd-room-hud{left:10px;bottom:10px;right:10px;justify-content:space-between}#sd-room-hud .sd-room-hint{max-width:145px;font-size:10px}#sd-room-status{left:10px;bottom:76px}}
-@media(prefers-reduced-motion:reduce){#sd-room-status{transition:none}}
+/* Live 3D card globe — real DOM cards, not a screenshot texture */
+.sd-globe-stage{--globe-radius:315px;position:relative;width:min(100%,1050px);margin:28px auto 44px;padding:8px 12px 22px;text-align:center;isolation:isolate}
+.sd-globe-instructions{color:#b8d9f4;font-size:13px;line-height:1.9;margin:0 auto 8px}
+.sd-globe-scene{height:clamp(430px,58vw,650px);min-height:430px;position:relative;display:grid;place-items:center;perspective:1250px;perspective-origin:50% 48%;overflow:hidden;touch-action:pan-y;outline:none;cursor:grab}
+.sd-globe-scene.is-dragging{cursor:grabbing;touch-action:none}
+.sd-globe-shell{width:2px;height:2px;position:relative;transform-style:preserve-3d;will-change:transform}
+.sd-globe-cards{position:absolute;inset:0;transform-style:preserve-3d}
+.sd-globe-card{position:absolute!important;left:0;top:0;width:clamp(150px,19vw,215px)!important;min-height:145px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:20px 14px!important;border:1px solid rgba(91,230,255,.62)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(7,23,54,.96),rgba(32,20,73,.94))!important;box-shadow:0 0 22px rgba(0,213,255,.19),inset 0 0 25px rgba(64,130,255,.1),0 15px 35px rgba(0,0,0,.32)!important;color:#f4fbff!important;text-decoration:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.sd-globe-card:hover,.sd-globe-card:focus-visible{border-color:#fff!important;box-shadow:0 0 32px rgba(0,225,255,.48),inset 0 0 28px rgba(70,145,255,.18)!important;outline:none}
+.sd-globe-card .card-icon{font-size:34px!important;filter:drop-shadow(0 0 12px rgba(60,225,255,.55))}
+.sd-globe-card h3{font-size:16px!important;margin:0!important;color:#fff!important}
+.sd-globe-card .sd-threat-card-note{font-size:10px}
+.sd-globe-core{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateZ(-28px);width:190px;height:190px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#e9fbff;background:radial-gradient(circle at 35% 30%,rgba(76,221,255,.42),rgba(16,34,83,.88) 48%,rgba(7,10,31,.98) 74%);border:1px solid rgba(100,228,255,.65);box-shadow:0 0 55px rgba(0,205,255,.28),inset 0 0 35px rgba(100,100,255,.2);backface-visibility:hidden}
+.sd-globe-core:before,.sd-globe-core:after{content:"";position:absolute;inset:-22px;border:1px solid rgba(78,221,255,.3);border-radius:50%;transform:rotateX(68deg)}
+.sd-globe-core:after{inset:-36px;transform:rotateY(68deg);border-color:rgba(153,108,255,.35)}
+.sd-globe-core span{font-size:30px;color:#75efff;text-shadow:0 0 22px #00dfff}
+.sd-globe-core strong{font-size:20px;letter-spacing:1px}
+.sd-globe-core small{font-size:9px;letter-spacing:2px;color:#9dbce2}
+.sd-globe-wire{position:absolute;left:0;top:0;width:calc(var(--globe-radius)*2);height:calc(var(--globe-radius)*2);margin:calc(var(--globe-radius)*-1);border:1px solid rgba(58,211,255,.2);border-radius:50%;transform-style:preserve-3d;pointer-events:none}
+.sd-wire-one{transform:rotateY(0deg)}
+.sd-wire-two{transform:rotateY(60deg)}
+.sd-wire-three{transform:rotateX(65deg);border-color:rgba(159,112,255,.25)}
+.sd-globe-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.sd-globe-controls button{border:1px solid rgba(94,223,255,.38);border-radius:12px;padding:10px 15px;background:rgba(8,24,55,.82);color:#e9faff;font:600 12px Tahoma,sans-serif;cursor:pointer}
+.sd-globe-controls button:hover{background:rgba(0,177,220,.24);border-color:#66edff}
+.sd-globe-live{font-size:11px;color:#75efc4}
+.sd-globe-live:first-letter{color:#36e6a1}
+@media(max-width:650px){.sd-globe-stage{--globe-radius:205px;padding-inline:0}.sd-globe-scene{height:470px;min-height:470px;perspective:900px}.sd-globe-card{width:150px!important;min-height:122px;padding:14px 10px!important;border-radius:16px!important}.sd-globe-card .card-icon{font-size:28px!important}.sd-globe-card h3{font-size:14px!important}.sd-globe-core{width:140px;height:140px}.sd-globe-core strong{font-size:16px}.sd-globe-controls button{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.sd-globe-card{transition:none}}
