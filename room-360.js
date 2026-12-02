@@ -69,8 +69,21 @@ function init3D(){
    planet.add(new T.Mesh(new T.SphereGeometry(524,56,42),new T.MeshBasicMaterial({color:0x14dfff,wireframe:true,transparent:true,opacity:.2})));
    planet.add(new T.Mesh(new T.SphereGeometry(545,64,48),new T.MeshBasicMaterial({color:0x258cff,transparent:true,opacity:.065,side:T.BackSide})));
    for(let i=0;i<5;i++){const ring=new T.Mesh(new T.TorusGeometry(620+i*30,1.5,8,200),new T.MeshBasicMaterial({color:i%2?0x8866ff:0x20dfff,transparent:true,opacity:.36}));ring.rotation.x=.38+i*.31;ring.rotation.y=i*.62;planet.add(ring);}
-   const starGeo=new T.BufferGeometry(),pts=[];for(let i=0;i<1800;i++)pts.push((Math.random()-.5)*2500,(Math.random()-.5)*1700,(Math.random()-.5)*1800-300);
-   starGeo.setAttribute("position",new T.Float32BufferAttribute(pts,3));scene.add(new T.Points(starGeo,new T.PointsMaterial({color:0xa8eeff,size:1.8,transparent:true,opacity:.75})));
+   const starGeo=new T.BufferGeometry(),pts=[];
+   for(let i=0;i<2400;i++)pts.push((Math.random()-.5)*3000,(Math.random()-.5)*2100,(Math.random()-.5)*2200-300);
+   starGeo.setAttribute("position",new T.Float32BufferAttribute(pts,3));
+   const starField=new T.Points(starGeo,new T.PointsMaterial({color:0xb8efff,size:1.65,transparent:true,opacity:.78, sizeAttenuation:true}));
+   scene.add(starField);
+   const dustGeo=new T.BufferGeometry(),dust=[];
+   for(let i=0;i<850;i++)dust.push((Math.random()-.5)*1850,(Math.random()-.5)*1250,(Math.random()-.5)*1200-180);
+   dustGeo.setAttribute("position",new T.Float32BufferAttribute(dust,3));
+   const dustField=new T.Points(dustGeo,new T.PointsMaterial({color:0x55cfff,size:2.8,transparent:true,opacity:.34,sizeAttenuation:true}));
+   scene.add(dustField);
+   const orbitGroup=new T.Group();scene.add(orbitGroup);
+   for(let i=0;i<3;i++){
+    const orbit=new T.Mesh(new T.TorusGeometry(700+i*42,1.3,8,220),new T.MeshBasicMaterial({color:i===1?0x9b70ff:0x20dfff,transparent:true,opacity:.22}));
+    orbit.rotation.x=.45+i*.38;orbit.rotation.y=.35+i*.72;orbitGroup.add(orbit);
+   }
    scene.add(new T.AmbientLight(0x789bff,1.5));
    const l=new T.PointLight(0x1be4ff,1700);l.position.set(700,400,650);scene.add(l);
    const v=new T.PointLight(0x7655ff,1000);v.position.set(-700,-300,-500);scene.add(v);
@@ -84,7 +97,16 @@ function frame(now){
  const dt=Math.min((now-last)/1000,.04);last=now;
  if(!drag){if(auto)targetYaw+=dt*.075;else targetYaw+=vx*dt*60;targetPitch=clamp(targetPitch+vy*dt*60,-1.48,1.48);vx*=Math.pow(.94,dt*60);vy*=Math.pow(.94,dt*60);}
  yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);applyRotation();
- if(renderer&&scene&&camera){planet.rotation.y=yaw*.22;planet.rotation.x=pitch*.22;renderer.render(scene,camera);}
+ if(renderer&&scene&&camera){
+  planet.rotation.y=yaw*.22+now*.000025;planet.rotation.x=pitch*.22;
+  if(scene.children.length>0){
+   const dustNode=scene.children.find(o=>o.isPoints&&o.material&&o.material.size>2);
+   if(dustNode)dustNode.rotation.y=now*.000012;
+   const orbitNode=scene.children.find(o=>o.isGroup);
+   if(orbitNode){orbitNode.rotation.y=now*.000035;orbitNode.rotation.x=.18+Math.sin(now*.00018)*.08;}
+  }
+  renderer.render(scene,camera);
+ }
  raf=requestAnimationFrame(frame);
 }
 function down(e){if(e.target.closest("a,button,input,textarea,select"))return;drag=true;lastX=e.clientX;lastY=e.clientY;lastT=performance.now();viewport.classList.add("dragging");viewport.setPointerCapture?.(e.pointerId);}
