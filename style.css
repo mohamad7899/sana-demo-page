@@ -3083,3 +3083,56 @@ footer,.footer{
     transition:none!important;
   }
 }
+
+
+/* SanaDemo 2.1 — living atmosphere, navigation polish and responsive motion */
+body{isolation:isolate}
+.sd-particle-field{
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  contain:strict;opacity:.72;
+}
+.sd-particle{
+  position:absolute;left:var(--px);top:var(--py);width:var(--ps);height:var(--ps);
+  border-radius:50%;background:rgba(115,226,255,.9);
+  box-shadow:0 0 9px rgba(0,218,255,.7),0 0 22px rgba(112,91,255,.28);
+  opacity:0;animation:sdParticleFloat var(--pd) ease-in-out var(--delay) infinite;
+}
+@keyframes sdParticleFloat{
+  0%{transform:translate3d(0,18px,0) scale(.65);opacity:0}
+  18%{opacity:var(--po)}
+  78%{opacity:var(--po)}
+  100%{transform:translate3d(var(--drift),-110px,0) scale(1.25);opacity:0}
+}
+.sd-scroll-progress{
+  position:fixed;z-index:1200;top:0;left:0;width:100%;height:3px;
+  pointer-events:none;background:rgba(255,255,255,.035)
+}
+.sd-scroll-progress span{
+  display:block;width:0;height:100%;transform-origin:left center;
+  background:linear-gradient(90deg,#00e5ff,#7a5cff,#ff4fc8);
+  box-shadow:0 0 12px rgba(0,220,255,.7);transition:width .08s linear
+}
+.navbar{backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+.nav-links a{position:relative;transition:color .25s ease,background .25s ease,transform .25s ease}
+.nav-links a::after{
+  content:"";position:absolute;right:14px;left:14px;bottom:5px;height:2px;
+  border-radius:9px;transform:scaleX(0);transform-origin:center;
+  background:linear-gradient(90deg,#00e5ff,#8b68ff);transition:transform .25s ease
+}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.menu-toggle{transition:transform .25s ease,box-shadow .25s ease}
+.menu-toggle:active{transform:scale(.94)}
+#back-to-top{
+  opacity:0;transform:translateY(12px) scale(.92);
+  transition:opacity .25s ease,transform .25s ease,box-shadow .25s ease!important
+}
+#back-to-top.sd-visible{display:block!important;opacity:1;transform:translateY(0) scale(1)}
+#back-to-top:hover{box-shadow:0 0 24px rgba(0,225,255,.55)!important}
+@media(max-width:767px){
+  .sd-particle-field{opacity:.42}
+  .sd-particle:nth-child(3n){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-particle{display:none!important;animation:none!important}
+  .nav-links a,.menu-toggle,#back-to-top{transition:none!important}
+}
