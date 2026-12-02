@@ -6303,3 +6303,21 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @keyframes sdSanaPanelIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){.sd-sana-assistant{right:12px;bottom:14px}.sd-sana-orb{width:65px;height:65px}.sd-sana-panel{bottom:91px;right:0;width:min(350px,calc(100vw - 24px))}}
 @media(prefers-reduced-motion:reduce){.sd-sana-orb-core,.sd-sana-orb-ring,.sd-sana-panel{animation:none!important;transition:none!important}}
+
+
+/* Sana Voice Guide — visual feedback for icon-name speech */
+.sd-voice-guide{position:fixed;z-index:1190;left:clamp(12px,2.4vw,28px);bottom:clamp(16px,3vh,26px);width:min(245px,calc(100vw - 150px));padding:12px;border:1px solid rgba(75,210,226,.34);border-radius:17px;background:linear-gradient(145deg,rgba(10,25,42,.96),rgba(15,13,35,.96));box-shadow:0 12px 35px rgba(0,0,0,.4),0 0 22px rgba(65,205,220,.1);color:#eaf6fb;direction:rtl;backdrop-filter:blur(14px);font-family:Tahoma,Arial,sans-serif}
+.sd-voice-guide-head{display:flex;align-items:center;gap:10px}
+.sd-voice-guide-head>span:last-child{display:flex;min-width:0;flex-direction:column;gap:4px}
+.sd-voice-guide-head strong{font-size:11px;color:#ffe4ad}
+.sd-voice-guide-head small{font-size:9px;line-height:1.6;color:#9eb8ca}
+.sd-voice-guide-orb{position:relative;display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(235,197,125,.8);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff1c7,#c99a51 22%,#15384b 58%,#07111d 78%);box-shadow:0 0 14px rgba(72,212,225,.35),inset 0 0 9px rgba(255,255,255,.2)}
+.sd-voice-guide-orb i,.sd-voice-guide-orb b{position:absolute;width:24px;height:9px;border:1px solid #62dce8;border-radius:50%;transform:rotate(35deg);opacity:.85}
+.sd-voice-guide-orb b{transform:rotate(-35deg);border-color:#e8c47d}
+.sd-voice-guide-current{margin:10px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.045);color:#fff;font-size:11px;text-align:center;min-height:32px}
+.sd-voice-guide-test{width:100%;padding:7px;border:1px solid rgba(225,190,120,.35);border-radius:10px;background:rgba(225,190,120,.09);color:#f3d9a8;font:inherit;font-size:10px;cursor:pointer}
+.sd-voice-guide-test:hover{background:rgba(65,205,220,.13);border-color:rgba(65,205,220,.55)}
+.sd-voice-guide.is-speaking .sd-voice-guide-orb{animation:sdVoicePulse .55s ease-in-out infinite alternate;box-shadow:0 0 22px rgba(72,212,225,.75)}
+@keyframes sdVoicePulse{to{transform:scale(1.12);filter:brightness(1.3)}}
+@media(max-width:520px){.sd-voice-guide{left:10px;bottom:12px;width:min(205px,calc(100vw - 135px));padding:9px}.sd-voice-guide-current{margin:7px 0}}
+@media(prefers-reduced-motion:reduce){.sd-voice-guide.is-speaking .sd-voice-guide-orb{animation:none}}
