@@ -125,3 +125,13 @@
 @media(prefers-reduced-motion:reduce){
   #dashboard .sd-orbit-grid > .dashboard-card{animation:none!important;transition:none!important}
 }
+
+/* Responsive center core override */
+@media(max-width:760px){
+  #dashboard .sd-orbit-core{
+    position:relative!important;left:auto!important;top:auto!important;
+    transform:none!important;grid-column:1/-1;width:min(78%,320px)!important;
+    min-height:145px!important;margin:0 auto 18px;aspect-ratio:2.1;
+    order:-1;z-index:2!important;
+  }
+}
