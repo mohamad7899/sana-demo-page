@@ -913,6 +913,94 @@ document.addEventListener("DOMContentLoaded", function () {
     }, { passive: true });
     updateScrollEffects();
 
+
+    /* =========================================
+       20. INTERACTIVE 3D GLOBE — DRAG / TOUCH / AUTO ROTATION
+    ========================================= */
+    const globeStage = document.getElementById("sd-globe-stage");
+    const globe = document.getElementById("sd-globe");
+    if (globeStage && globe && !globe.dataset.ready) {
+        globe.dataset.ready = "true";
+        let globeX = -13;
+        let globeY = 0;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let startRotX = globeX;
+        let startRotY = globeY;
+        let dragging = false;
+        let lastMoveTime = 0;
+        let velocityY = 0;
+        const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function paintGlobe() {
+            globe.style.transform = "rotateX(" + globeX + "deg) rotateY(" + globeY + "deg)";
+        }
+        paintGlobe();
+
+        globeStage.addEventListener("pointerdown", function (event) {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            dragging = true;
+            dragStartX = event.clientX;
+            dragStartY = event.clientY;
+            startRotX = globeX;
+            startRotY = globeY;
+            lastMoveTime = performance.now();
+            velocityY = 0;
+            globeStage.classList.add("is-dragging");
+            globeStage.setPointerCapture(event.pointerId);
+        });
+
+        globeStage.addEventListener("pointermove", function (event) {
+            if (!dragging) return;
+            const now = performance.now();
+            const elapsed = Math.max(1, now - lastMoveTime);
+            const deltaX = event.clientX - dragStartX;
+            const deltaY = event.clientY - dragStartY;
+            globeY = startRotY + deltaX * .62;
+            globeX = Math.max(-78, Math.min(78, startRotX - deltaY * .48));
+            velocityY = (event.movementX || 0) * .018 / elapsed * 16;
+            lastMoveTime = now;
+            paintGlobe();
+        });
+
+        function stopGlobeDrag() {
+            dragging = false;
+            globeStage.classList.remove("is-dragging");
+        }
+        globeStage.addEventListener("pointerup", stopGlobeDrag);
+        globeStage.addEventListener("pointercancel", stopGlobeDrag);
+        globeStage.addEventListener("lostpointercapture", stopGlobeDrag);
+
+        if (!motionReduced) {
+            let previousFrame = 0;
+            function animateGlobe(timestamp) {
+                if (!previousFrame) previousFrame = timestamp;
+                const delta = Math.min(40, timestamp - previousFrame);
+                previousFrame = timestamp;
+                if (!dragging) {
+                    globeY += delta * .006 + velocityY;
+                    velocityY *= .94;
+                    paintGlobe();
+                }
+                window.requestAnimationFrame(animateGlobe);
+            }
+            window.requestAnimationFrame(animateGlobe);
+        }
+
+        globeStage.addEventListener("keydown", function (event) {
+            const step = event.shiftKey ? 18 : 8;
+            if (event.key === "ArrowLeft") globeY -= step;
+            else if (event.key === "ArrowRight") globeY += step;
+            else if (event.key === "ArrowUp") globeX = Math.max(-78, globeX - step);
+            else if (event.key === "ArrowDown") globeX = Math.min(78, globeX + step);
+            else return;
+            event.preventDefault();
+            paintGlobe();
+        });
+        globeStage.tabIndex = 0;
+        globeStage.setAttribute("role", "application");
+    }
+
     console.log(
         "SanaDemo Advanced System Loaded Successfully 🚀"
     );
