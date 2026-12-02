@@ -6239,3 +6239,28 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(prefers-reduced-motion:reduce){
   .home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-3d-icon{transform:none!important}
 }
+
+
+/* Cinematic finish for the real Three.js models */
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{
+  width:clamp(88px,8vw,118px)!important;
+  height:clamp(88px,8vw,118px)!important;
+  filter:drop-shadow(0 18px 17px rgba(0,0,0,.36))!important;
+  transition:filter .35s ease,transform .35s ease!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon canvas{
+  filter:drop-shadow(0 0 9px rgba(232,196,125,.16))!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-3d-icon{
+  transform:translateY(-7px) scale(1.09)!important;
+  filter:drop-shadow(0 23px 20px rgba(0,0,0,.48)) drop-shadow(0 0 17px rgba(232,196,125,.3))!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-3d-icon canvas{
+  filter:drop-shadow(0 0 15px rgba(255,222,155,.3)) drop-shadow(0 0 22px rgba(67,213,232,.16))!important;
+}
+@media(max-width:850px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{width:94px!important;height:94px!important}
+}
+@media(max-width:420px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{width:76px!important;height:76px!important}
+}
