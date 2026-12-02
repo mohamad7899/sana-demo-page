@@ -6192,3 +6192,50 @@ body:not(.home-page) .sd-back-top { display: none !important; }
     animation:none!important;
   }
 }
+
+
+/* Actual WebGL 3D icon models — disable the fake stacked-shadow SVG treatment */
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{
+  display:block!important;
+  position:relative;
+  width:clamp(78px,7vw,112px);
+  height:clamp(78px,7vw,112px);
+  flex:0 0 auto;
+  overflow:visible;
+  transform:none!important;
+  filter:none!important;
+  animation:none!important;
+  perspective:none!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon canvas{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  overflow:visible;
+  filter:none!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon.sd-3d-ready .sd-real-icon{
+  display:none!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon:not(.sd-3d-ready) .sd-real-icon{
+  display:block;
+  width:100%;height:100%;
+  animation:none!important;
+  filter:drop-shadow(0 0 10px rgba(225,183,108,.25))!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link{
+  gap:5px!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-3d-icon{
+  transform:translateY(-5px) scale(1.06)!important;
+  filter:drop-shadow(0 0 20px rgba(232,196,125,.28))!important;
+}
+@media(max-width:850px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{width:88px;height:88px}
+}
+@media(max-width:420px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-3d-icon{width:72px;height:72px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-3d-icon{transform:none!important}
+}
