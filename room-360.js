@@ -21,7 +21,7 @@ stage.innerHTML=`
  <div class="sd-universe-controls"><button type="button" class="sd-world-auto" aria-pressed="true">توقف چرخش</button><button type="button" class="sd-world-home">نمای آغازین</button><span class="sd-world-status">● جهان زنده فعال است</span></div>`;
 const panels=stage.querySelector(".sd-universe-panels");
 const panelDefs=[
- {el:dashboard,name:"داشبورد",lon:1.35,lat:0,cls:"sd-world-panel-dashboard"},
+ {el:dashboard,name:"داشبورد",lon:0,lat:0,cls:"sd-world-panel-dashboard"},
  ...(speed?[{el:speed,name:"آزمایشگاه سرعت اینترنت",lon:-1.35,lat:0,cls:"sd-world-panel-speed"}]:[])
 ];
 main.insertBefore(stage,hero||dashboard);
@@ -39,7 +39,7 @@ if(hidden)panels.appendChild(hidden);
 const viewport=stage.querySelector(".sd-universe-viewport"),world=stage.querySelector(".sd-universe-world");
 const autoBtn=stage.querySelector(".sd-world-auto");
 let yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=false,lastX=0,lastY=0,lastT=0,vx=0,vy=0,auto=true;
-let raf=0,last=performance.now(),renderer=null,scene=null,camera=null,planet=null,resizeObserver=null;
+let raf=0,last=performance.now(),renderer=null,scene=null,camera=null,planet=null,resizeObserver=null,keyLight=null,violetLight=null,rimLight=null;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduced){auto=false;autoBtn.textContent="شروع چرخش";autoBtn.setAttribute("aria-pressed","false");}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -85,9 +85,9 @@ function init3D(){
     orbit.rotation.x=.45+i*.38;orbit.rotation.y=.35+i*.72;orbitGroup.add(orbit);
    }
    scene.add(new T.AmbientLight(0x789bff,1.15));
-   const keyLight=new T.PointLight(0x1be4ff,2100,2600);keyLight.position.set(700,400,650);scene.add(keyLight);
-   const violetLight=new T.PointLight(0x7655ff,1500,2800);violetLight.position.set(-700,-300,-500);scene.add(violetLight);
-   const rimLight=new T.PointLight(0x38aaff,1250,2200);rimLight.position.set(0,650,-700);scene.add(rimLight);
+   keyLight=new T.PointLight(0x1be4ff,2100,2600);keyLight.position.set(700,400,650);scene.add(keyLight);
+   violetLight=new T.PointLight(0x7655ff,1500,2800);violetLight.position.set(-700,-300,-500);scene.add(violetLight);
+   rimLight=new T.PointLight(0x38aaff,1250,2200);rimLight.position.set(0,650,-700);scene.add(rimLight);
    const glowShell=new T.Mesh(new T.SphereGeometry(558,64,48),new T.MeshBasicMaterial({color:0x168dff,transparent:true,opacity:.045,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false}));
    planet.add(glowShell);
    resizeObserver=new ResizeObserver(()=>{if(!renderer)return;const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});resizeObserver.observe(viewport);
@@ -102,9 +102,9 @@ function frame(now){
  yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);applyRotation();
  if(renderer&&scene&&camera){
   planet.rotation.y=yaw*.22+now*.000025;planet.rotation.x=pitch*.22;
-  keyLight.position.set(700+Math.sin(now*.00045)*180,400+Math.cos(now*.00032)*130,650);
-  violetLight.position.set(-700+Math.cos(now*.00028)*160,-300+Math.sin(now*.00038)*140,-500);
-  rimLight.intensity=1050+Math.sin(now*.0011)*220;
+  if(keyLight)keyLight.position.set(700+Math.sin(now*.00045)*180,400+Math.cos(now*.00032)*130,650);
+  if(violetLight)violetLight.position.set(-700+Math.cos(now*.00028)*160,-300+Math.sin(now*.00038)*140,-500);
+  if(rimLight)rimLight.intensity=1050+Math.sin(now*.0011)*220;
   if(scene.children.length>0){
    const dustNode=scene.children.find(o=>o.isPoints&&o.material&&o.material.size>2);
    if(dustNode)dustNode.rotation.y=now*.000012;
