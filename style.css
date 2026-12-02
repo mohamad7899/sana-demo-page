@@ -5846,3 +5846,24 @@ body:not(.home-page) .sd-back-top { display: none !important; }
  .home-page .sd-home-icon-link{width:78px;height:78px}
  .home-page .sd-home-icon-link .sd-real-icon{width:58px;height:58px}
 }
+
+
+/* SanaDemo custom orbital monogram in the top navigation */
+.home-page .sd-home-nav .sd-brand-mark{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:48px;height:48px;margin-inline-end:9px;vertical-align:middle;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;overflow:visible;
+}
+.home-page .sd-home-nav .sd-brand-emblem{
+ display:block;width:100%;height:100%;overflow:visible;
+ filter:drop-shadow(0 0 8px rgba(225,185,105,.32)) drop-shadow(0 0 12px rgba(75,205,218,.16));
+ transition:transform .35s ease,filter .35s ease;
+}
+.home-page .sd-home-nav .logo:hover .sd-brand-emblem{
+ transform:rotate(12deg) scale(1.07);
+ filter:drop-shadow(0 0 12px rgba(239,201,125,.55)) drop-shadow(0 0 17px rgba(75,205,218,.3));
+}
+@media(max-width:600px){
+ .home-page .sd-home-nav .sd-brand-mark{width:40px;height:40px;margin-inline-end:6px}
+}
