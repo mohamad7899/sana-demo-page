@@ -864,6 +864,135 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+
+    /* =========================================
+       SanaDemo 3.3 — animated starfield canvas
+    ========================================= */
+    (function initSanaStarfield() {
+        const field = document.querySelector(".sd-particle-field");
+        if (!field || field.querySelector("canvas.sd-starfield-canvas")) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "sd-starfield-canvas";
+        canvas.setAttribute("aria-hidden", "true");
+        field.prepend(canvas);
+        const ctx = canvas.getContext("2d", { alpha: true });
+        if (!ctx) return;
+
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+        let width = 0, height = 0, dpr = 1, frame = 0;
+        let stars = [];
+        const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+        const rand = (min, max) => min + Math.random() * (max - min);
+
+        function resize() {
+            const rect = field.getBoundingClientRect();
+            width = Math.max(1, rect.width);
+            height = Math.max(1, rect.height);
+            dpr = Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.35 : 1.7);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            canvas.style.width = width + "px";
+            canvas.style.height = height + "px";
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = Math.min(coarsePointer ? 68 : 128, Math.max(38, Math.floor(width * height / 10500)));
+            stars = Array.from({ length: count }, () => ({
+                x: rand(0, width), y: rand(0, height),
+                z: rand(.35, 1.35), r: rand(.45, 1.65),
+                vx: rand(-.12, .12), vy: rand(-.20, -.035),
+                phase: rand(0, Math.PI * 2), hue: Math.random() > .78 ? 270 : (Math.random() > .5 ? 185 : 205)
+            }));
+        }
+
+        function draw(time) {
+            ctx.clearRect(0, 0, width, height);
+            pointer.x += (pointer.tx - pointer.x) * .035;
+            pointer.y += (pointer.ty - pointer.y) * .035;
+
+            // Soft luminous nebulae, kept subtle behind page content.
+            const glow = (x, y, radius, color) => {
+                const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+                g.addColorStop(0, color);
+                g.addColorStop(1, "rgba(0,0,0,0)");
+                ctx.fillStyle = g;
+                ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+            };
+            glow(width * (.18 + pointer.x * .025), height * .28, Math.min(width, height) * .42, "rgba(0,170,255,.075)");
+            glow(width * (.82 + pointer.x * .02), height * .42, Math.min(width, height) * .38, "rgba(150,65,255,.075)");
+            glow(width * .53, height * .92, Math.min(width, height) * .32, "rgba(0,255,190,.045)");
+
+            for (let i = 0; i < stars.length; i++) {
+                const a = stars[i];
+                if (!reduceMotion) {
+                    a.x += a.vx * a.z;
+                    a.y += a.vy * a.z;
+                    if (a.y < -8) { a.y = height + 8; a.x = rand(0, width); }
+                    if (a.x < -8) a.x = width + 8;
+                    if (a.x > width + 8) a.x = -8;
+                }
+                const px = a.x + pointer.x * 13 * a.z;
+                const py = a.y + pointer.y * 10 * a.z;
+                const twinkle = reduceMotion ? .72 : (.55 + .45 * Math.sin(time * .0014 + a.phase));
+                const alpha = twinkle * (.35 + .5 * a.z);
+                ctx.beginPath();
+                ctx.fillStyle = "hsla(" + a.hue + ",100%,85%," + alpha + ")";
+                ctx.arc(px, py, a.r * a.z, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (a.z > .95) {
+                    ctx.beginPath();
+                    ctx.fillStyle = "rgba(120,225,255," + (alpha * .12) + ")";
+                    ctx.arc(px, py, a.r * 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Connect nearby stars for a restrained digital-constellation effect.
+                for (let k = i + 1; k < stars.length; k++) {
+                    const b = stars[k];
+                    const dx = px - (b.x + pointer.x * 13 * b.z);
+                    const dy = py - (b.y + pointer.y * 10 * b.z);
+                    const dist2 = dx * dx + dy * dy;
+                    const max = coarsePointer ? 92 : 118;
+                    if (dist2 < max * max) {
+                        const opacity = (1 - Math.sqrt(dist2) / max) * .13 * Math.min(a.z, b.z);
+                        ctx.strokeStyle = "rgba(94,205,255," + opacity + ")";
+                        ctx.lineWidth = .65;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(b.x + pointer.x * 13 * b.z, b.y + pointer.y * 10 * b.z);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            if (!reduceMotion) frame = window.requestAnimationFrame(draw);
+        }
+
+        field.addEventListener("pointermove", function (event) {
+            if (coarsePointer) return;
+            const rect = field.getBoundingClientRect();
+            pointer.tx = ((event.clientX - rect.left) / rect.width - .5) * 2;
+            pointer.ty = ((event.clientY - rect.top) / rect.height - .5) * 2;
+        }, { passive: true });
+        field.addEventListener("pointerleave", function () {
+            pointer.tx = 0; pointer.ty = 0;
+        }, { passive: true });
+
+        resize();
+        if (reduceMotion) draw(0);
+        else frame = window.requestAnimationFrame(draw);
+        window.addEventListener("resize", resize, { passive: true });
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden && frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+            } else if (!document.hidden && !reduceMotion && !frame) {
+                frame = window.requestAnimationFrame(draw);
+            }
+        });
+    })();
+
     /* =========================================
        20. LIVING BACKGROUND + SCROLL PROGRESS
     ========================================= */
