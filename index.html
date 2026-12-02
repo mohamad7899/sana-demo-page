@@ -12,7 +12,7 @@
 
     <title>SanaDemo</title>
 
-    <link rel="stylesheet" href="style.css?v=20261203-solid-extrusion-v3">
+    <link rel="stylesheet" href="style.css?v=20261203-3d-cinematic-v4">
 
     <style>
         /* SanaDemo Speed Test */
@@ -763,13 +763,16 @@
 
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+import { RoundedBoxGeometry } from "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js";
 
 (() => {
-  const gold = new THREE.MeshStandardMaterial({color:0xe8c47d, metalness:.82, roughness:.23});
-  const lightGold = new THREE.MeshStandardMaterial({color:0xffe7ad, metalness:.72, roughness:.2});
-  const cyan = new THREE.MeshStandardMaterial({color:0x55d7e5, metalness:.72, roughness:.2});
-  const dark = new THREE.MeshStandardMaterial({color:0x172538, metalness:.65, roughness:.28});
-  const white = new THREE.MeshStandardMaterial({color:0xf4f5f7, metalness:.38, roughness:.24});
+  const gold = new THREE.MeshStandardMaterial({color:0xd9a94f, metalness:.94, roughness:.19});
+  const lightGold = new THREE.MeshStandardMaterial({color:0xffe9b5, metalness:.88, roughness:.16});
+  const cyan = new THREE.MeshStandardMaterial({color:0x43d5e8, metalness:.86, roughness:.18, emissive:0x07313a, emissiveIntensity:.32});
+  const dark = new THREE.MeshStandardMaterial({color:0x101a2b, metalness:.78, roughness:.22});
+  const blackChrome = new THREE.MeshStandardMaterial({color:0x263143, metalness:.96, roughness:.14});
+  const white = new THREE.MeshStandardMaterial({color:0xf4f5f7, metalness:.55, roughness:.2});
   const sphereGeo = new THREE.SphereGeometry(1,24,16);
 
   function mesh(geo,mat,group,x=0,y=0,z=0){
@@ -795,12 +798,18 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   }
   function build(type,g){
     if(type==="phone"){
-      const body=mesh(new THREE.BoxGeometry(1.18,2.12,.24),gold,g);body.position.z=0;
-      box(g,dark,0,.03,.132,.99,1.72,.035);
-      box(g,cyan,0,.03,.155,.91,1.62,.018);
-      box(g,lightGold,0,.91,.16,.28,.045,.025);
-      ball(g,lightGold,0,-.91,.16,.065);
-      box(g,gold,.61,.35,0,.08,.42,.12);
+      const body=mesh(new RoundedBoxGeometry(1.2,2.16,.3,7,.11),blackChrome,g);
+      const rim=mesh(new RoundedBoxGeometry(1.13,2.09,.31,7,.095),gold,g,0,0,.012);
+      const bezel=mesh(new RoundedBoxGeometry(1.02,1.86,.035,7,.075),dark,g,0,.02,.17);
+      const screen=mesh(new RoundedBoxGeometry(.94,1.72,.025,7,.065),cyan,g,0,.02,.195);
+      screen.material=new THREE.MeshPhysicalMaterial({color:0x17404c,metalness:.48,roughness:.12,clearcoat:1,clearcoatRoughness:.08,emissive:0x082b36,emissiveIntensity:.48});
+      box(g,lightGold,0,.91,.21,.27,.045,.035);
+      ball(g,lightGold,0,-.91,.22,.065);
+      box(g,gold,.615,.35,0,.09,.43,.14);
+      box(g,blackChrome,-.615,.18,0,.075,.3,.11);
+      box(g,cyan,0,.53,.225,.62,.025,.018);
+      box(g,lightGold,0,-.48,.225,.48,.025,.018);
+      for(let k=0;k<3;k++) ball(g,lightGold,-.28+k*.28,-.67,.235,.035);
     } else if(type==="speed"){
       const arc=mesh(new THREE.TorusGeometry(.78,.105,18,64,Math.PI),cyan,g,0,-.12,0);arc.rotation.z=0;
       const inner=mesh(new THREE.TorusGeometry(.57,.035,12,48,Math.PI),gold,g,0,-.12,.03);
@@ -839,34 +848,52 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   document.querySelectorAll(".sd-3d-icon").forEach((host,index)=>{
     const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(34,1,.1,30);camera.position.set(0,0,6.2);
+    const camera=new THREE.PerspectiveCamera(32,1,.1,30);camera.position.set(0,0,6.35);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     renderer.setSize(112,112,false);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.35;
+    renderer.toneMappingExposure=1.42;
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    const pmrem=new THREE.PMREMGenerator(renderer);
+    const environment=pmrem.fromScene(new RoomEnvironment(),.04);
+    scene.environment=environment.texture;
     renderer.domElement.setAttribute("aria-hidden","true");
     host.appendChild(renderer.domElement);
-    const group=new THREE.Group();scene.add(group);build(host.dataset.model,group);
-    const ambient=new THREE.AmbientLight(0xffffff,1.05);scene.add(ambient);
-    const key=new THREE.DirectionalLight(0xffe3ad,3.2);key.position.set(-3,4,5);scene.add(key);
-    const rim=new THREE.PointLight(0x48d9e8,24,9);rim.position.set(3,-1,3);scene.add(rim);
-    const fill=new THREE.PointLight(0x9b7aff,8,8);fill.position.set(-3,-2,-2);scene.add(fill);
+    const pivot=new THREE.Group();scene.add(pivot);
+    const group=new THREE.Group();pivot.add(group);build(host.dataset.model,group);
+    const contact=mesh(new THREE.CircleGeometry(1,.64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.2,depthWrite:false}),pivot,0,-1.34,-.42);
+    contact.scale.set(.9,.19,1);
+    const ambient=new THREE.HemisphereLight(0xe7f3ff,0x382515,1.7);scene.add(ambient);
+    const key=new THREE.DirectionalLight(0xffe3ad,4.2);key.position.set(-3,4,5);scene.add(key);
+    const rim=new THREE.PointLight(0x48d9e8,34,10);rim.position.set(3,-1,3);scene.add(rim);
+    const fill=new THREE.PointLight(0x9b7aff,14,9);fill.position.set(-3,-2,-2);scene.add(fill);
+    const topLight=new THREE.PointLight(0xffd18a,18,8);topLight.position.set(0,4,1);scene.add(topLight);
     const resize=()=>{
       const r=host.getBoundingClientRect();const size=Math.max(70,Math.min(116,r.width||88));
       renderer.setSize(size,size,false);camera.aspect=1;camera.updateProjectionMatrix();
     };
     resize();new ResizeObserver(resize).observe(host);
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let pointerX=0,pointerY=0,targetX=0,targetY=0;
-    host.addEventListener("pointermove",e=>{const r=host.getBoundingClientRect();targetY=((e.clientX-r.left)/r.width-.5)*.8;targetX=((e.clientY-r.top)/r.height-.5)*-.55;});
+    let targetX=0,targetY=0,tiltX=0,tiltY=0,phase=index*.8;
+    host.addEventListener("pointermove",e=>{const r=host.getBoundingClientRect();targetY=((e.clientX-r.left)/r.width-.5)*.72;targetX=((e.clientY-r.top)/r.height-.5)*-.5;});
     host.addEventListener("pointerleave",()=>{targetX=0;targetY=0;});
+    const clock=new THREE.Clock();
     const tick=()=>{
-      if(!host.isConnected){renderer.dispose();return;}
-      if(!reduced){group.rotation.y+=.006+(index%3)*.001;group.rotation.x+=(targetX-group.rotation.x)*.055;group.rotation.y+=(targetY-group.rotation.y)*.055;}
+      if(!host.isConnected){renderer.dispose();environment.dispose();pmrem.dispose();return;}
+      const t=clock.getElapsedTime()+phase;
+      if(!reduced){
+        tiltX+=(targetX-tiltX)*.055;tiltY+=(targetY-tiltY)*.055;
+        pivot.rotation.x=tiltX+Math.sin(t*.8)*.055;
+        pivot.rotation.y=tiltY+Math.sin(t*.55)*.08;
+        group.rotation.y=t*.38+(index%3)*.08;
+        group.rotation.x=Math.sin(t*.7)*.035;
+        group.position.y=Math.sin(t*1.35)*.045;
+        rim.intensity=30+Math.sin(t*1.7)*7;
+        topLight.intensity=16+Math.sin(t*1.1+index)*3;
+      }
       renderer.render(scene,camera);requestAnimationFrame(tick);
     };
     host.classList.add("sd-3d-ready");tick();
