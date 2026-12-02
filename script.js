@@ -1146,6 +1146,86 @@ document.addEventListener("DOMContentLoaded", function () {
         globeStage.setAttribute("role", "application");
     }
 
+
+    /* =========================================
+       SANA 3D ASSISTANT — LOCAL PERSIAN GUIDE + SPEECH
+       No microphone, no recording, no external AI service.
+    ========================================= */
+    const sanaRoot = document.getElementById("sd-sana-assistant");
+    if (sanaRoot && !sanaRoot.dataset.initialized) {
+        sanaRoot.dataset.initialized = "true";
+        const orbButton = document.getElementById("sd-sana-orb-button");
+        const panel = document.getElementById("sd-sana-panel");
+        const closeButton = document.getElementById("sd-sana-close");
+        const chat = document.getElementById("sd-sana-chat");
+        const form = document.getElementById("sd-sana-form");
+        const input = document.getElementById("sd-sana-input");
+        let speechAllowed = true;
+
+        function toggleSana(open) {
+            panel.hidden = !open;
+            orbButton.setAttribute("aria-expanded", String(open));
+            if (open) input.focus();
+        }
+        orbButton.addEventListener("click", () => toggleSana(panel.hidden));
+        closeButton.addEventListener("click", () => toggleSana(false));
+
+        function addSanaMessage(message, type) {
+            const p = document.createElement("p");
+            p.className = "sd-sana-message " + (type === "user" ? "sd-sana-user-message" : "sd-sana-bot-message");
+            p.textContent = message;
+            chat.appendChild(p);
+            chat.scrollTop = chat.scrollHeight;
+        }
+        function speakSana(message) {
+            if (!speechAllowed || !("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = "fa-IR";
+            utterance.rate = 0.96;
+            utterance.pitch = 1.04;
+            const voices = window.speechSynthesis.getVoices();
+            const persianVoice = voices.find(voice => /^fa([-_]|$)/i.test(voice.lang));
+            if (persianVoice) utterance.voice = persianVoice;
+            window.speechSynthesis.speak(utterance);
+        }
+        function answerSana(question) {
+            const q = question.toLowerCase();
+            if (/سلام|درود|خوبی|حالت/.test(q)) return "سلام! خوش اومدی. من سانا هستم و می‌تونم برای استفاده از بخش‌های سایت راهنماییت کنم.";
+            if (/امکانات|ابزار|بخش|قابلیت/.test(q)) return "در صفحه اصلی می‌تونی اطلاعات دستگاه، تست اینترنت و موزیک رو باز کنی. بخش امکانات هم ابزارها و قابلیت‌های بیشتری داره.";
+            if (/دستگاه|گوشی|مرورگر/.test(q)) return "برای مشاهده اطلاعات دستگاه، روی آیکون اطلاعات دستگاه در صفحه اصلی بزن. صفحه مربوطه اطلاعاتی را که مرورگر اجازه می‌دهد نمایش می‌دهد.";
+            if (/سرعت|اینترنت|پینگ|دانلود/.test(q)) return "برای سنجش اتصال، آیکون تست اینترنت رو انتخاب کن و دکمه شروع تست رو بزن. نتیجه به کیفیت شبکه و سرور تست بستگی داره.";
+            if (/موزیک|آهنگ|صدا/.test(q)) return "از آیکون موزیک در صفحه اصلی وارد بخش موسیقی شو. پخش صدا پس از اقدام خودت شروع می‌شه.";
+            if (/امنیت|آزمایشگاه/.test(q)) return "آزمایشگاه امنیتی سایت یک محیط نمایشی و آموزشی است؛ رویدادهای آن شبیه‌سازی می‌شوند و حمله واقعی انجام نمی‌شود.";
+            if (/اتصال|شبکه/.test(q)) return "برای مشاهده ابزارهای مرتبط با اتصال و شبکه، بخش امکانات را باز کن.";
+            if (/آب.?وهوا|هواشناسی/.test(q)) return "آیکون آب‌وهوا فعلاً به بخش امکانات هدایت می‌کند؛ اطلاعات زنده هواشناسی هنوز در این نسخه فعال نشده است.";
+            if (/ساعت|زمان|تاریخ/.test(q)) return "ساعت زنده در صفحه اصلی نمایش داده می‌شود و با ساعت دستگاهت به‌روزرسانی می‌شود.";
+            if (/خداحافظ|فعلا|بدرود/.test(q)) return "به امید دیدار! هر وقت خواستی از همین‌جا می‌تونی دوباره راهنمایی بگیری.";
+            return "سؤالت رو دریافت کردم. فعلاً می‌تونم درباره امکانات همین سایت راهنمایی بدم؛ مثلاً اطلاعات دستگاه، تست اینترنت، موزیک یا آزمایشگاه امنیتی. برای این نسخه پاسخ‌ها به‌صورت محلی و از پیش تعریف‌شده هستند.";
+        }
+        function submitSana(question) {
+            const clean = (question || "").trim();
+            if (!clean) return;
+            addSanaMessage(clean, "user");
+            const answer = answerSana(clean);
+            window.setTimeout(() => {
+                addSanaMessage(answer, "bot");
+                speakSana(answer);
+            }, 220);
+        }
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            submitSana(input.value);
+            input.value = "";
+        });
+        sanaRoot.querySelectorAll("[data-sana-question]").forEach(button => {
+            button.addEventListener("click", () => submitSana(button.dataset.sanaQuestion));
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !panel.hidden) toggleSana(false);
+        });
+    }
+
     console.log(
         "SanaDemo Advanced System Loaded Successfully 🚀"
     );
