@@ -570,9 +570,17 @@
  
     <!-- SanaDemo transparent device access request -->
     <style>
-      .sd-access-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,20,.82);backdrop-filter:blur(12px)}
-      .sd-access-dialog{width:min(520px,100%);max-height:90vh;overflow:auto;padding:25px;border:1px solid rgba(32,217,237,.28);border-radius:22px;background:linear-gradient(145deg,#111a38,#171332);color:#f4f6ff;box-shadow:0 20px 70px rgba(0,0,0,.5);font-family:Tahoma,sans-serif}
+      .sd-access-overlay{position:fixed!important;inset:0!important;z-index:99999!important;display:flex;align-items:flex-start!important;justify-content:center!important;padding: max(12px, env(safe-area-inset-top)) 12px 12px!important;overflow-y:auto!important;background:rgba(3,6,20,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+      .sd-access-dialog{width:min(520px,100%);max-height:calc(100dvh - 28px - env(safe-area-inset-top));overflow:auto;padding:20px;border:1px solid rgba(32,217,237,.28);border-radius:22px;background:linear-gradient(145deg,#111a38,#171332);color:#f4f6ff;box-shadow:0 20px 70px rgba(0,0,0,.5);font-family:Tahoma,sans-serif}
       .sd-access-dialog h2{margin:0 0 10px;font-size:21px}
+      @media(max-width:600px){
+        .sd-access-overlay{padding: max(8px, env(safe-area-inset-top)) 10px 10px!important}
+        .sd-access-dialog{width:100%;max-height:calc(100dvh - 18px - env(safe-area-inset-top));padding:16px;border-radius:17px}
+        .sd-access-dialog h2{font-size:18px}
+        .sd-access-dialog p,.sd-access-list,.sd-access-consent{font-size:12px;line-height:1.7}
+        .sd-access-consent{margin:12px 0}
+        .sd-access-actions button{min-height:44px;padding:10px}
+      }
       .sd-access-dialog p{color:#bdc8e5;font-size:13px;line-height:1.9}
       .sd-access-list{padding-right:20px;color:#dce7ff;font-size:13px;line-height:2}
       .sd-access-consent{display:flex;gap:10px;align-items:flex-start;margin:18px 0;color:#e5eaff;font-size:13px;line-height:1.8}
