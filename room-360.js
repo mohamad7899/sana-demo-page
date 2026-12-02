@@ -96,4 +96,33 @@ autoBtn.addEventListener("click",()=>{auto=!auto;vx=vy=0;autoBtn.textContent=aut
 stage.querySelector(".sd-world-home").addEventListener("click",()=>{targetYaw=0;targetPitch=0;vx=vy=0;});
 layout();addEventListener("resize",layout);init3D();raf=requestAnimationFrame(frame);
 addEventListener("pagehide",()=>{cancelAnimationFrame(raf);resizeObserver?.disconnect();renderer?.dispose();},{once:true});
+
+/* Interactive pointer tilt for dashboard cards */
+const tiltCards=main.querySelectorAll("#dashboard .dashboard-card");
+if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced){
+ tiltCards.forEach(card=>{
+  card.addEventListener("pointermove",e=>{
+   const r=card.getBoundingClientRect();
+   const x=(e.clientX-r.left)/r.width;
+   const y=(e.clientY-r.top)/r.height;
+   const ry=(x-.5)*18;
+   const rx=(.5-y)*14;
+   card.style.setProperty("--sd-rx",rx.toFixed(2)+"deg");
+   card.style.setProperty("--sd-ry",ry.toFixed(2)+"deg");
+   card.style.setProperty("--sd-lx",(x*100).toFixed(1)+"%");
+   card.style.setProperty("--sd-ly",(y*100).toFixed(1)+"%");
+   card.classList.add("is-tilting");
+  });
+  const reset=()=>{
+   card.style.setProperty("--sd-rx","0deg");
+   card.style.setProperty("--sd-ry","0deg");
+   card.style.setProperty("--sd-lx","50%");
+   card.style.setProperty("--sd-ly","0%");
+   card.classList.remove("is-tilting");
+  };
+  card.addEventListener("pointerleave",reset);
+  card.addEventListener("pointercancel",reset);
+ });
+}
+
 })();
