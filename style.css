@@ -3219,3 +3219,66 @@ body{isolation:isolate}
 @media(prefers-reduced-motion:reduce){
  .sd-globe-live-dot{animation:none}
 }
+
+
+/* SanaDemo 3.1 — cinematic ambient background */
+body{
+  background-color:#050817!important;
+  background-image:
+    radial-gradient(ellipse at 12% 18%,rgba(0,190,255,.19) 0%,transparent 34%),
+    radial-gradient(ellipse at 88% 22%,rgba(143,65,255,.20) 0%,transparent 36%),
+    radial-gradient(ellipse at 52% 82%,rgba(0,255,190,.10) 0%,transparent 38%),
+    radial-gradient(ellipse at 50% 50%,rgba(13,25,67,.62) 0%,transparent 68%),
+    linear-gradient(145deg,#050817 0%,#0a1030 46%,#09091d 100%)!important;
+  background-attachment:fixed!important;
+}
+.sd-particle-field{
+  opacity:.9;
+  background:
+    radial-gradient(ellipse at 18% 35%,rgba(0,190,255,.055),transparent 42%),
+    radial-gradient(ellipse at 82% 68%,rgba(168,76,255,.065),transparent 44%);
+}
+.sd-particle-field::before,
+.sd-particle-field::after{
+  content:"";
+  position:absolute;inset:-12%;
+  pointer-events:none;
+}
+.sd-particle-field::before{
+  opacity:.38;
+  background-image:
+    linear-gradient(rgba(99,191,255,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,191,255,.075) 1px,transparent 1px);
+  background-size:58px 58px;
+  transform:perspective(700px) rotateX(58deg) scale(1.5) translateY(18%);
+  transform-origin:center bottom;
+  mask-image:linear-gradient(to bottom,transparent 5%,black 42%,transparent 100%);
+}
+.sd-particle-field::after{
+  inset:-25%;
+  opacity:.78;
+  background:
+    radial-gradient(ellipse at 20% 28%,rgba(0,219,255,.16),transparent 24%),
+    radial-gradient(ellipse at 75% 38%,rgba(151,79,255,.16),transparent 26%),
+    radial-gradient(ellipse at 50% 78%,rgba(0,255,202,.10),transparent 28%);
+  filter:blur(34px);
+  animation:sdAuroraDrift 22s ease-in-out infinite alternate;
+}
+@keyframes sdAuroraDrift{
+  0%{transform:translate3d(-2%,1%,0) scale(.96) rotate(-2deg)}
+  50%{transform:translate3d(2%,-2%,0) scale(1.06) rotate(2deg)}
+  100%{transform:translate3d(-1%,2%,0) scale(1.02) rotate(-1deg)}
+}
+.sd-particle{
+  background:rgba(145,244,255,.95);
+  box-shadow:0 0 8px rgba(0,225,255,.9),0 0 20px rgba(0,225,255,.55),0 0 34px rgba(135,82,255,.25);
+}
+@media(max-width:767px){
+  body{background-attachment:scroll!important}
+  .sd-particle-field{opacity:.68}
+  .sd-particle-field::before{opacity:.22;background-size:42px 42px}
+  .sd-particle-field::after{filter:blur(25px);animation-duration:30s}
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-particle-field::after{animation:none}
+}
