@@ -4919,3 +4919,173 @@ a{ -webkit-tap-highlight-color:transparent }
 @media(prefers-reduced-motion:reduce){
   .sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none!important}
 }
+
+
+/* =========================================================
+   SanaDemo — OBSIDIAN GOLD
+   Premium black + warm gold glass theme
+   ========================================================= */
+:root{
+  color-scheme:dark!important;
+  --bg:#090a0d!important;
+  --bg-secondary:#111318!important;
+  --primary:#d5ad62!important;
+  --secondary:#f0d99c!important;
+  --accent:#a87932!important;
+  --text:#f4efe4!important;
+  --muted:#b6ad9c!important;
+  --card-bg:rgba(22,22,23,.82)!important;
+  --card-border:rgba(210,169,91,.28)!important;
+  --nav-bg:rgba(13,14,16,.88)!important;
+  --glow:rgba(218,177,98,.2)!important;
+  --shadow:rgba(0,0,0,.42)!important;
+}
+html,body,body[data-weather]{
+  color-scheme:dark!important;
+  color:#f4efe4!important;
+  background-color:#090a0d!important;
+  background-image:
+    radial-gradient(ellipse at 12% 5%,rgba(143,102,43,.2),transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(105,79,37,.16),transparent 32%),
+    radial-gradient(ellipse at 52% 100%,rgba(94,68,31,.13),transparent 42%),
+    linear-gradient(145deg,#08090b 0%,#111216 52%,#090a0d 100%)!important;
+  background-attachment:fixed!important;
+}
+body::before{
+  opacity:.34!important;
+  background:linear-gradient(118deg,transparent 12%,rgba(255,224,164,.12) 48%,transparent 76%)!important;
+}
+body::after{
+  opacity:1!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(220,178,99,.09),transparent 62%)!important;
+}
+.background-effects .bg-orb,.hero-orb{
+  opacity:.24!important;filter:blur(105px)!important;
+  background:radial-gradient(circle,rgba(203,157,72,.5),transparent 70%)!important;
+}
+.navbar{
+  color:#f3ead8!important;
+  background:linear-gradient(135deg,rgba(18,19,21,.96),rgba(29,27,23,.88))!important;
+  border:1px solid rgba(213,173,98,.3)!important;
+  box-shadow:0 15px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,231,184,.1)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(130%)!important;
+  backdrop-filter:blur(30px) saturate(130%)!important;
+}
+.brand,.logo{
+  color:#f1d59a!important;
+  text-shadow:0 2px 18px rgba(218,177,98,.22)!important;
+}
+.brand span,.logo span{color:#bd9148!important}
+.nav-links a{color:#c9bfad!important}
+.nav-links a:hover,.nav-links a.active{
+  color:#f4d99e!important;background:rgba(207,163,82,.12)!important;
+  box-shadow:0 5px 20px rgba(190,145,61,.12)!important;
+}
+.menu-toggle{
+  color:#e7c77f!important;background:rgba(25,25,25,.94)!important;
+  border-color:rgba(213,173,98,.34)!important;
+}
+.card,.dashboard-card,.monitor-item,.features-grid .card,.features-page-grid .card,
+#dashboard .sd-clean-grid>.dashboard-card,.device-grid>*,.device-detail-grid>*{
+  color:#eee7d9!important;
+  background:
+    linear-gradient(148deg,rgba(35,34,32,.96),rgba(22,22,23,.94) 55%,rgba(17,18,20,.96)) padding-box,
+    linear-gradient(135deg,rgba(255,225,164,.5),rgba(187,139,58,.28) 48%,rgba(255,255,255,.07)) border-box!important;
+  border:1px solid transparent!important;
+  -webkit-backdrop-filter:blur(28px) saturate(125%)!important;
+  backdrop-filter:blur(28px) saturate(125%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,235,194,.1),inset 0 -1px 0 rgba(0,0,0,.3),0 20px 46px rgba(0,0,0,.38)!important;
+}
+.card::before,.dashboard-card::before,.monitor-item::before,
+.features-grid .card::before,.features-page-grid .card::before{
+  background:
+    radial-gradient(300px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(225,185,108,.14),transparent 65%),
+    linear-gradient(128deg,rgba(255,231,183,.07),transparent 48%,rgba(189,143,65,.06))!important;
+  opacity:.9!important;
+}
+.card h3,.dashboard-card h3,.monitor-item h3,
+.features-grid .card h3,.features-page-grid .card h3,
+#dashboard .sd-clean-grid>.dashboard-card h3{
+  color:#f2dfb6!important;text-shadow:0 1px 12px rgba(213,173,98,.1)!important;
+}
+.card p,.dashboard-card p,.monitor-item p,
+.features-grid .card p,.features-page-grid .card p,
+#dashboard .sd-clean-grid>.dashboard-card p{color:#bdb3a2!important}
+.card-icon,.monitor-icon{filter:drop-shadow(0 6px 12px rgba(205,159,75,.22))!important}
+.section-heading h2,.section-title h2,.page-header h1,
+.hero h1,.hero-content h1{color:#f2eadb!important}
+.section-heading p,.section-title p,.page-header p,
+.hero p,.hero-content p{color:#bcb2a2!important}
+.section-title>span,.hero-badge,.hero-tag{color:#d9b66f!important}
+.btn,.btn-primary,.hero-buttons a,.sd-crystal-hero__button{
+  color:#17130b!important;
+  background:linear-gradient(118deg,#b9893d,#f0d99c 52%,#c49a50)!important;
+  border:1px solid rgba(255,235,190,.52)!important;
+  box-shadow:0 10px 26px rgba(183,137,55,.22),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+.btn-secondary{
+  color:#e7c77f!important;background:rgba(34,32,28,.88)!important;
+  border:1px solid rgba(213,173,98,.4)!important;
+}
+.btn:hover,.btn-primary:hover,.btn-secondary:hover,.hero-buttons a:hover{
+  box-shadow:0 15px 34px rgba(190,145,61,.25),inset 0 1px 0 rgba(255,255,255,.24)!important;
+  transform:translateY(-2px);
+}
+.sd-crystal-hero,.sd-luxury-intro{
+  color:#f2eadb!important;
+  border:1px solid rgba(213,173,98,.38)!important;
+  background:
+    radial-gradient(ellipse at 82% 38%,rgba(171,126,49,.19),transparent 38%),
+    radial-gradient(ellipse at 18% 100%,rgba(111,82,39,.14),transparent 42%),
+    linear-gradient(120deg,rgba(31,30,28,.98),rgba(19,20,22,.96) 56%,rgba(26,24,21,.97))!important;
+  box-shadow:inset 0 1px 0 rgba(255,231,184,.1),inset 0 -24px 55px rgba(0,0,0,.2),0 28px 64px rgba(0,0,0,.45)!important;
+}
+.sd-crystal-hero:before,.sd-luxury-intro:before{
+  background:linear-gradient(112deg,transparent 8%,rgba(255,225,164,.11) 44%,transparent 72%)!important;
+}
+.sd-crystal-hero__eyebrow,.sd-luxury-intro__eyebrow{color:#c7a86c!important}
+.sd-crystal-hero__eyebrow i{
+  background:#e2bd70!important;box-shadow:0 0 16px rgba(226,189,112,.58)!important;
+}
+.sd-crystal-hero h1,.sd-luxury-intro h1{color:#f4ead6!important}
+.sd-crystal-hero h1 span,.sd-luxury-intro h1 span{
+  color:#e3c17b!important;text-shadow:0 0 24px rgba(218,177,98,.22)!important;
+}
+.sd-crystal-hero p,.sd-luxury-intro p{color:#c1b6a4!important}
+.sd-liquid-art{filter:drop-shadow(0 27px 28px rgba(0,0,0,.48))!important}
+.sd-liquid-art__ribbon{
+  border-color:rgba(219,180,105,.72)!important;
+  background:linear-gradient(135deg,rgba(255,236,190,.88),rgba(180,130,54,.68) 35%,rgba(77,61,37,.7) 62%,rgba(239,215,164,.8))!important;
+  box-shadow:inset 12px 10px 25px rgba(255,244,218,.35),inset -15px -18px 32px rgba(0,0,0,.3),0 0 42px rgba(195,148,62,.24)!important;
+}
+.sd-liquid-art__fold{
+  border-color:rgba(215,176,103,.68)!important;
+  background:linear-gradient(145deg,rgba(255,235,190,.86),rgba(174,130,62,.58) 42%,rgba(67,55,39,.78) 72%,rgba(231,208,160,.76))!important;
+  box-shadow:inset 8px 8px 18px rgba(255,244,218,.32),inset -10px -12px 24px rgba(0,0,0,.26)!important;
+}
+.sd-liquid-art__shine{background:rgba(255,239,204,.88)!important}
+input,select,textarea{
+  color:#f1e7d5!important;background:rgba(28,28,27,.94)!important;
+  border-color:rgba(213,173,98,.35)!important;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.24)!important;
+}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid rgba(213,173,98,.2)!important;border-color:#d5ad62!important;
+}
+::placeholder{color:#9e9587!important}
+footer,.footer{
+  color:#bdb19e!important;background:rgba(14,15,17,.78)!important;
+  border-color:rgba(213,173,98,.2)!important;
+}
+a{-webkit-tap-highlight-color:transparent}
+::selection{background:rgba(213,173,98,.3);color:#fff4dc}
+@media(max-width:760px){
+  .navbar{background:rgba(17,17,18,.96)!important}
+  .card,.dashboard-card,.monitor-item,.features-grid .card,.features-page-grid .card{
+    -webkit-backdrop-filter:blur(23px) saturate(125%)!important;
+    backdrop-filter:blur(23px) saturate(125%)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none!important}
+}
