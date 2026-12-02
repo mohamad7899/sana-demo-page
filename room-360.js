@@ -37,6 +37,8 @@ panelDefs.forEach((p,i)=>{
 const hidden=main.querySelector("#home-cms-extra");
 if(hidden)panels.appendChild(hidden);
 const viewport=stage.querySelector(".sd-universe-viewport"),world=stage.querySelector(".sd-universe-world");
+/* Keep the interactive dashboard in the viewport layer so it cannot disappear behind the globe transform. */
+viewport.appendChild(panels);
 const autoBtn=stage.querySelector(".sd-world-auto");
 let yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=false,lastX=0,lastY=0,lastT=0,vx=0,vy=0,auto=true;
 let raf=0,last=performance.now(),renderer=null,scene=null,camera=null,planet=null,resizeObserver=null,keyLight=null,violetLight=null,rimLight=null;
