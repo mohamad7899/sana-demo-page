@@ -1228,56 +1228,89 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       ICON NAME ANNOUNCER — Persian speech
-       Speaks after hover pause, keyboard focus, or click.
+       SANA VOICE GUIDE — visible status + reliable speech
     ========================================= */
     const iconDock = document.querySelector(".sd-home-icon-dock");
     if (iconDock && !iconDock.dataset.voiceNamesReady) {
         iconDock.dataset.voiceNamesReady = "true";
+
+        const guide = document.createElement("aside");
+        guide.className = "sd-voice-guide";
+        guide.setAttribute("aria-live", "polite");
+        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدا</button>';
+        document.body.appendChild(guide);
+
+        const status = guide.querySelector("#sd-voice-status");
+        const current = guide.querySelector("#sd-voice-current");
+        const testButton = guide.querySelector("#sd-voice-test");
         let hoverTimer = null;
         let lastSpokenName = "";
         let lastSpokenAt = 0;
 
-        function announceIconName(item, force) {
-            const name = item && (item.dataset.label || item.getAttribute("aria-label") || item.title);
-            if (!name || !("speechSynthesis" in window)) return;
-            const now = Date.now();
-            if (!force && name === lastSpokenName && now - lastSpokenAt < 1300) return;
-
+        function getIconName(item) {
+            return item && (item.dataset.label || item.getAttribute("aria-label") || item.title || "").trim();
+        }
+        function speakName(name) {
+            if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+                status.textContent = "گفتار در این مرورگر پشتیبانی نمی‌شود";
+                return false;
+            }
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(name);
             utterance.lang = "fa-IR";
-            utterance.rate = 0.9;
-            utterance.pitch = 1.02;
-            const voices = window.speechSynthesis.getVoices();
-            const faVoice = voices.find(voice => /^fa([-_]|$)/i.test(voice.lang));
-            if (faVoice) utterance.voice = faVoice;
-            window.speechSynthesis.speak(utterance);
-            lastSpokenName = name;
-            lastSpokenAt = now;
+            utterance.rate = 0.88;
+            utterance.pitch = 1;
+            const chooseVoice = () => {
+                const voices = window.speechSynthesis.getVoices();
+                const faVoice = voices.find(v => /^fa([-_]|$)/i.test(v.lang));
+                if (faVoice) utterance.voice = faVoice;
+            };
+            chooseVoice();
+            utterance.onstart = () => { status.textContent = "در حال گفتن نام آیکون…"; guide.classList.add("is-speaking"); };
+            utterance.onend = () => { status.textContent = "آماده‌ام؛ یک آیکون دیگر انتخاب کن"; guide.classList.remove("is-speaking"); };
+            utterance.onerror = () => { status.textContent = "پخش صدا انجام نشد؛ صدای مرورگر را بررسی کن"; guide.classList.remove("is-speaking"); };
+            try {
+                window.speechSynthesis.speak(utterance);
+                lastSpokenName = name;
+                lastSpokenAt = Date.now();
+                return true;
+            } catch (error) {
+                status.textContent = "مرورگر اجازه پخش صدا نداد";
+                return false;
+            }
         }
-
+        function announceIconName(item, force) {
+            const name = getIconName(item);
+            if (!name) return;
+            current.textContent = name;
+            guide.classList.add("has-selection");
+            const now = Date.now();
+            if (!force && name === lastSpokenName && now - lastSpokenAt < 1400) return;
+            speakName(name);
+        }
         iconDock.querySelectorAll(".sd-home-icon-link").forEach(item => {
             item.addEventListener("pointerenter", event => {
                 if (event.pointerType === "touch") return;
                 clearTimeout(hoverTimer);
-                hoverTimer = window.setTimeout(() => announceIconName(item, false), 420);
+                const name = getIconName(item);
+                if (name) { current.textContent = name; guide.classList.add("has-selection"); }
+                hoverTimer = window.setTimeout(() => announceIconName(item, false), 500);
             });
             item.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
             item.addEventListener("focus", () => announceIconName(item, false));
-            item.addEventListener("click", () => announceIconName(item, true));
         });
-
-        /* Give link clicks a short announcement window before navigation. */
         iconDock.addEventListener("click", event => {
             const link = event.target.closest("a.sd-home-icon-link");
-            if (!link || event.defaultPrevented || event.button !== 0 ||
-                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            const destination = link.href;
+            if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const name = getIconName(link);
+            if (!name) return;
             event.preventDefault();
             announceIconName(link, true);
-            window.setTimeout(() => { window.location.href = destination; }, 720);
+            const destination = link.href;
+            window.setTimeout(() => { window.location.href = destination; }, 1150);
         }, true);
+        testButton.addEventListener("click", () => speakName("راهنمای صوتی سانا آماده است"));
+        if (!("speechSynthesis" in window)) status.textContent = "این مرورگر از گفتار پشتیبانی نمی‌کند";
     }
 
     console.log(
