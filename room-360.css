@@ -1,0 +1,24 @@
+/* SanaDemo immersive 360 room */
+#sd-room-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+body.sd-room-enabled{background:transparent!important}
+body.sd-room-enabled>.background-effects{opacity:.28}
+body.sd-room-enabled>header,
+body.sd-room-enabled>main,
+body.sd-room-enabled>footer{position:relative;z-index:2}
+body.sd-room-enabled>.background-effects{z-index:1}
+body.sd-room-enabled>header.navbar{background:rgba(4,8,24,.66)!important}
+body.sd-room-enabled main{isolation:isolate}
+body.sd-room-enabled .hero-section,
+body.sd-room-enabled .sd-speedtest-card,
+body.sd-room-enabled .dashboard-card{backdrop-filter:blur(14px) saturate(135%)}
+#sd-room-hud{position:fixed;z-index:1200;left:18px;bottom:18px;display:flex;align-items:center;gap:9px;padding:9px;border:1px solid rgba(104,231,255,.3);border-radius:16px;background:rgba(4,10,29,.82);box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 24px rgba(0,210,255,.12);backdrop-filter:blur(16px);direction:rtl;color:#eafaff;font:600 12px Tahoma,sans-serif}
+#sd-room-hud button{border:1px solid rgba(105,230,255,.38);border-radius:11px;padding:10px 13px;background:linear-gradient(110deg,rgba(0,214,242,.2),rgba(126,83,255,.24));color:#eafaff;font:700 12px Tahoma,sans-serif;cursor:pointer}
+#sd-room-hud button[aria-pressed=true]{background:linear-gradient(110deg,#00cfe8,#8a6aff);color:#071329}
+#sd-room-hud .sd-room-hint{max-width:175px;color:#a9c7e6;line-height:1.7}
+#sd-room-status{position:fixed;z-index:1199;left:18px;bottom:82px;padding:8px 11px;border:1px solid rgba(104,231,255,.2);border-radius:10px;background:rgba(4,10,29,.75);color:#aeefff;font:11px Tahoma,sans-serif;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s;pointer-events:none}
+#sd-room-status.is-visible{opacity:1;transform:translateY(0)}
+body.sd-room-rotate-mode{cursor:grab;user-select:none}
+body.sd-room-rotate-mode.sd-room-dragging{cursor:grabbing}
+body.sd-room-rotate-mode main{touch-action:none}
+@media(max-width:600px){#sd-room-hud{left:10px;bottom:10px;right:10px;justify-content:space-between}#sd-room-hud .sd-room-hint{max-width:145px;font-size:10px}#sd-room-status{left:10px;bottom:76px}}
+@media(prefers-reduced-motion:reduce){#sd-room-status{transition:none}}
