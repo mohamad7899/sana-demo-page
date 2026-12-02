@@ -6072,3 +6072,69 @@ body:not(.home-page) .sd-back-top { display: none !important; }
     transition:none!important;
   }
 }
+
+
+/* SanaDemo 3D depth + restored continuous 360 rotation */
+.home-page .sd-home-icon-dock{
+  perspective:1500px!important;
+  perspective-origin:50% 42%;
+  transform-style:preserve-3d!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link{
+  transform-style:preserve-3d!important;
+  transform:translateZ(0);
+  animation:sdDeepFloat 4.8s ease-in-out infinite!important;
+  filter:drop-shadow(0 18px 15px rgba(0,0,0,.42));
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{
+  transform-box:fill-box;
+  transform-origin:center;
+  transform-style:preserve-3d!important;
+  backface-visibility:visible!important;
+  will-change:transform,filter;
+  animation:sdDeepSpin 10s linear infinite!important;
+  filter:
+    drop-shadow(2px 3px 0 rgba(112,77,32,.9))
+    drop-shadow(4px 6px 0 rgba(61,49,31,.72))
+    drop-shadow(7px 10px 5px rgba(0,0,0,.55))
+    drop-shadow(0 0 12px rgba(231,190,112,.36))!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(2n) .sd-real-icon{
+  animation-duration:12s!important;
+  animation-direction:reverse!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(3n) .sd-real-icon{
+  animation-duration:14s!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible{
+  transform:translateY(-13px) translateZ(55px) rotateX(16deg) rotateY(-12deg) scale(1.16)!important;
+  filter:drop-shadow(0 28px 22px rgba(0,0,0,.62))!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-real-icon,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible .sd-real-icon{
+  animation-duration:2.4s!important;
+  filter:
+    drop-shadow(2px 3px 0 rgba(138,97,37,.95))
+    drop-shadow(5px 7px 0 rgba(67,52,29,.82))
+    drop-shadow(9px 13px 7px rgba(0,0,0,.6))
+    drop-shadow(0 0 18px rgba(255,218,145,.78))
+    drop-shadow(0 0 30px rgba(68,204,218,.35))!important;
+}
+@keyframes sdDeepSpin{
+  0%{transform:rotateY(0deg) rotateX(-9deg) translateZ(10px)}
+  25%{transform:rotateY(90deg) rotateX(0deg) translateZ(18px)}
+  50%{transform:rotateY(180deg) rotateX(9deg) translateZ(10px)}
+  75%{transform:rotateY(270deg) rotateX(0deg) translateZ(18px)}
+  100%{transform:rotateY(360deg) rotateX(-9deg) translateZ(10px)}
+}
+@keyframes sdDeepFloat{
+  0%,100%{translate:0 0}
+  50%{translate:0 -10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link,
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{
+    animation:none!important;
+  }
+}
