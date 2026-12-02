@@ -2847,3 +2847,133 @@ footer,.footer{
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  #dashboard .sd-clean-grid>.dashboard-card:hover{transform:none!important}
 }
+
+
+/* =========================================================
+   SanaDemo 2.0 — final responsive layout refinement
+   Scoped to layout and presentation; existing page logic is untouched.
+========================================================= */
+:root{
+  --sd-v2-cyan:#55eaff;
+  --sd-v2-violet:#9b83ff;
+  --sd-v2-pink:#ff68c8;
+}
+html,body{width:100%;min-width:0;overflow-x:clip}
+body{
+  min-height:100vh;
+  min-height:100svh;
+  background:
+    radial-gradient(ellipse at 8% 24%,rgba(0,190,255,.14),transparent 34%),
+    radial-gradient(ellipse at 92% 72%,rgba(145,72,255,.16),transparent 38%),
+    linear-gradient(135deg,#070d20 0%,#0b1029 52%,#100c29 100%);
+}
+.navbar{
+  width:calc(100% - 32px)!important;
+  max-width:1540px!important;
+  margin:14px auto 22px!important;
+  border-radius:18px!important;
+}
+.nav-content{
+  width:100%!important;
+  min-height:72px!important;
+  padding-inline:clamp(16px,2.4vw,38px)!important;
+}
+.sd-v2-hero{
+  width:calc(100% - 48px)!important;
+  max-width:1540px!important;
+  min-height:clamp(350px,35vw,490px);
+  margin:clamp(22px,3vw,42px) auto 34px!important;
+  padding:clamp(30px,5vw,76px)!important;
+  border-radius:30px!important;
+  grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)!important;
+  gap:clamp(28px,5vw,76px)!important;
+}
+.sd-v2-copy{max-width:760px}
+.sd-v2-hero h1{max-width:760px;line-height:1.5}
+.sd-v2-visual{min-height:300px!important}
+.sd-v2-core{width:min(260px,72%)!important}
+#dashboard.dashboard-section{
+  width:calc(100% - 48px)!important;
+  max-width:1480px!important;
+  margin:clamp(36px,5vw,66px) auto clamp(54px,7vw,92px)!important;
+  padding:0!important;
+}
+#dashboard .section-title{margin-bottom:clamp(24px,3vw,38px)!important}
+#dashboard .dashboard-grid.sd-clean-grid{
+  width:100%!important;
+  max-width:none!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:clamp(14px,1.6vw,24px)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card{
+  min-height:clamp(184px,15vw,228px)!important;
+  padding:clamp(20px,2.1vw,30px)!important;
+  border-radius:22px!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card .card-icon{
+  width:52px!important;height:52px!important;
+  font-size:27px!important;margin-bottom:15px!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card h3{
+  font-size:clamp(14px,1.15vw,17px)!important;
+}
+footer,.footer{
+  width:100%!important;
+  margin-top:auto!important;
+  padding:30px clamp(18px,4vw,60px)!important;
+}
+@media(max-width:1100px){
+  .sd-v2-hero{grid-template-columns:minmax(0,1fr) minmax(230px,.8fr)!important}
+  #dashboard .dashboard-grid.sd-clean-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+  .navbar{width:calc(100% - 20px)!important;margin:10px auto 18px!important}
+  .nav-content{min-height:64px!important;padding-inline:14px!important}
+  .sd-v2-hero{
+    width:calc(100% - 24px)!important;
+    min-height:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    margin:20px auto 26px!important;
+    padding:24px 19px!important;
+    border-radius:22px!important;
+  }
+  .sd-v2-visual{grid-row:1;min-height:205px!important}
+  .sd-v2-core{width:170px!important;border-radius:21px!important}
+  .sd-v2-copy{text-align:center}
+  .sd-v2-copy p{margin-inline:auto}
+  .sd-v2-actions{justify-content:center}
+  #dashboard.dashboard-section{
+    width:calc(100% - 24px)!important;
+    margin:28px auto 48px!important;
+  }
+  #dashboard .dashboard-grid.sd-clean-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:12px!important;
+  }
+  #dashboard .sd-clean-grid>.dashboard-card{
+    min-height:152px!important;
+    padding:16px!important;
+    border-radius:18px!important;
+  }
+  #dashboard .sd-clean-grid>.dashboard-card .card-icon{
+    width:45px!important;height:45px!important;
+    font-size:24px!important;margin-bottom:11px!important;
+  }
+  #dashboard .sd-clean-grid>.dashboard-card h3{font-size:13px!important}
+  footer,.footer{padding:25px 14px!important}
+}
+@media(max-width:370px){
+  .sd-v2-hero{padding:21px 15px!important}
+  #dashboard .dashboard-grid.sd-clean-grid{gap:9px!important}
+  #dashboard .sd-clean-grid>.dashboard-card{min-height:140px!important;padding:12px!important}
+}
+@media(hover:none),(pointer:coarse){
+  #dashboard .sd-clean-grid>.dashboard-card:hover{
+    transform:translateY(-2px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-v2-core,#dashboard .sd-clean-grid>.dashboard-card{animation:none!important}
+  #dashboard .sd-clean-grid>.dashboard-card{transition:none!important}
+}
