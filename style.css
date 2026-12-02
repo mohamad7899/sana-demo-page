@@ -5799,3 +5799,33 @@ body:not(.home-page) .sd-back-top { display: none !important; }
  .home-page .sd-home-icon-link{width:64px;height:64px}
  .home-page .sd-home-icon-link .sd-real-icon{width:44px;height:44px}
 }
+
+
+/* 3D rotating tool icons — full 360 degree rotation */
+.home-page .sd-home-icon-link{
+ perspective:700px;
+ transform-style:preserve-3d;
+}
+.home-page .sd-home-icon-link .sd-real-icon{
+ transform-style:preserve-3d;
+ backface-visibility:visible;
+ will-change:transform,filter;
+ animation:sdIconSpin360 12s linear infinite;
+}
+.home-page .sd-home-icon-link:nth-child(2n) .sd-real-icon{animation-duration:15s;animation-direction:reverse}
+.home-page .sd-home-icon-link:nth-child(3n) .sd-real-icon{animation-duration:18s}
+@keyframes sdIconSpin360{
+ 0%{transform:rotateY(0deg) rotateX(-7deg) translateZ(0)}
+ 25%{transform:rotateY(90deg) rotateX(2deg) translateZ(3px)}
+ 50%{transform:rotateY(180deg) rotateX(7deg) translateZ(0)}
+ 75%{transform:rotateY(270deg) rotateX(0deg) translateZ(3px)}
+ 100%{transform:rotateY(360deg) rotateX(-7deg) translateZ(0)}
+}
+.home-page .sd-home-icon-link:hover .sd-real-icon,
+.home-page .sd-home-icon-link:focus-visible .sd-real-icon{
+ animation-duration:1.15s;
+ filter:drop-shadow(0 8px 13px rgba(0,0,0,.3)) drop-shadow(0 0 20px rgba(255,220,150,.58));
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page .sd-home-icon-link .sd-real-icon{animation:none!important;will-change:auto}
+}
