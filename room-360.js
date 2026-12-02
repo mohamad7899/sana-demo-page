@@ -72,19 +72,24 @@ function createCore(){
  }
 }
 function createCards(){
- cardGroup=new THREE.Group();scene.add(cardGroup);
+ // کارت‌ها فرزند مستقیم هسته‌اند؛ بنابراین دقیقاً همراه کره می‌چرخند.
+ cardGroup=new THREE.Group();coreGroup.add(cardGroup);
  const n=sourceCards.length;
+ const goldenAngle=Math.PI*(3-Math.sqrt(5));
+ const frontRotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,1));
  sourceCards.forEach((card,i)=>{
-  const a=-Math.PI/2+i*Math.PI*2/n;
-  const radius=5.15;
-  const x=Math.cos(a)*radius;
-  const y=Math.sin(a)*radius*.62;
-  const z=(i%2===0)?-.05:.35;
+  // توزیع فیبوناچی برای پخش یکنواخت کارت‌ها روی تمام سطح کره
+  const y=1-2*(i+.5)/n;
+  const ring=Math.sqrt(Math.max(0,1-y*y));
+  const theta=i*goldenAngle;
+  const normal=new THREE.Vector3(Math.cos(theta)*ring,y,Math.sin(theta)*ring).applyQuaternion(frontRotation).normalize();
+  const radius=2.79;
   const mat=new THREE.MeshBasicMaterial({map:cardTexture(card),transparent:true,side:THREE.DoubleSide,depthTest:true});
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.05,1.28),mat);
-  mesh.position.set(x,y,z);
-  mesh.rotation.z=(Math.cos(a)*-.07);
-  mesh.userData={card,href:card.tagName==="A"?card.getAttribute("href"):null,phase:i*1.37,base:mesh.position.clone()};
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.62),mat);
+  mesh.position.copy(normal).multiplyScalar(radius);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
+  mesh.rotateZ((i%2?1:-1)*.035);
+  mesh.userData={card,href:card.tagName==="A"?card.getAttribute("href"):null,phase:i*1.37,base:mesh.position.clone(),normal:normal.clone()};
   cardGroup.add(mesh);meshes.push(mesh);
  });
 }
