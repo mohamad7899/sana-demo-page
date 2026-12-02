@@ -1,0 +1,105 @@
+/* SanaDemo — 3D orbital dashboard layout */
+#dashboard .dashboard-grid.sd-orbit-grid{
+  position:relative;
+  display:block;
+  width:min(100%,1440px);
+  height:clamp(690px,76vw,900px);
+  margin:30px auto 10px;
+  padding:0;
+  perspective:1500px;
+  transform-style:preserve-3d;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 50%,rgba(24,104,255,.13),transparent 34%),
+    radial-gradient(ellipse at 50% 50%,rgba(190,35,255,.10),transparent 58%);
+}
+#dashboard .dashboard-grid.sd-orbit-grid::before,
+#dashboard .dashboard-grid.sd-orbit-grid::after{
+  content:"";position:absolute;left:50%;top:50%;width:78%;height:58%;
+  border:1px solid rgba(0,220,255,.42);border-radius:50%;
+  transform:translate(-50%,-50%) rotate(-13deg) rotateX(62deg);
+  box-shadow:0 0 18px rgba(0,220,255,.18),inset 0 0 18px rgba(0,220,255,.08);
+  pointer-events:none;z-index:-1;
+}
+#dashboard .dashboard-grid.sd-orbit-grid::after{
+  width:92%;height:72%;border-color:rgba(207,58,255,.36);
+  transform:translate(-50%,-50%) rotate(17deg) rotateX(62deg);
+  box-shadow:0 0 22px rgba(207,58,255,.16),inset 0 0 18px rgba(207,58,255,.06);
+}
+#dashboard .sd-orbit-grid > .dashboard-card{
+  --orbit-delay:0s;
+  position:absolute;
+  left:var(--orbit-left);top:var(--orbit-top);right:auto;bottom:auto;
+  width:clamp(178px,22%,270px);min-height:150px;height:auto;
+  margin:0;padding:22px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:8px;
+  border:1px solid rgba(74,218,255,.58);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(10,25,66,.92),rgba(42,13,81,.82));
+  box-shadow:0 14px 38px rgba(0,0,0,.34),0 0 18px rgba(0,195,255,.22),inset 0 1px 0 rgba(255,255,255,.2);
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+  transform-style:preserve-3d;
+  animation:sdOrbitFloat 7s ease-in-out infinite;
+  animation-delay:var(--orbit-delay);
+  transition:border-color .3s ease,box-shadow .3s ease,background .3s ease;
+  z-index:1;
+}
+#dashboard .sd-orbit-grid > .dashboard-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(130deg,rgba(0,235,255,.9),transparent 38%,rgba(227,57,255,.9));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.8;
+}
+#dashboard .sd-orbit-grid > .dashboard-card:hover{
+  z-index:5;border-color:#f18cff;
+  box-shadow:0 20px 48px rgba(0,0,0,.42),0 0 30px rgba(0,220,255,.35),0 0 38px rgba(211,50,255,.22);
+  background:linear-gradient(145deg,rgba(9,34,82,.98),rgba(64,16,105,.94));
+}
+#dashboard .sd-orbit-grid > .dashboard-card .card-icon{
+  font-size:clamp(29px,3vw,42px);
+  filter:drop-shadow(0 0 12px rgba(0,220,255,.7));
+  transform:translateZ(28px);
+}
+#dashboard .sd-orbit-grid > .dashboard-card h3{
+  margin:3px 0;color:#f8fbff;font-size:clamp(14px,1.35vw,18px);
+  transform:translateZ(22px);text-shadow:0 0 14px rgba(95,220,255,.35);
+}
+#dashboard .sd-orbit-grid > .dashboard-card .clock-display,
+#dashboard .sd-orbit-grid > .dashboard-card .date-display,
+#dashboard .sd-orbit-grid > .dashboard-card .sd-threat-card-note{
+  transform:translateZ(18px);font-size:12px;
+}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(1){--orbit-left:5%;--orbit-top:17%;--orbit-delay:-1s;rotate:-9deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(2){--orbit-left:35%;--orbit-top:3%;--orbit-delay:-3s;rotate:5deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(3){--orbit-left:70%;--orbit-top:15%;--orbit-delay:-2s;rotate:8deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(4){--orbit-left:77%;--orbit-top:43%;--orbit-delay:-4s;rotate:-7deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(5){--orbit-left:65%;--orbit-top:72%;--orbit-delay:-1.5s;rotate:6deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(6){--orbit-left:34%;--orbit-top:78%;--orbit-delay:-3.5s;rotate:-5deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(7){--orbit-left:4%;--orbit-top:68%;--orbit-delay:-2.5s;rotate:7deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(8){--orbit-left:0%;--orbit-top:42%;--orbit-delay:-5s;rotate:-6deg}
+@keyframes sdOrbitFloat{
+  0%,100%{transform:translate3d(0,0,0) perspective(1000px) rotateX(var(--pointer-rotate-x,0deg)) rotateY(var(--pointer-rotate-y,0deg)) translateZ(0)}
+  50%{transform:translate3d(0,-13px,22px) perspective(1000px) rotateX(var(--pointer-rotate-x,0deg)) rotateY(var(--pointer-rotate-y,0deg)) translateZ(8px)}
+}
+@media(max-width:760px){
+  #dashboard .dashboard-grid.sd-orbit-grid{
+    height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;padding:28px 5px 35px;perspective:1000px;
+  }
+  #dashboard .dashboard-grid.sd-orbit-grid::before{width:95%;height:80%}
+  #dashboard .dashboard-grid.sd-orbit-grid::after{width:110%;height:94%}
+  #dashboard .sd-orbit-grid > .dashboard-card{
+    position:relative;inset:auto;width:auto;min-height:142px;padding:18px 10px;
+    rotate:0deg!important;border-radius:17px;
+  }
+  #dashboard .sd-orbit-grid > .dashboard-card:nth-child(2n){transform:translateY(17px)}
+  #dashboard .sd-orbit-grid > .dashboard-card:nth-child(2n+1){transform:translateY(-8px)}
+}
+@media(max-width:390px){
+  #dashboard .dashboard-grid.sd-orbit-grid{gap:10px}
+  #dashboard .sd-orbit-grid > .dashboard-card{min-height:130px;padding:14px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sd-orbit-grid > .dashboard-card{animation:none!important;transition:none!important}
+}
