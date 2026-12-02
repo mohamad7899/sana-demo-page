@@ -2370,3 +2370,13 @@ main{width:100%!important;max-width:none!important;margin-inline:0!important;pad
 footer{margin-top:36px}
 .footer-content{width:min(1450px,96%)}
 @media(max-width:700px){main{padding-inline:0!important}.navbar{width:94vw!important}.nav-content{min-height:64px;padding-inline:14px}}
+
+/* ===== SANADEMO EDGE-TO-EDGE SITE DESIGN ===== */
+html,body{width:100%!important;max-width:none!important;min-height:100%;margin:0!important;padding:0!important;overflow-x:hidden!important}
+body{background:radial-gradient(ellipse at 8% 18%,rgba(0,207,255,.17),transparent 31%),radial-gradient(ellipse at 92% 78%,rgba(195,54,255,.17),transparent 34%),radial-gradient(rgba(91,200,255,.10) .7px,transparent .7px) 0 0/26px 26px,linear-gradient(135deg,#05091b 0%,#0b1230 50%,#100821 100%)!important}
+main{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;left:auto!important;right:auto!important}
+.navbar{position:relative!important;top:auto!important;width:calc(100% - 40px)!important;max-width:none!important;margin:14px 20px 18px!important;border-radius:18px!important}
+.nav-content{width:100%!important;min-height:76px!important;padding-inline:clamp(18px,3vw,52px)!important}
+footer,.footer{width:100%!important;max-width:none!important;margin:0!important;padding:35px clamp(18px,4vw,60px)!important;border-top:1px solid rgba(69,213,255,.28)!important;background:linear-gradient(100deg,rgba(3,12,32,.96),rgba(22,10,48,.96))!important}
+.footer-content{width:100%!important;max-width:none!important}
+@media(max-width:700px){.navbar{width:calc(100% - 20px)!important;margin:10px!important}.nav-content{min-height:64px!important;padding-inline:14px!important}footer,.footer{padding:26px 14px!important}}
