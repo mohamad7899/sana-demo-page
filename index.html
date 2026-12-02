@@ -54,11 +54,9 @@
     <script src="script.js" defer></script>
     <link rel="stylesheet" href="room-360.css?v=20261202-sphere3">
     <style>
-      .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:190px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
+      .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
       .sd-speedtest-launch-card:before{content:"";position:absolute;width:150px;height:150px;top:-90px;right:-50px;border-radius:50%;background:rgba(0,229,255,.2);filter:blur(35px);pointer-events:none}
       .sd-speedtest-launch-card .card-icon{font-size:36px;filter:drop-shadow(0 0 12px rgba(0,229,255,.55))}
-      .sd-speedtest-launch-note{color:#b9c8e6;font-size:11px;line-height:1.8}
-      .sd-speedtest-launch-action{margin-top:4px;padding:7px 12px;border:1px solid rgba(0,229,255,.25);border-radius:20px;color:#83efff;background:rgba(0,229,255,.07);font-size:11px;font-weight:800}
       .sd-speedtest-launch-card:hover{border-color:rgba(0,229,255,.7);box-shadow:0 0 28px rgba(0,229,255,.16)}
     </style>
 
@@ -190,6 +188,12 @@
 
                 </a>
 
+        <!-- Speed test launch card -->
+        <a href="speed-test.html" class="dashboard-card sd-speedtest-launch-card" aria-label="ورود به صفحه اختصاصی تست اینترنت">
+            <div class="card-icon" aria-hidden="true">🚀</div>
+            <h3>تست اینترنت</h3>
+        </a>
+
                 <!-- Music -->
                 <a href="music.html"
                    class="dashboard-card">
@@ -288,14 +292,6 @@
 </style>
 
     <!-- Real Internet Speed Test -->
-        <!-- Speed test is now a dedicated page -->
-        <a class="dashboard-card sd-speedtest-launch-card" href="speed-test.html" aria-label="ورود به صفحه اختصاصی تست سرعت اینترنت">
-            <div class="card-icon" aria-hidden="true">🚀</div>
-            <h3>تست سرعت اینترنت</h3>
-            <span class="sd-speedtest-launch-note">دانلود • آپلود • Ping • تحلیل هوشمند</span>
-            <span class="sd-speedtest-launch-action">ورود به آزمایشگاه ←</span>
-        </a>
-
         <!-- Safe, clearly labeled cyber-incident simulation -->
         <section class="sd-threat-modal" id="sd-threat-modal" role="dialog" aria-modal="true" aria-labelledby="sd-threat-title" aria-describedby="sd-threat-description" hidden>
             <div class="sd-threat-backdrop" data-threat-close></div>
