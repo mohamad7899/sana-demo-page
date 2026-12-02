@@ -65,7 +65,7 @@ function layout(){
  if(camera){camera.position.set(0,0,focal);camera.aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight);camera.updateProjectionMatrix();}
 }
 function applyRotation(){
- world.style.transform="rotateX("+pitch+"rad) rotateY("+yaw+"rad)";
+ world.style.transform="rotateY("+yaw+"rad) rotateX("+pitch+"rad)";
 }
 async function init3D(){
  const canvas=stage.querySelector("canvas");
