@@ -4761,3 +4761,161 @@ a{color:inherit}
 @media(prefers-reduced-motion:reduce){
   .sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none!important}
 }
+
+
+/* =========================================================
+   SanaDemo — MODERN ARCTIC GLASS
+   Unified ice-blue + white visual system, layered glass,
+   soft violet reflections and preserved liquid 3D motion.
+========================================================= */
+:root{
+  color-scheme:light!important;
+  --bg:#f3f8fd!important;
+  --bg-secondary:#e8f1fa!important;
+  --primary:#2588c8!important;
+  --secondary:#8299e8!important;
+  --accent:#9b8be0!important;
+  --text:#20364d!important;
+  --muted:#657d94!important;
+  --card-bg:rgba(255,255,255,.78)!important;
+  --card-border:rgba(111,166,207,.34)!important;
+  --nav-bg:rgba(250,253,255,.84)!important;
+  --glow:rgba(67,158,218,.22)!important;
+  --shadow:rgba(62,105,145,.13)!important;
+  --weather-light:rgba(117,190,231,.16)!important;
+  --weather-overlay:rgba(245,250,255,.05)!important;
+}
+html,body,body[data-weather]{
+  color-scheme:light!important;
+  color:#20364d!important;
+  background-color:#f3f8fd!important;
+  background-image:
+    radial-gradient(ellipse at 8% 4%,rgba(174,218,246,.62),transparent 34%),
+    radial-gradient(ellipse at 92% 18%,rgba(201,197,246,.43),transparent 31%),
+    radial-gradient(ellipse at 52% 100%,rgba(211,231,247,.7),transparent 42%),
+    linear-gradient(145deg,#fbfdff 0%,#edf5fc 48%,#f5f8fd 100%)!important;
+  background-attachment:fixed!important;
+}
+body::before{
+  opacity:.55!important;
+  background:linear-gradient(118deg,transparent 12%,rgba(255,255,255,.72) 48%,transparent 76%)!important;
+}
+body::after{
+  opacity:1!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.22),transparent 62%)!important;
+}
+.background-effects .bg-orb,.hero-orb{opacity:.13!important;filter:blur(100px)!important}
+.navbar{
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(237,246,253,.82))!important;
+  border:1px solid rgba(126,174,210,.38)!important;
+  box-shadow:0 13px 36px rgba(69,117,157,.13),inset 0 1px 0 #fff!important;
+  -webkit-backdrop-filter:blur(30px) saturate(155%)!important;
+  backdrop-filter:blur(30px) saturate(155%)!important;
+}
+.brand,.logo{color:#247fb8!important;text-shadow:0 2px 14px rgba(71,156,211,.18)!important}
+.brand span,.logo span{color:#8d80cf!important}
+.nav-links a{color:#58718a!important}
+.nav-links a:hover,.nav-links a.active{
+  color:#176fa9!important;background:rgba(95,174,222,.14)!important;
+  box-shadow:0 5px 18px rgba(67,151,207,.13)!important;
+}
+.menu-toggle{color:#267fb8!important;background:rgba(255,255,255,.9)!important;border-color:rgba(111,166,207,.35)!important}
+.card,.dashboard-card,.monitor-item,.features-grid .card,.features-page-grid .card,
+#dashboard .sd-clean-grid>.dashboard-card,.device-grid>*,.device-detail-grid>*{
+  color:#294158!important;
+  background:
+    linear-gradient(148deg,rgba(255,255,255,.97),rgba(242,249,255,.88) 54%,rgba(230,241,251,.82)) padding-box,
+    linear-gradient(135deg,rgba(255,255,255,.99),rgba(119,180,219,.48) 48%,rgba(167,157,224,.34)) border-box!important;
+  border:1px solid transparent!important;
+  -webkit-backdrop-filter:blur(28px) saturate(150%)!important;
+  backdrop-filter:blur(28px) saturate(150%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(111,153,188,.08),0 17px 40px rgba(64,111,151,.13)!important;
+}
+.card::before,.dashboard-card::before,.monitor-item::before,
+.features-grid .card::before,.features-page-grid .card::before{
+  background:
+    radial-gradient(300px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(255,255,255,.92),transparent 65%),
+    linear-gradient(128deg,rgba(255,255,255,.58),transparent 48%,rgba(152,177,230,.07))!important;
+  opacity:.78!important;
+}
+.card h3,.dashboard-card h3,.monitor-item h3,
+.features-grid .card h3,.features-page-grid .card h3,
+#dashboard .sd-clean-grid>.dashboard-card h3{
+  color:#24415b!important;text-shadow:0 1px 5px rgba(255,255,255,.9)!important;
+}
+.card p,.dashboard-card p,.monitor-item p,
+.features-grid .card p,.features-page-grid .card p,
+#dashboard .sd-clean-grid>.dashboard-card p{color:#637d94!important}
+.card-icon,.monitor-icon{filter:drop-shadow(0 5px 9px rgba(73,139,184,.2))!important}
+.section-heading h2,.section-title h2,.page-header h1,
+.hero h1,.hero-content h1{color:#203b55!important}
+.section-heading p,.section-title p,.page-header p,
+.hero p,.hero-content p{color:#657f97!important}
+.section-title>span,.hero-badge,.hero-tag{color:#277fb7!important}
+.btn,.btn-primary,.hero-buttons a,.sd-crystal-hero__button{
+  color:#fff!important;
+  background:linear-gradient(118deg,#278fc9,#8195df 72%,#9b8bd9)!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:0 9px 24px rgba(67,145,199,.23),inset 0 1px 0 rgba(255,255,255,.32)!important;
+}
+.btn-secondary{
+  color:#2879ad!important;background:rgba(255,255,255,.86)!important;
+  border:1px solid rgba(111,166,207,.42)!important;
+}
+.btn:hover,.btn-primary:hover,.btn-secondary:hover,.hero-buttons a:hover{
+  box-shadow:0 14px 30px rgba(66,143,197,.24),inset 0 1px 0 rgba(255,255,255,.5)!important;
+}
+.sd-crystal-hero,.sd-luxury-intro{
+  border:1px solid rgba(130,178,213,.45)!important;
+  background:
+    radial-gradient(ellipse at 82% 38%,rgba(151,207,239,.35),transparent 38%),
+    radial-gradient(ellipse at 18% 100%,rgba(190,183,239,.19),transparent 42%),
+    linear-gradient(120deg,rgba(255,255,255,.97),rgba(239,247,253,.91) 56%,rgba(231,240,250,.94))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.99),inset 0 -24px 55px rgba(112,160,197,.08),0 25px 58px rgba(65,111,151,.15)!important;
+}
+.sd-crystal-hero:before,.sd-luxury-intro:before{
+  background:linear-gradient(112deg,transparent 8%,rgba(255,255,255,.82) 44%,transparent 72%)!important;
+}
+.sd-crystal-hero__eyebrow,.sd-luxury-intro__eyebrow{color:#63829d!important}
+.sd-crystal-hero__eyebrow i{background:#5aa6d4!important;box-shadow:0 0 14px rgba(77,166,218,.55)!important}
+.sd-crystal-hero h1,.sd-luxury-intro h1{color:#203d58!important}
+.sd-crystal-hero h1 span,.sd-luxury-intro h1 span{color:#3889bd!important;text-shadow:0 0 22px rgba(89,165,211,.2)!important}
+.sd-crystal-hero p,.sd-luxury-intro p{color:#627d96!important}
+.sd-liquid-art{filter:drop-shadow(0 25px 25px rgba(67,119,162,.2))!important}
+.sd-liquid-art__ribbon{
+  border-color:rgba(95,157,201,.66)!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(163,211,240,.52) 35%,rgba(135,154,216,.22) 62%,rgba(255,255,255,.82))!important;
+  box-shadow:inset 12px 10px 25px rgba(255,255,255,.98),inset -15px -18px 32px rgba(69,117,158,.16),0 0 38px rgba(120,184,222,.25)!important;
+}
+.sd-liquid-art__fold{
+  border-color:rgba(105,159,200,.66)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(172,211,237,.48) 42%,rgba(139,151,211,.25) 72%,rgba(255,255,255,.86))!important;
+  box-shadow:inset 8px 8px 18px rgba(255,255,255,.98),inset -10px -12px 24px rgba(71,113,154,.13)!important;
+}
+.sd-liquid-art__shine{background:rgba(255,255,255,.98)!important}
+input,select,textarea{
+  color:#29445d!important;background:rgba(255,255,255,.92)!important;
+  border-color:rgba(113,163,201,.42)!important;
+  box-shadow:inset 0 1px 3px rgba(58,103,142,.05)!important;
+}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid rgba(65,157,211,.22)!important;border-color:#69acd4!important;
+}
+::placeholder{color:#8a9eaf!important}
+footer,.footer{
+  color:#607b94!important;
+  background:rgba(236,245,252,.62)!important;
+  border-color:rgba(123,166,199,.24)!important;
+}
+a{ -webkit-tap-highlight-color:transparent }
+::selection{background:rgba(75,157,211,.24);color:#20364d}
+@media(max-width:760px){
+  .navbar{background:rgba(250,253,255,.95)!important}
+  .card,.dashboard-card,.monitor-item,.features-grid .card,.features-page-grid .card{
+    -webkit-backdrop-filter:blur(23px) saturate(140%)!important;
+    backdrop-filter:blur(23px) saturate(140%)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none!important}
+}
