@@ -25,3 +25,56 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .sd-world-status{width:100%;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.sd-universe-controls button{transition:none}}
+
+/* ===== Full viewport 3D home stage ===== */
+.sd-universe{
+ position:relative!important;left:50%!important;transform:translateX(-50%)!important;
+ width:100vw!important;max-width:none!important;
+ height:clamp(720px,calc(100svh - 105px),980px)!important;min-height:720px;
+ margin:0!important;overflow:hidden!important;
+ border-top:1px solid rgba(62,220,255,.22);border-bottom:1px solid rgba(156,83,255,.25);
+ background:
+  radial-gradient(ellipse at 50% 46%,rgba(20,96,190,.34),transparent 36%),
+  radial-gradient(ellipse at 14% 82%,rgba(0,209,255,.12),transparent 32%),
+  radial-gradient(ellipse at 88% 20%,rgba(186,54,255,.18),transparent 34%),
+  linear-gradient(135deg,#050a1c 0%,#0b1230 48%,#100a2a 100%)!important;
+ box-shadow:inset 0 0 90px rgba(0,0,0,.35),0 22px 70px rgba(0,0,0,.18);
+}
+.sd-universe:before{width:clamp(300px,38vw,620px)!important;height:clamp(300px,38vw,620px)!important;left:-10%!important;top:8%!important;opacity:.25!important;filter:blur(85px)!important;background:#087cba!important}
+.sd-universe:after{width:clamp(300px,36vw,580px)!important;height:clamp(300px,36vw,580px)!important;right:-8%!important;bottom:-5%!important;opacity:.25!important;filter:blur(90px)!important;background:#7525bb!important}
+.sd-universe-viewport{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.sd-universe-viewport:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background-image:linear-gradient(rgba(87,174,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(87,174,255,.045) 1px,transparent 1px),radial-gradient(circle,rgba(145,226,255,.65) 1px,transparent 1.7px);
+ background-size:54px 54px,54px 54px,125px 125px;background-position:center,center,12px 19px;
+ mask-image:radial-gradient(ellipse at center,#000 12%,transparent 78%);
+}
+.sd-universe-canvas{position:relative;z-index:0;display:block;width:100%!important;height:100%!important;cursor:grab;touch-action:pan-y}
+.sd-universe-hud{
+ top:clamp(18px,3vh,34px)!important;width:min(94%,820px)!important;padding:18px 28px 17px!important;
+ border:1px solid rgba(92,224,255,.28);border-radius:24px;
+ background:linear-gradient(135deg,rgba(5,17,43,.72),rgba(32,13,65,.62));
+ box-shadow:0 14px 48px rgba(0,0,0,.25),0 0 35px rgba(0,205,255,.09),inset 0 1px rgba(255,255,255,.09);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.sd-universe-kicker{font-size:11px!important;letter-spacing:3px!important;color:#75efff!important}
+.sd-universe-hud strong{font-size:clamp(24px,3vw,38px)!important;line-height:1.5;color:#f7fbff!important;text-shadow:0 0 26px rgba(69,213,255,.32)}
+.sd-universe-hud small{font-size:12px!important;color:#b6c8e8!important}
+.sd-universe-stats{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:3px;pointer-events:none}
+.sd-universe-stats span{padding:7px 12px;border:1px solid rgba(105,220,255,.2);border-radius:30px;background:rgba(0,190,255,.07);color:#bcefff;font-size:10px;letter-spacing:.2px}
+.sd-universe-controls{
+ bottom:clamp(16px,3vh,30px)!important;width:min(94%,760px)!important;padding:10px 13px;
+ border:1px solid rgba(110,203,255,.2);border-radius:18px;background:rgba(4,12,31,.66);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 35px rgba(0,0,0,.24)
+}
+.sd-universe-controls button{padding:11px 19px!important;border-radius:13px!important;background:linear-gradient(135deg,rgba(9,51,87,.92),rgba(47,23,91,.92))!important;border-color:rgba(91,226,255,.42)!important}
+.sd-world-status{font-size:11px!important;color:#9af7d5!important}
+@media(max-width:700px){
+ .sd-universe{left:50%!important;transform:translateX(-50%)!important;width:100vw!important;min-height:620px!important;height:calc(100svh - 72px)!important}
+ .sd-universe-hud{top:12px!important;width:94%!important;padding:13px 12px!important;border-radius:17px}
+ .sd-universe-kicker{font-size:8px!important;letter-spacing:1.5px!important}
+ .sd-universe-hud strong{font-size:20px!important}.sd-universe-hud small{font-size:9px!important}
+ .sd-universe-stats{gap:5px}.sd-universe-stats span{padding:5px 8px;font-size:8px}
+ .sd-universe-controls{bottom:10px!important;width:94%!important;padding:8px!important}
+ .sd-universe-controls button{padding:8px 11px!important;font-size:10px!important}.sd-world-status{font-size:9px!important}
+}
