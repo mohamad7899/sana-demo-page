@@ -6138,3 +6138,57 @@ body:not(.home-page) .sd-back-top { display: none !important; }
     animation:none!important;
   }
 }
+
+
+/* SanaDemo — visible multi-layer SVG extrusion (front face + solid side wall) */
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link{
+  perspective:900px!important;
+  transform-style:preserve-3d!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{
+  transform-style:preserve-3d!important;
+  backface-visibility:visible!important;
+  /* Repeated hard shadows create a continuous, visibly thick side wall. */
+  filter:
+    drop-shadow(1px 1px 0 #b18a4d)
+    drop-shadow(2px 2px 0 #98713c)
+    drop-shadow(3px 3px 0 #80602f)
+    drop-shadow(4px 4px 0 #684c28)
+    drop-shadow(5px 5px 0 #503b23)
+    drop-shadow(6px 6px 0 #382d20)
+    drop-shadow(8px 10px 5px rgba(0,0,0,.72))
+    drop-shadow(0 0 13px rgba(225,183,108,.32))!important;
+  animation:sdSolidIconSpin 11s linear infinite!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(2n) .sd-real-icon{
+  animation-duration:13s!important;
+  animation-direction:reverse!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(3n) .sd-real-icon{
+  animation-duration:15s!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-real-icon,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible .sd-real-icon{
+  filter:
+    drop-shadow(1px 1px 0 #f4d99e)
+    drop-shadow(2px 2px 0 #c99d58)
+    drop-shadow(3px 3px 0 #a77a3d)
+    drop-shadow(4px 4px 0 #805a2e)
+    drop-shadow(5px 5px 0 #5c4327)
+    drop-shadow(7px 8px 0 #30271f)
+    drop-shadow(10px 15px 8px rgba(0,0,0,.76))
+    drop-shadow(0 0 22px rgba(255,218,145,.72))
+    drop-shadow(0 0 32px rgba(68,204,218,.32))!important;
+}
+@keyframes sdSolidIconSpin{
+  0%{transform:perspective(700px) rotateY(0deg) rotateX(-8deg) translateZ(8px)}
+  25%{transform:perspective(700px) rotateY(90deg) rotateX(0deg) translateZ(8px)}
+  50%{transform:perspective(700px) rotateY(180deg) rotateX(8deg) translateZ(8px)}
+  75%{transform:perspective(700px) rotateY(270deg) rotateX(0deg) translateZ(8px)}
+  100%{transform:perspective(700px) rotateY(360deg) rotateX(-8deg) translateZ(8px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{
+    animation:none!important;
+  }
+}
