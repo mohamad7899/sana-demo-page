@@ -1,41 +1,41 @@
-/* SanaDemo — full-page cosmic globe experience */
-.sd-globe-stage{position:relative;isolation:isolate;overflow:hidden;width:min(100%,1450px);margin:0 auto 42px;padding:clamp(28px,5vw,64px) clamp(12px,3vw,34px) 32px;text-align:center;border-radius:0 0 38px 38px;background:radial-gradient(ellipse at 50% 34%,rgba(0,174,255,.18),transparent 42%),radial-gradient(ellipse at 88% 12%,rgba(112,58,255,.16),transparent 35%),linear-gradient(135deg,rgba(3,21,43,.32),rgba(13,8,44,.2))}
-.sd-globe-stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.42;background-image:radial-gradient(1px 1px at 12% 18%,#b6efff 99%,transparent),radial-gradient(1px 1px at 78% 32%,#b6efff 99%,transparent),radial-gradient(1px 1px at 43% 72%,#b6efff 99%,transparent),radial-gradient(2px 2px at 90% 83%,#b6efff 99%,transparent);background-size:180px 160px,230px 190px,210px 230px,270px 240px}
-.sd-world-welcome{position:relative;z-index:5;max-width:900px;margin:0 auto 18px}
-.sd-world-welcome .hero-content{max-width:850px;margin:auto;text-align:center}
-.sd-world-welcome .hero-badge{display:inline-block;margin-bottom:14px}
-.sd-world-welcome h1{font-size:clamp(30px,5vw,56px);line-height:1.55;text-shadow:0 0 26px rgba(0,215,255,.25)}
-.sd-world-welcome h1 span{color:#5beaff;text-shadow:0 0 24px rgba(0,215,255,.65)}
-.sd-world-welcome p{max-width:650px;margin:12px auto 20px;line-height:2;color:#c1d7ef}
-.sd-world-welcome .hero-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.sd-world-welcome .hero-visual{display:none!important}
-.sd-world-title{position:relative;z-index:5;margin:18px auto 0}
-.sd-globe-instructions{position:relative;z-index:4;color:#b8d9f4;font-size:13px;line-height:1.9;margin:12px auto 8px}
-.sd-globe-scene{height:clamp(610px,67vw,790px);min-height:610px;position:relative;display:grid;place-items:center;perspective:1500px;perspective-origin:50% 48%;overflow:hidden;touch-action:pan-y;outline:none;cursor:grab;border-radius:30px;background:radial-gradient(ellipse at 50% 48%,rgba(0,184,255,.10),rgba(9,12,35,.08) 44%,transparent 76%)}
-.sd-globe-scene:before{content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,rgba(0,183,255,.14),rgba(93,57,255,.06) 45%,transparent 70%);filter:blur(30px);pointer-events:none}
-.sd-globe-scene.is-dragging{cursor:grabbing;touch-action:none}
-.sd-globe-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.sd-globe-shell{width:2px;height:2px;position:relative;z-index:2;transform-style:preserve-3d;will-change:transform}
-.sd-globe-cards{position:absolute;inset:0;transform-style:preserve-3d}
-.sd-globe-card{position:absolute!important;left:0;top:0;width:clamp(142px,16vw,194px)!important;min-height:124px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:15px 11px!important;border:1px solid rgba(91,230,255,.72)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(5,20,49,.97),rgba(26,17,66,.96))!important;box-shadow:0 0 25px rgba(0,213,255,.26),inset 0 0 25px rgba(64,130,255,.12),0 18px 40px rgba(0,0,0,.4)!important;color:#f4fbff!important;text-decoration:none!important;backface-visibility:visible;transform-style:preserve-3d;cursor:pointer;transition:border-color .25s,box-shadow .25s;animation:sd-card-arrive .75s both;animation-delay:var(--card-delay,0s)}
-.sd-globe-card:hover,.sd-globe-card:focus-visible{border-color:#fff!important;box-shadow:0 0 38px rgba(0,225,255,.55),inset 0 0 28px rgba(70,145,255,.2)!important;outline:2px solid rgba(0,225,255,.25)}
-.sd-globe-card .card-icon{font-size:31px!important;filter:drop-shadow(0 0 12px rgba(60,225,255,.6))}
-.sd-globe-card h3{font-size:14px!important;margin:0!important;color:#fff!important}
-.sd-globe-card .sd-threat-card-note{font-size:10px}
-@keyframes sd-card-arrive{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
-.sd-globe-core{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateZ(-8px);width:clamp(145px,17vw,190px);height:clamp(145px,17vw,190px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#e9fbff;background:radial-gradient(circle at 35% 28%,rgba(76,221,255,.35),rgba(16,34,83,.7) 48%,rgba(7,10,31,.92) 74%);border:1px solid rgba(100,228,255,.55);box-shadow:0 0 65px rgba(0,205,255,.35),inset 0 0 35px rgba(100,100,255,.22);pointer-events:none}
-.sd-globe-core:before,.sd-globe-core:after{content:"";position:absolute;inset:-22px;border:1px solid rgba(78,221,255,.34);border-radius:50%;transform:rotateX(68deg)}
-.sd-globe-core:after{inset:-37px;transform:rotateY(68deg);border-color:rgba(153,108,255,.38)}
-.sd-globe-core span{font-size:30px;color:#75efff;text-shadow:0 0 22px #00dfff}
-.sd-globe-core strong{font-size:20px;letter-spacing:1px}
-.sd-globe-core small{font-size:9px;letter-spacing:2px;color:#9dbce2}
-.sd-globe-controls{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-.sd-globe-controls button{border:1px solid rgba(94,223,255,.42);border-radius:12px;padding:10px 15px;background:rgba(8,24,55,.9);color:#e9faff;font:600 12px Tahoma,sans-serif;cursor:pointer}
-.sd-globe-controls button:hover{background:rgba(0,177,220,.24);border-color:#66edff}
-.sd-globe-live{font-size:11px;color:#75efc4}
-#speed-test,.sd-speedtest-section{position:relative;isolation:isolate;max-width:1180px;margin:55px auto;padding:0 20px}
-.sd-speedtest-card{border:1px solid rgba(0,229,255,.3)!important;background:radial-gradient(ellipse at 15% 0%,rgba(0,210,255,.13),transparent 40%),linear-gradient(135deg,rgba(5,19,45,.96),rgba(24,14,58,.96))!important;box-shadow:0 20px 65px rgba(0,0,0,.28),0 0 35px rgba(0,229,255,.08)!important}
-.sd-globe-stage~section,.sd-globe-stage~footer{position:relative}
-.sd-globe-stage~section:not(#speed-test){max-width:1180px;margin:42px auto;padding:clamp(16px,3vw,30px);border:1px solid rgba(75,205,255,.18);border-radius:24px;background:linear-gradient(145deg,rgba(5,19,45,.82),rgba(23,13,57,.82));box-shadow:0 15px 50px rgba(0,0,0,.2)}
-@media(max-width:700px){.sd-globe-stage{padding:30px 8px 22px;border-radius:0 0 22px 22px}.sd-globe-scene{height:690px;min-height:690px;perspective:1000px}.sd-globe-card{width:132px!important;min-height:112px;padding:11px 7px!important;border-radius:15px!important}.sd-globe-card .card-icon{font-size:25px!important}.sd-globe-card h3{font-size:12px!important}.sd-globe-core{width:128px;height:128px}.sd-globe-core strong{font-size:15px}.sd-globe-controls button{padding:9px 11px}.sd-world-welcome h1{font-size:30px}.sd-speedtest-section{padding:0 12px}}
-@media(prefers-reduced-motion:reduce){.sd-globe-card{animation:none;transition:none}}
+/* Entire homepage as one rotating 3D spherical website */
+body.sd-spherical-active{overflow:hidden!important}
+body.sd-spherical-active main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;position:relative!important}
+.sd-universe{--sd-world-radius:850px;position:relative;width:100%;height:100svh;min-height:650px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,rgba(12,70,135,.23),transparent 48%),radial-gradient(ellipse at 10% 20%,rgba(0,199,255,.12),transparent 35%),radial-gradient(ellipse at 90% 80%,rgba(118,60,255,.16),transparent 40%),#05091c}
+.sd-universe:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 18%,#d6f8ff 99%,transparent),radial-gradient(1px 1px at 76% 29%,#9cecff 99%,transparent),radial-gradient(2px 2px at 42% 78%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 65%,#b6a5ff 99%,transparent);background-size:170px 160px,230px 190px,260px 240px,210px 200px;opacity:.58}
+.sd-universe-hud{position:absolute;z-index:20;top:92px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:0 15px;text-align:center;pointer-events:none}
+.sd-universe-label{font-size:11px;font-weight:800;letter-spacing:2px;color:#72edff;text-shadow:0 0 18px #00bfff}
+.sd-universe-help{font-size:12px;color:#b7c9e8}
+.sd-universe-viewport{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px;perspective-origin:50% 48%;touch-action:none;cursor:grab;outline:none}
+.sd-universe-viewport.dragging{cursor:grabbing}
+.sd-universe-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sd-universe-world{position:absolute;left:50%;top:52%;width:2px;height:2px;transform-style:preserve-3d;will-change:transform}
+.sd-universe-planet-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateZ(0);font-size:26px;font-weight:900;letter-spacing:2px;color:#a5f4ff;text-shadow:0 0 22px #00cfff;pointer-events:none}
+.sd-universe-panels{position:absolute;inset:0;transform-style:preserve-3d}
+.sd-world-panel{position:absolute;left:0;top:0;width:min(78vw,920px);max-height:min(76svh,850px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#18dfff rgba(255,255,255,.06);padding:clamp(18px,3vw,34px);border:1px solid rgba(91,224,255,.55);border-radius:28px;background:linear-gradient(145deg,rgba(5,18,45,.97),rgba(20,13,56,.97));box-shadow:0 0 55px rgba(0,204,255,.16),inset 0 0 35px rgba(75,115,255,.07),0 30px 90px rgba(0,0,0,.5);backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;color:#f4f8ff}
+.sd-world-panel-hero{width:min(76vw,850px);text-align:center}
+.sd-world-panel-hero .hero-section{display:block!important;min-height:0!important;padding:10px!important;margin:0!important}
+.sd-world-panel-hero .hero-content{max-width:100%;text-align:center}
+.sd-world-panel-hero .hero-content h1{font-size:clamp(27px,4vw,48px);line-height:1.65}
+.sd-world-panel-hero .hero-content p{max-width:650px;margin:14px auto;line-height:2}
+.sd-world-panel-hero .hero-buttons{justify-content:center;flex-wrap:wrap}
+.sd-world-panel-hero .hero-visual{display:none!important}
+.sd-world-panel-dashboard{width:min(76vw,900px)}
+.sd-world-panel-dashboard .dashboard-section{width:100%;margin:0;padding:0}
+.sd-world-panel-dashboard .section-title{margin:0 0 20px}
+.sd-world-panel-dashboard .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sd-world-panel-dashboard .dashboard-card{min-height:135px;padding:17px}
+.sd-world-panel-speed{width:min(80vw,960px)}
+.sd-world-panel-speed .sd-speedtest-section{max-width:none;margin:0;padding:0}
+.sd-world-panel-speed .sd-speedtest-card{box-shadow:none}
+.sd-world-panel-speed .sd-speedtest-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sd-world-panel-speed .sd-precision-table{font-size:10px}
+.sd-universe-controls{position:absolute;z-index:30;bottom:22px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 12px}
+.sd-universe-controls button{border:1px solid rgba(94,223,255,.5);border-radius:12px;padding:10px 15px;background:rgba(6,20,48,.9);color:#e9faff;font:600 12px Tahoma,sans-serif;cursor:pointer;backdrop-filter:blur(12px)}
+.sd-universe-controls button:hover{background:rgba(0,177,220,.24);border-color:#66edff}
+.sd-world-status{font-size:11px;color:#75efc4}
+.navbar{position:fixed!important;top:12px!important;left:50%!important;transform:translateX(-50%);z-index:40!important;width:min(94%,1050px)!important;background:rgba(5,12,32,.82)!important;backdrop-filter:blur(18px)}
+.background-effects{pointer-events:none}
+.sd-threat-modal{z-index:10000!important}
+@media(max-width:700px){.sd-universe{min-height:600px}.sd-universe-hud{top:82px;gap:6px}.sd-universe-help{font-size:10px}.sd-universe-viewport{perspective:1100px}.sd-world-panel{width:88vw;max-height:70svh;padding:14px;border-radius:19px}.sd-world-panel-hero{width:86vw}.sd-world-panel-hero .hero-content h1{font-size:27px}.sd-world-panel-dashboard{width:88vw}.sd-world-panel-dashboard .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sd-world-panel-dashboard .dashboard-card{min-height:115px;padding:12px}.sd-world-panel-dashboard .card-icon{font-size:25px}.sd-world-panel-dashboard h3{font-size:13px}.sd-world-panel-speed{width:90vw}.sd-world-panel-speed .sd-speedtest-card{padding:15px}.sd-world-panel-speed .sd-speedtest-results{gap:8px}.sd-universe-controls{bottom:12px}.sd-universe-controls button{padding:9px 11px}.sd-world-status{display:none}.navbar{top:6px!important;width:96%!important}}
+@media(prefers-reduced-motion:reduce){.sd-universe-world{will-change:auto}}
