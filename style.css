@@ -3371,3 +3371,32 @@ body>.sd-scroll-progress{
   body>.sd-particle-field::before,
   body>.sd-particle-field::after{animation:none!important}
 }
+
+
+/* SanaDemo 3.3 — live starfield canvas presentation */
+body>.sd-particle-field{
+  overflow:hidden!important;
+  background-color:transparent!important;
+}
+.sd-starfield-canvas{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%;height:100%;
+  opacity:.95;pointer-events:none!important;
+  mix-blend-mode:screen;
+}
+body>.sd-particle-field::before{
+  opacity:.32!important;
+}
+body>.sd-particle-field::after{
+  opacity:.56!important;
+}
+.sd-particle{
+  opacity:.62;
+}
+@media(max-width:767px){
+  .sd-starfield-canvas{opacity:.68}
+  body>.sd-particle-field::before{opacity:.18!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-starfield-canvas{opacity:.42}
+}
