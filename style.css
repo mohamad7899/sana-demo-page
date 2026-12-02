@@ -3029,3 +3029,57 @@ footer,.footer{
   #dashboard .sd-clean-grid>.dashboard-card .card-icon,
   #dashboard .sd-clean-grid>.dashboard-card h3{transition:none!important;animation:none!important}
 }
+
+
+/* SanaDemo 2.0 — live pointer tilt (CSS consumes JS pointer variables) */
+#dashboard .sd-clean-grid>.dashboard-card{
+  transform:
+    perspective(1000px)
+    rotateX(var(--sd-tilt-y,0deg))
+    rotateY(var(--sd-tilt-x,0deg))
+    translateY(0);
+  transition:
+    transform .16s ease-out,
+    border-color .3s ease,
+    box-shadow .3s ease,
+    background .3s ease;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover{
+  transform:
+    perspective(1000px)
+    rotateX(var(--sd-tilt-y,0deg))
+    rotateY(var(--sd-tilt-x,0deg))
+    translateY(-7px);
+  box-shadow:
+    0 24px 55px rgba(0,0,0,.32),
+    0 0 28px rgba(75,220,255,.17),
+    inset 0 1px rgba(255,255,255,.12);
+}
+#dashboard .sd-clean-grid>.dashboard-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(
+    280px circle at var(--sd-card-x,50%) var(--sd-card-y,50%),
+    rgba(82,226,255,.16),
+    transparent 68%
+  );
+  transition:opacity .25s ease;
+}
+#dashboard .sd-clean-grid>.dashboard-card:hover::after{opacity:1}
+@media(hover:none),(pointer:coarse){
+  #dashboard .sd-clean-grid>.dashboard-card,
+  #dashboard .sd-clean-grid>.dashboard-card:hover{
+    transform:translateY(-2px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboard .sd-clean-grid>.dashboard-card,
+  #dashboard .sd-clean-grid>.dashboard-card:hover{
+    transform:none!important;
+    transition:none!important;
+  }
+}
