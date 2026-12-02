@@ -1,22 +1,27 @@
 html,body{width:100%;max-width:100%;overflow-x:hidden}
-body.sd-spherical-active{background:#020817!important}
-body.sd-spherical-active main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
-.sd-universe{position:relative;width:100vw;height:calc(100svh - 76px);min-height:560px;max-height:920px;margin:0 calc(50% - 50vw);overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 46%,#092448 0%,#030b1b 56%,#01040d 100%)}
-.sd-universe-viewport{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;outline:none}
-.sd-universe-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.sd-universe-hud{position:absolute;z-index:5;top:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;width:min(92%,700px);text-align:center;pointer-events:none;color:#a9c8e8;font-size:11px;text-shadow:0 1px 10px #000}
-.sd-universe-hud strong{color:#6cecff;letter-spacing:1.5px;font-size:11px}
-.sd-universe-controls{position:absolute;z-index:6;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:min(94%,600px)}
-.sd-universe-controls button{border:1px solid rgba(87,222,255,.55);border-radius:12px;padding:9px 15px;background:rgba(4,19,43,.9);color:#e8f8ff;font:700 12px Tahoma,sans-serif;cursor:pointer;backdrop-filter:blur(12px)}
-.sd-universe-controls button:hover{background:rgba(0,155,210,.3);box-shadow:0 0 18px rgba(0,220,255,.2)}
+.sd-universe{position:relative;width:100vw;height:clamp(600px,calc(100svh - 84px),920px);margin:0 calc(50% - 50vw);overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#0b2850 0%,#050d22 42%,#020611 78%,#01030a 100%)}
+.sd-universe:before,.sd-universe:after{content:"";position:absolute;pointer-events:none;border-radius:50%;filter:blur(45px);opacity:.32;z-index:0}
+.sd-universe:before{width:380px;height:380px;left:-140px;top:8%;background:#075d9e}
+.sd-universe:after{width:340px;height:340px;right:-130px;bottom:0;background:#51248d}
+.sd-universe-viewport{position:absolute;inset:0;z-index:1;outline:none;touch-action:pan-y}
+.sd-universe-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.sd-universe-hud{position:absolute;z-index:4;top:20px;left:50%;transform:translateX(-50%);width:min(94%,720px);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;text-shadow:0 2px 14px #000}
+.sd-universe-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#65eaff}
+.sd-universe-hud strong{font-size:clamp(20px,3vw,30px);color:#f2f8ff}
+.sd-universe-hud small{font-size:11px;color:#a9c2e5}
+.sd-universe-controls{position:absolute;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:min(94%,650px)}
+.sd-universe-controls button{border:1px solid rgba(91,226,255,.5);border-radius:12px;padding:10px 16px;background:rgba(4,16,39,.88);color:#eafaff;font:700 12px Tahoma,sans-serif;cursor:pointer;backdrop-filter:blur(14px);box-shadow:0 5px 22px rgba(0,0,0,.25);transition:transform .2s,border-color .2s,box-shadow .2s}
+.sd-universe-controls button:hover{transform:translateY(-2px);border-color:#6ff2ff;box-shadow:0 0 22px rgba(0,220,255,.24)}
 .sd-world-status{color:#8fffd8;font-size:10px;text-align:center}
-.sd-globe-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #dashboard[hidden]{display:none!important}
 @media(max-width:700px){
- .sd-universe{height:calc(100svh - 62px);min-height:520px}
- .sd-universe-hud{top:16px;font-size:9px}
- .sd-universe-hud strong{font-size:9px}
+ .sd-universe{height:clamp(570px,calc(100svh - 70px),820px)}
+ .sd-universe-hud{top:14px;gap:6px}
+ .sd-universe-kicker{font-size:8px}
+ .sd-universe-hud strong{font-size:19px}
+ .sd-universe-hud small{font-size:9px}
  .sd-universe-controls{bottom:12px;gap:7px}
- .sd-universe-controls button{padding:8px 11px;font-size:11px}
+ .sd-universe-controls button{padding:8px 11px;font-size:10px}
+ .sd-world-status{width:100%;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.sd-universe-controls button{transition:none}}
