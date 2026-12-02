@@ -5949,3 +5949,126 @@ body:not(.home-page) .sd-back-top { display: none !important; }
   .home-page nav.sd-home-icon-dock > .sd-home-icon-link{height:108px!important;min-height:108px!important}
   .home-page nav.sd-home-icon-dock > .sd-home-icon-link::after{font-size:10px!important}
 }
+
+
+/* SanaDemo Obsidian Gold — dimensional icon atmosphere */
+.home-page .sd-home-tools{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(198,151,72,.105) 0%,rgba(12,16,31,0) 58%),
+    radial-gradient(ellipse at 12% 18%,rgba(54,181,198,.055) 0%,transparent 42%),
+    radial-gradient(ellipse at 88% 82%,rgba(130,92,190,.055) 0%,transparent 42%);
+}
+.home-page .sd-home-icon-dock{
+  perspective:1100px;
+  transform-style:preserve-3d;
+  isolation:isolate;
+}
+.home-page .sd-home-icon-dock::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:8% 4%;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(ellipse,rgba(218,174,99,.105) 0%,rgba(66,173,190,.045) 38%,transparent 72%);
+  filter:blur(22px);
+  animation:sdGoldAtmosphere 8s ease-in-out infinite alternate;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link{
+  position:relative;
+  z-index:1;
+  transform-style:preserve-3d;
+  will-change:transform,filter;
+  border:0!important;
+  outline-offset:7px;
+  background:transparent!important;
+  animation:sdIconFloat 5.2s ease-in-out infinite;
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .38s ease;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(2){animation-delay:-.65s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(3){animation-delay:-1.3s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(4){animation-delay:-1.95s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(5){animation-delay:-2.6s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(6){animation-delay:-3.25s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(7){animation-delay:-3.9s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:nth-child(8){animation-delay:-4.55s}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:74px;
+  height:74px;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%) translateZ(-18px);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(225,183,108,.16),rgba(70,190,205,.055) 48%,transparent 72%);
+  filter:blur(7px);
+  opacity:.75;
+  transition:opacity .35s ease,filter .35s ease;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{
+  width:clamp(54px,5.2vw,70px);
+  height:clamp(54px,5.2vw,70px);
+  overflow:visible;
+  transform-origin:50% 50%;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 7px 9px rgba(0,0,0,.42)) drop-shadow(0 0 8px rgba(224,183,108,.18));
+  animation:sdIconTurn 9s ease-in-out infinite;
+  transition:filter .35s ease,transform .4s ease;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible{
+  z-index:4;
+  animation-play-state:paused;
+  transform:translateY(-9px) rotateX(9deg) rotateY(-12deg) scale(1.09);
+  filter:drop-shadow(0 15px 20px rgba(0,0,0,.48));
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover::before,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible::before{
+  opacity:1;
+  filter:blur(12px);
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover .sd-real-icon,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible .sd-real-icon{
+  animation-play-state:paused;
+  transform:translateZ(18px) rotateY(12deg) scale(1.08);
+  filter:drop-shadow(0 0 8px rgba(238,202,132,.72)) drop-shadow(0 0 19px rgba(68,204,218,.32));
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link::after{
+  position:relative;
+  z-index:2;
+  text-shadow:0 0 10px rgba(232,196,125,.22);
+  transition:color .25s ease,text-shadow .25s ease,transform .25s ease;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:hover::after,
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link:focus-visible::after{
+  color:#fff0c5!important;
+  text-shadow:0 0 8px rgba(232,196,125,.8),0 0 18px rgba(232,196,125,.35)!important;
+  transform:translateY(2px);
+}
+@keyframes sdIconFloat{
+  0%,100%{translate:0 0}
+  50%{translate:0 -7px}
+}
+@keyframes sdIconTurn{
+  0%,100%{transform:rotateY(-7deg) rotateX(3deg)}
+  50%{transform:rotateY(9deg) rotateX(-3deg)}
+}
+@keyframes sdGoldAtmosphere{
+  from{opacity:.55;transform:scale(.94)}
+  to{opacity:1;transform:scale(1.06)}
+}
+@media(max-width:850px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{width:58px;height:58px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page .sd-home-icon-dock::before,
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link,
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link .sd-real-icon{
+    animation:none!important;
+    transition:none!important;
+  }
+}
