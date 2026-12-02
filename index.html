@@ -874,6 +874,37 @@
     </script>ipt>
 
 
+    <script>
+    (() => {
+      const navBar = document.querySelector(".navbar");
+      const toggle = document.getElementById("menu-toggle");
+      const nav = document.getElementById("main-navigation");
+      if (!navBar || !toggle || !nav) return;
+
+      const closeMenu = () => {
+        navBar.classList.remove("menu-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "باز کردن منو");
+        toggle.textContent = "☰";
+      };
+
+      toggle.addEventListener("click", () => {
+        const isOpen = navBar.classList.toggle("menu-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        toggle.setAttribute("aria-label", isOpen ? "بستن منو" : "باز کردن منو");
+        toggle.textContent = isOpen ? "×" : "☰";
+      });
+
+      nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
+      document.addEventListener("click", event => {
+        if (!navBar.contains(event.target)) closeMenu();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu();
+      });
+    })();
+    </script>
+
     <script src="room-360.js?v=20261202-sphere3" defer></script>
 
 </body>
