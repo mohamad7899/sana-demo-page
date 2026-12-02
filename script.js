@@ -1228,54 +1228,84 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       SANA VOICE GUIDE — visible status + reliable speech
+       SANA VOICE GUIDE — wait for browser voices
     ========================================= */
     const iconDock = document.querySelector(".sd-home-icon-dock");
     if (iconDock && !iconDock.dataset.voiceNamesReady) {
         iconDock.dataset.voiceNamesReady = "true";
-
         const guide = document.createElement("aside");
         guide.className = "sd-voice-guide";
         guide.setAttribute("aria-live", "polite");
         guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدا</button>';
         document.body.appendChild(guide);
-
         const status = guide.querySelector("#sd-voice-status");
         const current = guide.querySelector("#sd-voice-current");
         const testButton = guide.querySelector("#sd-voice-test");
-        let hoverTimer = null;
-        let lastSpokenName = "";
-        let lastSpokenAt = 0;
+        let hoverTimer = null, lastSpokenName = "", lastSpokenAt = 0, speechToken = 0;
 
         function getIconName(item) {
             return item && (item.dataset.label || item.getAttribute("aria-label") || item.title || "").trim();
         }
-        function speakName(name) {
+        function loadVoices() {
+            return new Promise(resolve => {
+                const synth = window.speechSynthesis;
+                let voices = synth.getVoices();
+                if (voices.length) return resolve(voices);
+                let finished = false;
+                const done = () => {
+                    if (finished) return;
+                    finished = true;
+                    synth.removeEventListener("voiceschanged", changed);
+                    resolve(synth.getVoices());
+                };
+                const changed = () => done();
+                synth.addEventListener("voiceschanged", changed);
+                window.setTimeout(done, 1400);
+            });
+        }
+        async function speakName(name) {
             if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-                status.textContent = "گفتار در این مرورگر پشتیبانی نمی‌شود";
+                status.textContent = "این مرورگر قابلیت گفتار ندارد";
                 return false;
             }
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(name);
-            utterance.lang = "fa-IR";
-            utterance.rate = 0.88;
-            utterance.pitch = 1;
-            const chooseVoice = () => {
-                const voices = window.speechSynthesis.getVoices();
+            const token = ++speechToken;
+            const synth = window.speechSynthesis;
+            status.textContent = "در حال آماده‌سازی صدا…";
+            try {
+                const voices = await loadVoices();
+                if (token !== speechToken) return false;
+                synth.cancel();
+                synth.resume();
+                const utterance = new SpeechSynthesisUtterance(name);
+                utterance.lang = "fa-IR";
+                utterance.rate = 0.88;
+                utterance.pitch = 1;
                 const faVoice = voices.find(v => /^fa([-_]|$)/i.test(v.lang));
                 if (faVoice) utterance.voice = faVoice;
-            };
-            chooseVoice();
-            utterance.onstart = () => { status.textContent = "در حال گفتن نام آیکون…"; guide.classList.add("is-speaking"); };
-            utterance.onend = () => { status.textContent = "آماده‌ام؛ یک آیکون دیگر انتخاب کن"; guide.classList.remove("is-speaking"); };
-            utterance.onerror = () => { status.textContent = "پخش صدا انجام نشد؛ صدای مرورگر را بررسی کن"; guide.classList.remove("is-speaking"); };
-            try {
-                window.speechSynthesis.speak(utterance);
+                utterance.onstart = () => {
+                    status.textContent = faVoice ? "در حال گفتن با صدای فارسی…" : "در حال پخش با صدای پیش‌فرض دستگاه…";
+                    guide.classList.add("is-speaking");
+                };
+                utterance.onend = () => {
+                    status.textContent = "آماده‌ام؛ یک آیکون دیگر انتخاب کن";
+                    guide.classList.remove("is-speaking");
+                };
+                utterance.onerror = event => {
+                    status.textContent = "خطای گفتار: " + (event.error || "نامشخص") + " — خروجی صدا و صدای مرورگر را بررسی کن";
+                    guide.classList.remove("is-speaking");
+                };
+                if (!voices.length) status.textContent = "صدای نصب‌شده پیدا نشد؛ در حال تلاش با صدای پیش‌فرض…";
+                synth.speak(utterance);
                 lastSpokenName = name;
                 lastSpokenAt = Date.now();
+                window.setTimeout(() => {
+                    if (token === speechToken && !guide.classList.contains("is-speaking") && synth.pending) {
+                        synth.resume();
+                    }
+                }, 700);
                 return true;
             } catch (error) {
-                status.textContent = "مرورگر اجازه پخش صدا نداد";
+                status.textContent = "مرورگر نتوانست گفتار را اجرا کند";
                 return false;
             }
         }
@@ -1307,7 +1337,7 @@ document.addEventListener("DOMContentLoaded", function () {
             event.preventDefault();
             announceIconName(link, true);
             const destination = link.href;
-            window.setTimeout(() => { window.location.href = destination; }, 1150);
+            window.setTimeout(() => { window.location.href = destination; }, 1900);
         }, true);
         testButton.addEventListener("click", () => speakName("راهنمای صوتی سانا آماده است"));
         if (!("speechSynthesis" in window)) status.textContent = "این مرورگر از گفتار پشتیبانی نمی‌کند";
