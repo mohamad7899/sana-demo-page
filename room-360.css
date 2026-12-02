@@ -685,3 +685,13 @@ body.sd-spherical-active .background-effects{display:none!important}
 @media(prefers-reduced-motion:reduce){
  .sd-world-panel-dashboard .dashboard-card{animation:none!important}
 }
+
+
+/* Correct cascade: use JS-computed orbital transform despite earlier !important rules */
+.sd-world-panel-dashboard .dashboard-card{
+ transform:var(--sd-orbit-transform,translate(-50%,-50%) translateZ(640px))!important;
+ transform-style:preserve-3d!important;
+}
+.sd-world-panel-dashboard .dashboard-card:hover{
+ filter:brightness(1.16);
+}
