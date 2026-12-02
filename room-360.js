@@ -105,14 +105,41 @@ function createCards(){
 function resize(){
  if(!renderer||!camera)return;
  const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
- renderer.setSize(w,h,false);
+ const aspect=w/h;
  const mobile=w<700;
- camera.fov=mobile?54:42;
- camera.position.z=mobile?22:17;
- camera.aspect=w/h;camera.updateProjectionMatrix();
- if(mobile){
-  const scale=.78;cardGroup.scale.setScalar(scale);coreGroup.scale.setScalar(.82);
- }else{cardGroup.scale.setScalar(1);coreGroup.scale.setScalar(1);}
+ const portrait=aspect<0.92;
+ renderer.setSize(w,h,false);
+ camera.aspect=aspect;
+ camera.fov=portrait?58:(mobile?54:48);
+ camera.position.set(0,0,portrait?18.5:(mobile?20:17));
+ camera.updateProjectionMatrix();
+
+ // در گوشی کارت‌ها در دو ستون و چهار ردیف قرار می‌گیرند تا از عرض صفحه بیرون نروند.
+ meshes.forEach((mesh,i)=>{
+  const base=mesh.userData.base;
+  if(portrait){
+   const col=(i%2===0)?-1:1;
+   const row=Math.floor(i/2);
+   mesh.position.set(col*3.45,4.45-row*2.95,0.15);
+   mesh.scale.setScalar(.78);
+   mesh.lookAt(0,mesh.position.y*.12,8);
+  }else{
+   const spread=clamp(aspect/1.58,1,1.85);
+   mesh.position.set(base.x*spread,base.y,base.z);
+   mesh.scale.setScalar(aspect>2.25?1.08:1);
+   mesh.lookAt(0,base.y*.22,0);
+  }
+ });
+ if(portrait){
+  coreGroup.scale.set(.72,.72,.72);
+  cardGroup.scale.set(1,1,1);
+ }else if(mobile){
+  coreGroup.scale.setScalar(.82);
+  cardGroup.scale.setScalar(1);
+ }else{
+  coreGroup.scale.setScalar(1);
+  cardGroup.scale.setScalar(1);
+ }
 }
 function hitTest(e){
  const r=canvas.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
