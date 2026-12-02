@@ -54,63 +54,75 @@ function layout(){
 function applyRotation(){
  world.style.transform="rotateX("+pitch+"rad) rotateY("+yaw+"rad)";
 }
-function init3D(){
- const canvas=stage.querySelector("canvas"),script=document.createElement("script");
- script.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
- script.onload=()=>{
-  const T=window.THREE;if(!T)return;
-  try{
-   renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-   renderer.setSize(viewport.clientWidth,viewport.clientHeight,false);
-   scene=new T.Scene();camera=new T.PerspectiveCamera(48,viewport.clientWidth/viewport.clientHeight,.1,3500);camera.position.z=1300;
-   planet=new T.Group();scene.add(planet);
-   planet.add(new T.Mesh(new T.SphereGeometry(520,96,72),new T.MeshPhongMaterial({color:0x102e69,emissive:0x071633,shininess:70,transparent:true,opacity:.88})));
-   planet.add(new T.Mesh(new T.SphereGeometry(524,56,42),new T.MeshBasicMaterial({color:0x14dfff,wireframe:true,transparent:true,opacity:.2})));
-   planet.add(new T.Mesh(new T.SphereGeometry(545,64,48),new T.MeshBasicMaterial({color:0x258cff,transparent:true,opacity:.065,side:T.BackSide})));
-   for(let i=0;i<5;i++){const ring=new T.Mesh(new T.TorusGeometry(620+i*30,1.5,8,200),new T.MeshBasicMaterial({color:i%2?0x8866ff:0x20dfff,transparent:true,opacity:.36}));ring.rotation.x=.38+i*.31;ring.rotation.y=i*.62;planet.add(ring);}
-   const starGeo=new T.BufferGeometry(),pts=[];
-   for(let i=0;i<2400;i++)pts.push((Math.random()-.5)*3000,(Math.random()-.5)*2100,(Math.random()-.5)*2200-300);
-   starGeo.setAttribute("position",new T.Float32BufferAttribute(pts,3));
-   const starField=new T.Points(starGeo,new T.PointsMaterial({color:0xb8efff,size:1.65,transparent:true,opacity:.78, sizeAttenuation:true}));
-   scene.add(starField);
-   const dustGeo=new T.BufferGeometry(),dust=[];
-   for(let i=0;i<850;i++)dust.push((Math.random()-.5)*1850,(Math.random()-.5)*1250,(Math.random()-.5)*1200-180);
-   dustGeo.setAttribute("position",new T.Float32BufferAttribute(dust,3));
-   const dustField=new T.Points(dustGeo,new T.PointsMaterial({color:0x55cfff,size:2.8,transparent:true,opacity:.34,sizeAttenuation:true}));
-   scene.add(dustField);
-   const orbitGroup=new T.Group();scene.add(orbitGroup);
-   for(let i=0;i<3;i++){
-    const orbit=new T.Mesh(new T.TorusGeometry(700+i*42,1.3,8,220),new T.MeshBasicMaterial({color:i===1?0x9b70ff:0x20dfff,transparent:true,opacity:.22}));
-    orbit.rotation.x=.45+i*.38;orbit.rotation.y=.35+i*.72;orbitGroup.add(orbit);
-   }
-   scene.add(new T.AmbientLight(0x789bff,1.15));
-   keyLight=new T.PointLight(0x1be4ff,2100,2600);keyLight.position.set(700,400,650);scene.add(keyLight);
-   violetLight=new T.PointLight(0x7655ff,1500,2800);violetLight.position.set(-700,-300,-500);scene.add(violetLight);
-   rimLight=new T.PointLight(0x38aaff,1250,2200);rimLight.position.set(0,650,-700);scene.add(rimLight);
-   const glowShell=new T.Mesh(new T.SphereGeometry(558,64,48),new T.MeshBasicMaterial({color:0x168dff,transparent:true,opacity:.045,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false}));
-   planet.add(glowShell);
-   resizeObserver=new ResizeObserver(()=>{if(!renderer)return;const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});resizeObserver.observe(viewport);
-  }catch(e){console.warn("3D engine unavailable; CSS globe background retained.",e);}
- };
- script.onerror=()=>console.warn("Three.js CDN unavailable; CSS fallback retained.");
- document.head.appendChild(script);
+async function init3D(){
+ const canvas=stage.querySelector("canvas");
+ try{
+  const T=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  renderer.setSize(viewport.clientWidth,viewport.clientHeight,false);
+  renderer.setClearColor(0x020817,0);
+  scene=new T.Scene();
+  camera=new T.PerspectiveCamera(42,viewport.clientWidth/Math.max(1,viewport.clientHeight),.1,5000);
+  camera.position.set(0,0,1450);
+  const globe=new T.Group();scene.add(globe);planet=globe;
+  const core=new T.Mesh(
+   new T.SphereGeometry(430,128,96),
+   new T.MeshPhongMaterial({color:0x1265a0,emissive:0x082b58,emissiveIntensity:.75,specular:0x8beaff,shininess:85})
+  );
+  globe.add(core);
+  const wire=new T.Mesh(
+   new T.SphereGeometry(434,48,36),
+   new T.MeshBasicMaterial({color:0x36e5ff,wireframe:true,transparent:true,opacity:.22})
+  );globe.add(wire);
+  const atmosphere=new T.Mesh(
+   new T.SphereGeometry(458,64,48),
+   new T.MeshBasicMaterial({color:0x159dff,transparent:true,opacity:.13,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false})
+  );globe.add(atmosphere);
+  const equator=new T.Mesh(new T.TorusGeometry(470,3,12,240),new T.MeshBasicMaterial({color:0x37eaff,transparent:true,opacity:.72}));
+  equator.rotation.x=Math.PI/2.35;globe.add(equator);
+  const ringGroup=new T.Group();globe.add(ringGroup);
+  for(let n=0;n<3;n++){
+   const ring=new T.Mesh(new T.TorusGeometry(520+n*36,1.8,8,240),new T.MeshBasicMaterial({color:n===1?0xa17aff:0x23dfff,transparent:true,opacity:.55}));
+   ring.rotation.x=.45+n*.43;ring.rotation.y=.3+n*.72;ringGroup.add(ring);
+  }
+  const starPositions=[];
+  for(let n=0;n<2600;n++){
+   const radius=950+Math.random()*1800,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);
+   starPositions.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi));
+  }
+  const starGeometry=new T.BufferGeometry();
+  starGeometry.setAttribute("position",new T.Float32BufferAttribute(starPositions,3));
+  const stars=new T.Points(starGeometry,new T.PointsMaterial({color:0xc9f6ff,size:2.5,transparent:true,opacity:.9,sizeAttenuation:true}));
+  scene.add(stars);
+  const ambient=new T.AmbientLight(0x9ccaff,1.35);scene.add(ambient);
+  const cyan=new T.PointLight(0x22dcff,1900,2600);cyan.position.set(620,420,700);scene.add(cyan);
+  const violet=new T.PointLight(0x875bff,1550,2600);violet.position.set(-650,-350,-600);scene.add(violet);
+  const white=new T.PointLight(0xc6f8ff,900,1900);white.position.set(0,650,450);scene.add(white);
+  resizeObserver=new ResizeObserver(()=>{
+   if(!renderer)return;
+   const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
+   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  });
+  resizeObserver.observe(viewport);
+  stage.dataset.webgl="ready";
+ }catch(error){
+  console.error("SanaDemo WebGL initialization failed:",error);
+  stage.dataset.webgl="error";
+  const status=stage.querySelector(".sd-world-status");
+  if(status)status.textContent="● موتور سه‌بعدی بارگذاری نشد";
+ }
 }
 function frame(now){
  const dt=Math.min((now-last)/1000,.04);last=now;
  if(!drag){if(auto)targetYaw+=dt*.075;else targetYaw+=vx*dt*60;targetPitch=clamp(targetPitch+vy*dt*60,-1.48,1.48);vx*=Math.pow(.94,dt*60);vy*=Math.pow(.94,dt*60);}
  yaw+=(targetYaw-yaw)*Math.min(1,dt*6);pitch+=(targetPitch-pitch)*Math.min(1,dt*6);applyRotation();
  if(renderer&&scene&&camera){
-  planet.rotation.y=yaw*.22+now*.000025;planet.rotation.x=pitch*.22;
-  if(keyLight)keyLight.position.set(700+Math.sin(now*.00045)*180,400+Math.cos(now*.00032)*130,650);
-  if(violetLight)violetLight.position.set(-700+Math.cos(now*.00028)*160,-300+Math.sin(now*.00038)*140,-500);
-  if(rimLight)rimLight.intensity=1050+Math.sin(now*.0011)*220;
-  if(scene.children.length>0){
-   const dustNode=scene.children.find(o=>o.isPoints&&o.material&&o.material.size>2);
-   if(dustNode)dustNode.rotation.y=now*.000012;
-   const orbitNode=scene.children.find(o=>o.isGroup);
-   if(orbitNode){orbitNode.rotation.y=now*.000035;orbitNode.rotation.x=.18+Math.sin(now*.00018)*.08;}
-  }
+  planet.rotation.y=yaw*.22+now*.00012;planet.rotation.x=pitch*.22+Math.sin(now*.0002)*.035;
+  
+  
+  
+  
   renderer.render(scene,camera);
  }
  raf=requestAnimationFrame(frame);
