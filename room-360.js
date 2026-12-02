@@ -5,7 +5,7 @@ if(!main||main.dataset.sdSpherical==="1")return;
 const hero=main.querySelector(".hero-section");
 const dashboard=main.querySelector("#dashboard");
 const speed=main.querySelector("#speed-test");
-if(!hero||!dashboard||!speed)return;
+if(!dashboard||!speed)return;
 main.dataset.sdSpherical="1";
 const stage=document.createElement("div");
 stage.className="sd-universe";
@@ -21,11 +21,11 @@ stage.innerHTML=`
  <div class="sd-universe-controls"><button type="button" class="sd-world-auto" aria-pressed="true">توقف چرخش</button><button type="button" class="sd-world-home">نمای آغازین</button><span class="sd-world-status">● جهان زنده فعال است</span></div>`;
 const panels=stage.querySelector(".sd-universe-panels");
 const panelDefs=[
- {el:hero,name:"خوش‌آمدگویی",lon:0,lat:0,cls:"sd-world-panel-hero"},
- {el:dashboard,name:"داشبورد",lon:2.094,lat:0,cls:"sd-world-panel-dashboard"},
- {el:speed,name:"آزمایشگاه سرعت اینترنت",lon:-2.094,lat:0,cls:"sd-world-panel-speed"}
+ {el:dashboard,name:"داشبورد",lon:1.35,lat:0,cls:"sd-world-panel-dashboard"},
+ {el:speed,name:"آزمایشگاه سرعت اینترنت",lon:-1.35,lat:0,cls:"sd-world-panel-speed"}
 ];
-main.insertBefore(stage,hero);
+main.insertBefore(stage,hero||dashboard);
+if(hero)hero.remove();
 panelDefs.forEach((p,i)=>{
  const panel=document.createElement("section");
  panel.className="sd-world-panel "+p.cls;
