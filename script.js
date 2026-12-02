@@ -866,11 +866,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       SanaDemo 3.3 — animated starfield canvas
+       SanaDemo 4.0 — cinematic interactive universe
     ========================================= */
-    (function initSanaStarfield() {
-        const field = document.querySelector(".sd-particle-field");
-        if (!field || field.querySelector("canvas.sd-starfield-canvas")) return;
+    (function initSanaUniverse() {
+        let field = document.querySelector(".sd-particle-field");
+        if (!field) {
+            field = document.createElement("div");
+            field.className = "sd-particle-field";
+            field.setAttribute("aria-hidden", "true");
+            document.body.prepend(field);
+        }
+        if (field.querySelector("canvas.sd-starfield-canvas")) return;
 
         const canvas = document.createElement("canvas");
         canvas.className = "sd-starfield-canvas";
@@ -879,117 +885,127 @@ document.addEventListener("DOMContentLoaded", function () {
         const ctx = canvas.getContext("2d", { alpha: true });
         if (!ctx) return;
 
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-        let width = 0, height = 0, dpr = 1, frame = 0;
-        let stars = [];
-        const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-        const rand = (min, max) => min + Math.random() * (max - min);
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        const rand = (a,b) => a + Math.random() * (b-a);
+        let w=1,h=1,dpr=1,raf=0,stars=[],meteors=[],lastMeteor=0;
+        const pointer={x:0,y:0,tx:0,ty:0};
+        const palette=["rgba(83,220,255,","rgba(175,124,255,","rgba(113,255,220,"];
 
-        function resize() {
-            const rect = field.getBoundingClientRect();
-            width = Math.max(1, rect.width);
-            height = Math.max(1, rect.height);
-            dpr = Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.35 : 1.7);
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            canvas.style.width = width + "px";
-            canvas.style.height = height + "px";
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const count = Math.min(coarsePointer ? 68 : 128, Math.max(38, Math.floor(width * height / 10500)));
-            stars = Array.from({ length: count }, () => ({
-                x: rand(0, width), y: rand(0, height),
-                z: rand(.35, 1.35), r: rand(.45, 1.65),
-                vx: rand(-.12, .12), vy: rand(-.20, -.035),
-                phase: rand(0, Math.PI * 2), hue: Math.random() > .78 ? 270 : (Math.random() > .5 ? 185 : 205)
+        function resize(){
+            const r=field.getBoundingClientRect();
+            w=Math.max(1,r.width);h=Math.max(1,r.height);
+            dpr=Math.min(window.devicePixelRatio||1,touch?1.25:1.6);
+            canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+            canvas.style.width=w+"px";canvas.style.height=h+"px";
+            ctx.setTransform(dpr,0,0,dpr,0,0);
+            const n=Math.min(touch?82:170,Math.max(58,Math.round(w*h/(touch?9500:7200))));
+            stars=Array.from({length:n},()=>({
+                x:rand(-20,w+20),y:rand(-20,h+20),z:rand(.25,1.5),
+                radius:rand(.35,1.55),speed:rand(.08,.34),
+                phase:rand(0,Math.PI*2),hue:Math.random()<.14?275:(Math.random()<.5?190:210)
             }));
+            meteors=[];
         }
 
-        function draw(time) {
-            ctx.clearRect(0, 0, width, height);
-            pointer.x += (pointer.tx - pointer.x) * .035;
-            pointer.y += (pointer.ty - pointer.y) * .035;
+        function radialGlow(x,y,r,color){
+            const g=ctx.createRadialGradient(x,y,0,x,y,r);
+            g.addColorStop(0,color);g.addColorStop(1,"rgba(0,0,0,0)");
+            ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+        }
 
-            // Soft luminous nebulae, kept subtle behind page content.
-            const glow = (x, y, radius, color) => {
-                const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-                g.addColorStop(0, color);
-                g.addColorStop(1, "rgba(0,0,0,0)");
-                ctx.fillStyle = g;
-                ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-            };
-            glow(width * (.18 + pointer.x * .025), height * .28, Math.min(width, height) * .42, "rgba(0,170,255,.075)");
-            glow(width * (.82 + pointer.x * .02), height * .42, Math.min(width, height) * .38, "rgba(150,65,255,.075)");
-            glow(width * .53, height * .92, Math.min(width, height) * .32, "rgba(0,255,190,.045)");
+        function draw(time){
+            ctx.clearRect(0,0,w,h);
+            pointer.x+=(pointer.tx-pointer.x)*.025;
+            pointer.y+=(pointer.ty-pointer.y)*.025;
 
-            for (let i = 0; i < stars.length; i++) {
-                const a = stars[i];
-                if (!reduceMotion) {
-                    a.x += a.vx * a.z;
-                    a.y += a.vy * a.z;
-                    if (a.y < -8) { a.y = height + 8; a.x = rand(0, width); }
-                    if (a.x < -8) a.x = width + 8;
-                    if (a.x > width + 8) a.x = -8;
+            // Layered nebula clouds with gentle parallax.
+            radialGlow(w*(.16+pointer.x*.025),h*.25,Math.max(w,h)*.42,"rgba(0,155,255,.095)");
+            radialGlow(w*(.83+pointer.x*.02),h*.39,Math.max(w,h)*.38,"rgba(139,65,255,.09)");
+            radialGlow(w*.54,h*.88,Math.max(w,h)*.31,"rgba(0,255,199,.055)");
+
+            // Perspective energy ribbons near the lower horizon.
+            ctx.save();
+            ctx.translate(pointer.x*5,pointer.y*3);
+            ctx.strokeStyle="rgba(68,190,255,.075)";
+            ctx.lineWidth=.7;
+            for(let k=0;k<8;k++){
+                const y=h*(.68+k*.055);
+                ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(w*.5,y-26,w,y);ctx.stroke();
+            }
+            for(let k=-8;k<=8;k++){
+                ctx.beginPath();ctx.moveTo(w*.5+k*8,h*.64);ctx.lineTo(w*.5+k*42,h);ctx.stroke();
+            }
+            ctx.restore();
+
+            const projected=[];
+            for(const s of stars){
+                if(!reduced){
+                    s.y-=s.speed*s.z;
+                    s.x+=Math.sin(time*.00022+s.phase)*.055*s.z;
+                    if(s.y<-10){s.y=h+10;s.x=rand(0,w);}
                 }
-                const px = a.x + pointer.x * 13 * a.z;
-                const py = a.y + pointer.y * 10 * a.z;
-                const twinkle = reduceMotion ? .72 : (.55 + .45 * Math.sin(time * .0014 + a.phase));
-                const alpha = twinkle * (.35 + .5 * a.z);
+                const x=s.x+pointer.x*18*s.z;
+                const y=s.y+pointer.y*12*s.z;
+                const twinkle=reduced?.72:(.58+.42*Math.sin(time*.0015+s.phase));
+                const alpha=twinkle*(.32+.42*s.z);
+                projected.push({x,y,z:s.z,alpha});
                 ctx.beginPath();
-                ctx.fillStyle = "hsla(" + a.hue + ",100%,85%," + alpha + ")";
-                ctx.arc(px, py, a.r * a.z, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (a.z > .95) {
-                    ctx.beginPath();
-                    ctx.fillStyle = "rgba(120,225,255," + (alpha * .12) + ")";
-                    ctx.arc(px, py, a.r * 4.5, 0, Math.PI * 2);
-                    ctx.fill();
+                ctx.fillStyle="hsla("+s.hue+",100%,"+(78+Math.round(s.z*12))+"%,"+alpha+")";
+                ctx.arc(x,y,s.radius*s.z,0,Math.PI*2);ctx.fill();
+                if(s.z>1.12){
+                    radialGlow(x,y,9*s.z,"rgba(104,224,255,.10)");
+                    ctx.strokeStyle="rgba(183,245,255,"+(alpha*.45)+")";
+                    ctx.lineWidth=.55;
+                    ctx.beginPath();ctx.moveTo(x-4*s.z,y);ctx.lineTo(x+4*s.z,y);ctx.moveTo(x,y-4*s.z);ctx.lineTo(x,y+4*s.z);ctx.stroke();
                 }
+            }
 
-                // Connect nearby stars for a restrained digital-constellation effect.
-                for (let k = i + 1; k < stars.length; k++) {
-                    const b = stars[k];
-                    const dx = px - (b.x + pointer.x * 13 * b.z);
-                    const dy = py - (b.y + pointer.y * 10 * b.z);
-                    const dist2 = dx * dx + dy * dy;
-                    const max = coarsePointer ? 92 : 118;
-                    if (dist2 < max * max) {
-                        const opacity = (1 - Math.sqrt(dist2) / max) * .13 * Math.min(a.z, b.z);
-                        ctx.strokeStyle = "rgba(94,205,255," + opacity + ")";
-                        ctx.lineWidth = .65;
-                        ctx.beginPath();
-                        ctx.moveTo(px, py);
-                        ctx.lineTo(b.x + pointer.x * 13 * b.z, b.y + pointer.y * 10 * b.z);
-                        ctx.stroke();
+            // Fine constellation links, limited to nearby stars.
+            for(let i=0;i<projected.length;i++){
+                const a=projected[i];
+                for(let k=i+1;k<projected.length;k++){
+                    const b=projected[k],dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);
+                    const limit=touch?76:104;
+                    if(dist<limit){
+                        ctx.strokeStyle="rgba(95,201,255,"+((1-dist/limit)*.115*Math.min(a.z,b.z))+")";
+                        ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
                     }
                 }
             }
 
-            if (!reduceMotion) frame = window.requestAnimationFrame(draw);
+            // Occasional shooting stars.
+            if(!reduced && time-lastMeteor>rand(1150,2600) && meteors.length<(touch?1:2)){
+                const x=rand(w*.12,w*.92),y=rand(0,h*.48),len=rand(65,145),speed=rand(7,12);
+                meteors.push({x,y,vx:speed,vy:speed*.43,len,life:1});
+                lastMeteor=time;
+            }
+            for(let i=meteors.length-1;i>=0;i--){
+                const m=meteors[i];m.x+=m.vx;m.y+=m.vy;m.life-=.018;
+                const g=ctx.createLinearGradient(m.x-m.vx*m.len/12,m.y-m.vy*m.len/12,m.x,m.y);
+                g.addColorStop(0,"rgba(110,210,255,0)");
+                g.addColorStop(1,"rgba(220,250,255,"+Math.max(0,m.life)+")");
+                ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.beginPath();
+                ctx.moveTo(m.x-m.vx*m.len/12,m.y-m.vy*m.len/12);ctx.lineTo(m.x,m.y);ctx.stroke();
+                if(m.life<=0||m.x>w+160||m.y>h+100)meteors.splice(i,1);
+            }
+
+            if(!reduced)raf=window.requestAnimationFrame(draw);
         }
 
-        field.addEventListener("pointermove", function (event) {
-            if (coarsePointer) return;
-            const rect = field.getBoundingClientRect();
-            pointer.tx = ((event.clientX - rect.left) / rect.width - .5) * 2;
-            pointer.ty = ((event.clientY - rect.top) / rect.height - .5) * 2;
-        }, { passive: true });
-        field.addEventListener("pointerleave", function () {
-            pointer.tx = 0; pointer.ty = 0;
-        }, { passive: true });
-
+        field.addEventListener("pointermove",e=>{
+            if(touch)return;
+            const r=field.getBoundingClientRect();
+            pointer.tx=((e.clientX-r.left)/r.width-.5)*2;
+            pointer.ty=((e.clientY-r.top)/r.height-.5)*2;
+        },{passive:true});
+        field.addEventListener("pointerleave",()=>{pointer.tx=0;pointer.ty=0;},{passive:true});
         resize();
-        if (reduceMotion) draw(0);
-        else frame = window.requestAnimationFrame(draw);
-        window.addEventListener("resize", resize, { passive: true });
-        document.addEventListener("visibilitychange", function () {
-            if (document.hidden && frame) {
-                cancelAnimationFrame(frame);
-                frame = 0;
-            } else if (!document.hidden && !reduceMotion && !frame) {
-                frame = window.requestAnimationFrame(draw);
-            }
+        if(reduced)draw(0);else raf=window.requestAnimationFrame(draw);
+        window.addEventListener("resize",resize,{passive:true});
+        document.addEventListener("visibilitychange",()=>{
+            if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}
+            else if(!document.hidden&&!reduced&&!raf)raf=window.requestAnimationFrame(draw);
         });
     })();
 
