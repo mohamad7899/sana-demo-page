@@ -4605,3 +4605,159 @@ button:hover,.btn:hover{
 }
 @media(max-width:430px){.sd-crystal-hero{gap:4px}.sd-liquid-art{flex-basis:78px;width:78px;height:110px;margin-inline-start:-14px}}
 @media(prefers-reduced-motion:reduce){.sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none}}
+
+
+/* =========================================================
+   SanaDemo — LIGHT CRYSTAL GLASS (site-wide)
+   Brighter pearl surfaces, silver edges, ice-blue accents.
+   Keeps the existing liquid 3D artwork and motion.
+========================================================= */
+:root{
+  color-scheme:light;
+  --bg:#eef3f8;
+  --bg-secondary:#e4ebf3;
+  --primary:#397fae;
+  --secondary:#788fc5;
+  --accent:#8a78b8;
+  --text:#243247;
+  --muted:#66768b;
+  --card-bg:rgba(255,255,255,.72);
+  --card-border:rgba(117,151,184,.34);
+  --nav-bg:rgba(250,252,255,.78);
+  --glow:rgba(87,151,198,.18);
+  --shadow:rgba(66,87,111,.12);
+  --weather-light:rgba(125,174,211,.14);
+  --weather-overlay:rgba(255,255,255,.04);
+}
+html,body{
+  color-scheme:light!important;
+  background:#edf2f7!important;
+  background-image:
+    radial-gradient(ellipse at 12% 0%,rgba(190,216,237,.68),transparent 38%),
+    radial-gradient(ellipse at 92% 100%,rgba(210,205,232,.52),transparent 42%),
+    linear-gradient(145deg,#f7f9fc 0%,#eaf0f6 52%,#f4f7fb 100%)!important;
+  background-attachment:fixed!important;
+}
+body{color:#26364b!important}
+body::before{
+  background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.34) 48%,transparent 72%)!important;
+  opacity:.72!important;
+}
+body::after{
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.25),transparent 58%)!important;
+  opacity:1!important;
+}
+/* Weather modes stay within the same bright palette. */
+body[data-weather]{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(190,216,237,.68),transparent 38%),
+    radial-gradient(ellipse at 92% 100%,rgba(210,205,232,.52),transparent 42%),
+    linear-gradient(145deg,#f7f9fc 0%,#eaf0f6 52%,#f4f7fb 100%)!important;
+  color:#26364b!important;
+}
+.navbar{
+  background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(242,247,252,.78))!important;
+  border:1px solid rgba(139,166,193,.38)!important;
+  box-shadow:0 14px 36px rgba(67,91,119,.12),inset 0 1px 0 rgba(255,255,255,.95)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(150%)!important;
+  backdrop-filter:blur(28px) saturate(150%)!important;
+}
+.brand,.logo{color:#397fae!important;text-shadow:0 2px 12px rgba(91,151,195,.15)!important}
+.brand span,.logo span{color:#8a78b8!important}
+.nav-links a{color:#596b80!important}
+.nav-links a:hover,.nav-links a.active{
+  color:#2f719f!important;background:rgba(117,170,211,.15)!important;
+  box-shadow:0 5px 18px rgba(91,151,195,.12)!important;
+}
+.menu-toggle{color:#397fae!important;background:rgba(255,255,255,.8)!important}
+.card,.dashboard-card,.monitor-item,
+.features-grid .card,.features-page-grid .card,
+#dashboard .sd-clean-grid>.dashboard-card{
+  color:#2c3c50!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.94),rgba(242,247,252,.78) 52%,rgba(230,238,247,.74)) padding-box,
+    linear-gradient(135deg,rgba(255,255,255,.98),rgba(139,170,198,.44) 48%,rgba(190,178,218,.35)) border-box!important;
+  border:1px solid transparent!important;
+  -webkit-backdrop-filter:blur(30px) saturate(145%)!important;
+  backdrop-filter:blur(30px) saturate(145%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(133,158,184,.08),0 16px 38px rgba(74,96,122,.12)!important;
+}
+.card::before,.dashboard-card::before,.monitor-item::before,
+.features-grid .card::before,.features-page-grid .card::before{
+  background:
+    radial-gradient(280px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(255,255,255,.82),transparent 64%),
+    linear-gradient(125deg,rgba(255,255,255,.5),transparent 44%)!important;
+  opacity:.72!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card h3,
+.dashboard-card h3,.features-grid .card h3,.features-page-grid .card h3,
+.card h3,.monitor-item h3{
+  color:#263b52!important;text-shadow:0 1px 5px rgba(255,255,255,.8)!important;
+}
+#dashboard .sd-clean-grid>.dashboard-card p,
+.dashboard-card p,.features-grid .card p,.features-page-grid .card p,
+.card p,.monitor-item p{
+  color:#63758a!important;
+}
+.section-heading h2,.section-title h2,.page-header h1,
+.hero h1,.hero-content h1{color:#26364b!important}
+.section-heading p,.section-title p,.page-header p,
+.hero p,.hero-content p{color:#65768b!important}
+.section-title>span,.hero-badge,.hero-tag{color:#397fae!important}
+.btn,.btn-primary,.hero-buttons a{
+  color:#fff!important;
+  background:linear-gradient(120deg,#579cc6,#8292c8)!important;
+  box-shadow:0 8px 22px rgba(86,145,190,.2)!important;
+}
+.btn-secondary{
+  color:#39769e!important;background:rgba(255,255,255,.78)!important;
+  border-color:rgba(112,153,190,.35)!important;
+}
+.sd-crystal-hero{
+  border:1px solid rgba(153,179,203,.42)!important;
+  background:
+    radial-gradient(ellipse at 80% 45%,rgba(172,207,232,.36),transparent 40%),
+    linear-gradient(118deg,rgba(255,255,255,.94),rgba(239,245,251,.86) 54%,rgba(229,237,247,.92))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -25px 55px rgba(126,153,181,.08),0 24px 55px rgba(72,98,127,.13)!important;
+}
+.sd-crystal-hero:before{background:linear-gradient(112deg,transparent 8%,rgba(255,255,255,.72) 43%,transparent 68%)!important}
+.sd-crystal-hero__eyebrow{color:#66809b!important}
+.sd-crystal-hero__eyebrow i{background:#6fa8d0!important;box-shadow:0 0 12px rgba(111,168,208,.42)!important}
+.sd-crystal-hero h1{color:#263a51!important}
+.sd-crystal-hero h1 span{color:#568db8!important;text-shadow:0 0 20px rgba(120,169,207,.18)!important}
+.sd-crystal-hero p{color:#65788d!important}
+.sd-crystal-hero__button{
+  color:#376f99!important;border-color:rgba(119,158,192,.42)!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(220,235,247,.78))!important;
+  box-shadow:inset 0 1px 0 #fff,0 10px 25px rgba(81,116,151,.12)!important;
+}
+.sd-crystal-hero__button:hover{background:#fff!important;box-shadow:0 14px 30px rgba(81,116,151,.18)!important}
+.sd-liquid-art{filter:drop-shadow(0 24px 24px rgba(80,111,145,.18))!important}
+.sd-liquid-art__ribbon{
+  border-color:rgba(116,157,193,.62)!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(177,209,235,.48) 34%,rgba(132,158,198,.2) 57%,rgba(255,255,255,.76))!important;
+  box-shadow:inset 12px 10px 25px rgba(255,255,255,.9),inset -15px -18px 32px rgba(86,116,148,.16),0 0 35px rgba(150,190,222,.2)!important;
+}
+.sd-liquid-art__fold{
+  border-color:rgba(115,157,195,.62)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(184,213,237,.42) 42%,rgba(127,153,190,.24) 72%,rgba(255,255,255,.8))!important;
+  box-shadow:inset 8px 8px 18px rgba(255,255,255,.95),inset -10px -12px 24px rgba(86,116,148,.12)!important;
+}
+.sd-liquid-art__shine{background:rgba(255,255,255,.9)!important}
+input,select,textarea{
+  color:#2b3d52!important;background:rgba(255,255,255,.86)!important;
+  border-color:rgba(128,157,186,.38)!important;
+}
+::placeholder{color:#8797aa!important}
+a{color:inherit}
+::selection{background:rgba(103,160,202,.25);color:#24364b}
+@media(max-width:760px){
+  .navbar{background:rgba(250,252,255,.92)!important}
+  .card,.dashboard-card,.monitor-item,.features-grid .card,.features-page-grid .card{
+    -webkit-backdrop-filter:blur(23px) saturate(135%)!important;
+    backdrop-filter:blur(23px) saturate(135%)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sd-liquid-art__ribbon,.sd-liquid-art__fold{animation:none!important}
+}
