@@ -722,15 +722,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 const rotateX = (centerY - y) / 18;
                 const rotateY = (x - centerX) / 18;
 
-                card.style.transform =
-                    `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
-
-                card.style.setProperty("--mouse-x", `${x}px`);
-                card.style.setProperty("--mouse-y", `${y}px`);
+                // CSS owns the transform; JavaScript only supplies tilt angles.
+                // This prevents the hover stylesheet from overriding the live pointer effect.
+                card.style.setProperty("--sd-tilt-y", `${rotateX}deg`);
+                card.style.setProperty("--sd-tilt-x", `${rotateY}deg`);
+                card.style.setProperty("--sd-card-x", `${(x / rect.width) * 100}%`);
+                card.style.setProperty("--sd-card-y", `${(y / rect.height) * 100}%`);
             });
 
             card.addEventListener("pointerleave", function () {
-                card.style.transform = "";
+                card.style.removeProperty("--sd-tilt-x");
+                card.style.removeProperty("--sd-tilt-y");
+                card.style.removeProperty("--sd-card-x");
+                card.style.removeProperty("--sd-card-y");
             });
         });
     }
