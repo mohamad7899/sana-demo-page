@@ -5909,3 +5909,43 @@ body:not(.home-page) .sd-back-top { display: none !important; }
   .home-page .sd-home-icon-link{height:104px;width:78px}
   .home-page .sd-home-icon-link::after{font-size:10px}
 }
+
+
+/* Force visible captions under every homepage icon */
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  height:132px!important;
+  min-height:132px!important;
+}
+.home-page nav.sd-home-icon-dock > .sd-home-icon-link::after{
+  content:attr(data-label)!important;
+  display:block!important;
+  position:static!important;
+  width:max-content!important;
+  max-width:100%!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  color:#e8d5ad!important;
+  font-family:Tahoma,sans-serif!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.6!important;
+  white-space:nowrap!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  text-shadow:0 0 10px rgba(232,196,125,.22)!important;
+}
+@media(max-width:850px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link{height:120px!important;min-height:120px!important}
+}
+@media(max-width:420px){
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link{height:108px!important;min-height:108px!important}
+  .home-page nav.sd-home-icon-dock > .sd-home-icon-link::after{font-size:10px!important}
+}
