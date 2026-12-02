@@ -159,3 +159,67 @@
 @media(prefers-reduced-motion:reduce){
  #dashboard .sd-orbit-grid > .dashboard-card,#dashboard .sd-orbit-panel{animation:none!important;transition:none!important}
 }
+
+/* ===== HOTFIX: stable centered orbital stage ===== */
+#dashboard{
+ width:100%!important;max-width:100%!important;
+ margin:42px auto 60px!important;overflow:visible!important;
+}
+#dashboard .dashboard-grid.sd-orbit-grid{
+ position:relative!important;display:block!important;
+ width:100%!important;max-width:1500px!important;
+ height:820px!important;min-height:760px!important;
+ margin:0 auto!important;padding:0!important;
+ left:auto!important;right:auto!important;top:auto!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+}
+#dashboard .sd-orbit-grid > .dashboard-card{
+ position:absolute!important;display:flex!important;
+ width:clamp(180px,17%,250px)!important;min-height:145px!important;
+ margin:0!important;right:auto!important;bottom:auto!important;
+}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(6){left:5%!important;top:16%!important;rotate:-10deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(7){left:31%!important;top:4%!important;rotate:6deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(8){left:64%!important;top:7%!important;rotate:9deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(9){left:80%!important;top:40%!important;rotate:-8deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(10){left:66%!important;top:72%!important;rotate:7deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(11){left:37%!important;top:78%!important;rotate:-6deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(12){left:6%!important;top:69%!important;rotate:8deg}
+#dashboard .sd-orbit-grid > .dashboard-card:nth-child(13){left:0%!important;top:41%!important;rotate:-7deg}
+#dashboard .sd-orbit-grid > .sd-orbit-core{
+ left:50%!important;top:50%!important;
+ width:clamp(230px,25%,340px)!important;min-height:180px!important;
+ transform:translate(-50%,-50%) rotate(-4deg)!important;
+}
+#dashboard .sd-orbit-grid > .sd-orbit-panel{z-index:1!important;opacity:.72}
+#dashboard .sd-orbit-grid > .dashboard-card{z-index:3!important}
+@media(max-width:1000px) and (min-width:761px){
+ #dashboard .dashboard-grid.sd-orbit-grid{height:760px!important}
+ #dashboard .sd-orbit-grid > .dashboard-card{width:clamp(170px,20%,215px)!important;min-height:135px!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(6){left:2%!important;top:15%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(7){left:29%!important;top:3%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(8){left:63%!important;top:7%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(9){left:79%!important;top:40%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(10){left:65%!important;top:72%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(11){left:35%!important;top:78%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(12){left:4%!important;top:69%!important}
+ #dashboard .sd-orbit-grid > .dashboard-card:nth-child(13){left:0!important;top:41%!important}
+}
+@media(max-width:760px){
+ #dashboard .dashboard-grid.sd-orbit-grid{
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:17px!important;padding:26px 10px 36px!important;overflow:hidden!important;
+ }
+ #dashboard .sd-orbit-grid > .sd-orbit-core{
+  position:relative!important;left:auto!important;top:auto!important;
+  grid-column:1/-1;width:min(78%,320px)!important;min-height:145px!important;
+  margin:0 auto 18px!important;transform:none!important;
+ }
+ #dashboard .sd-orbit-grid > .dashboard-card{
+  position:relative!important;left:auto!important;top:auto!important;
+  width:auto!important;min-height:138px!important;rotate:0deg!important;
+  translate:0 0 0!important;
+ }
+ #dashboard .sd-orbit-grid > .sd-orbit-panel{display:none!important}
+}
