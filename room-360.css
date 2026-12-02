@@ -558,3 +558,32 @@ main{width:100%;max-width:none!important;overflow:visible!important}
 @media(max-width:700px){
  .sd-world-panel-dashboard{transform:translate(-50%,-50%) translateZ(590px)!important}
 }
+
+
+/* Dashboard recovery: visible foreground layer; 3D globe remains behind it */
+.sd-universe-viewport{position:relative!important;isolation:isolate!important}
+.sd-universe-world{z-index:1!important;pointer-events:none!important}
+.sd-universe-viewport > .sd-universe-panels{
+ position:absolute!important;inset:0!important;z-index:5!important;
+ width:100%!important;height:100%!important;
+ transform:none!important;transform-style:flat!important;
+ pointer-events:none!important;
+}
+.sd-universe-viewport > .sd-universe-panels > .sd-world-panel-dashboard{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:min(88vw,980px)!important;max-height:calc(100svh - 190px)!important;
+ transform:translate(-50%,-50%)!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ overflow-y:auto!important;pointer-events:auto!important;
+ z-index:6!important;
+}
+.sd-world-panel-dashboard .dashboard-section,
+.sd-world-panel-dashboard .dashboard-grid,
+.sd-world-panel-dashboard .dashboard-card{
+ visibility:visible!important;opacity:1!important;
+}
+@media(max-width:700px){
+ .sd-universe-viewport > .sd-universe-panels > .sd-world-panel-dashboard{
+  width:94vw!important;max-height:calc(100svh - 150px)!important;
+ }
+}
