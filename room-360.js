@@ -50,16 +50,17 @@ function layout(){
  const cards=grid?[...grid.querySelectorAll(".dashboard-card")]:[];
  const count=cards.length;
  const radius=445;
- const goldenAngle=Math.PI*(3-Math.sqrt(5));
  const focal=Math.max(500,viewport.clientHeight/(2*Math.tan(21*Math.PI/180)));
  stage.style.setProperty("--sd-world-radius",radius+"px");
  stage.style.setProperty("--sd-camera-focal",focal+"px");
+ /* Arrange the cards across the visible front hemisphere in two staggered latitude bands.
+    As the globe turns, these same cards travel around the sphere and disappear behind it. */
+ const longitudes=[-0.96,-0.32,0.32,0.96];
+ const latitudes=[0.34,-0.34];
  cards.forEach((card,index)=>{
-  const y=1-2*(index+.5)/Math.max(1,count);
-  const lat=Math.asin(y);
-  const lon=index*goldenAngle;
-  card.dataset.orbitLon=String(lon);
-  card.dataset.orbitLat=String(lat);
+  const col=index%4,row=Math.floor(index/4)%2;
+  card.dataset.orbitLon=String(longitudes[col]);
+  card.dataset.orbitLat=String(latitudes[row]);
  });
  if(camera){camera.position.set(0,0,focal);camera.aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight);camera.updateProjectionMatrix();}
 }
