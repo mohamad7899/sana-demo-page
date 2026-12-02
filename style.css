@@ -5347,3 +5347,132 @@ body:not(.home-page) .sd-reveal.sd-visible {
         transform: none;
     }
 }
+
+
+/* =========================================================
+   Obsidian Gold — page-specific premium finish
+   Targets the real component classes used by inner pages.
+========================================================= */
+body:not(.home-page) .navbar,
+body:not(.home-page) .nav-content {
+    background: rgba(10, 11, 16, .86);
+    border: 1px solid rgba(231, 189, 104, .18);
+    box-shadow: 0 12px 40px rgba(0,0,0,.22);
+}
+body:not(.home-page) .nav-links a.active,
+body:not(.home-page) .nav-links a:hover {
+    color: #ffe3a0;
+    background: rgba(231,189,104,.09);
+}
+body:not(.home-page) .page-header,
+body:not(.home-page) .feature-page-heading,
+body:not(.home-page) .device-hero,
+body:not(.home-page) .sd-speed-page-heading {
+    position: relative;
+}
+body:not(.home-page) .hero-tag,
+body:not(.home-page) .feature-page-heading > span,
+body:not(.home-page) .device-badge,
+body:not(.home-page) .sd-speedtest-kicker,
+body:not(.home-page) .sd-speed-page-heading > span {
+    color: #f0cb82;
+}
+body:not(.home-page) .card,
+body:not(.home-page) .info-box,
+body:not(.home-page) .weather-card,
+body:not(.home-page) .weather-detail,
+body:not(.home-page) .forecast-item,
+body:not(.home-page) .device-card,
+body:not(.home-page) .monitor-panel,
+body:not(.home-page) .chart-box,
+body:not(.home-page) .ai-analyzer,
+body:not(.home-page) .ai-score-panel,
+body:not(.home-page) .ai-results-panel,
+body:not(.home-page) .ai-metric-card,
+body:not(.home-page) .ai-resource-panel,
+body:not(.home-page) .ai-history-panel,
+body:not(.home-page) .sd-speedtest-card,
+body:not(.home-page) .sd-speedtest-metric,
+body:not(.home-page) .sd-precision-panel,
+body:not(.home-page) .sd-ai-network,
+body:not(.home-page) .consent-center {
+    border-color: rgba(231,189,104,.2);
+    background-color: rgba(18,19,25,.82);
+    box-shadow: 0 18px 48px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.035);
+}
+body:not(.home-page) .card,
+body:not(.home-page) .device-card,
+body:not(.home-page) .weather-detail,
+body:not(.home-page) .forecast-item,
+body:not(.home-page) .sd-speedtest-metric {
+    transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+body:not(.home-page) .card:hover,
+body:not(.home-page) .device-card:hover,
+body:not(.home-page) .weather-detail:hover,
+body:not(.home-page) .forecast-item:hover,
+body:not(.home-page) .sd-speedtest-metric:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255,224,157,.55);
+    box-shadow: 0 20px 48px rgba(0,0,0,.3), 0 0 24px rgba(231,189,104,.09);
+}
+body:not(.home-page) .card-icon,
+body:not(.home-page) .device-card-icon {
+    border: 1px solid rgba(231,189,104,.18);
+    box-shadow: inset 0 0 20px rgba(231,189,104,.055);
+}
+body:not(.home-page) .weather-temperature,
+body:not(.home-page) .device-card-value,
+body:not(.home-page) .sd-speedtest-number,
+body:not(.home-page) .ai-metric-value {
+    font-variant-numeric: tabular-nums;
+}
+body:not(.home-page) .weather-label,
+body:not(.home-page) .weather-detail strong,
+body:not(.home-page) .sd-speedtest-unit,
+body:not(.home-page) .sd-precision-title,
+body:not(.home-page) .ai-score-status {
+    color: #f0cb82;
+}
+body:not(.home-page) .btn,
+body:not(.home-page) .device-action,
+body:not(.home-page) .weather-action,
+body:not(.home-page) .sd-speedtest-button,
+body:not(.home-page) .consent-submit {
+    border-color: rgba(231,189,104,.42);
+    background-image: linear-gradient(115deg, #e8c477, #b98238);
+    color: #17120a;
+    font-weight: 800;
+}
+body:not(.home-page) .sd-speedtest-button:hover:not(:disabled),
+body:not(.home-page) .device-action:hover,
+body:not(.home-page) .weather-action:hover,
+body:not(.home-page) .btn:hover {
+    box-shadow: 0 12px 30px rgba(231,189,104,.18);
+}
+body:not(.home-page) .back-to-top {
+    color: #17120a;
+    border-color: rgba(255,227,160,.6);
+    background: linear-gradient(135deg,#ffe3a0,#c89542);
+    box-shadow: 0 10px 32px rgba(0,0,0,.35),0 0 24px rgba(231,189,104,.16);
+}
+body:not(.home-page) .sd-back-top { display: none !important; }
+@media (max-width: 760px) {
+    body:not(.home-page) .navbar,
+    body:not(.home-page) .nav-content {
+        background: rgba(10,11,16,.96);
+    }
+    body:not(.home-page) .device-grid,
+    body:not(.home-page) .weather-details {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:not(.home-page) .card,
+    body:not(.home-page) .device-card,
+    body:not(.home-page) .weather-detail,
+    body:not(.home-page) .forecast-item,
+    body:not(.home-page) .sd-speedtest-metric {
+        transition: none !important;
+    }
+}
