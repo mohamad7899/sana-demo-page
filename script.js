@@ -1237,12 +1237,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const guide = document.createElement("aside");
         guide.className = "sd-voice-guide";
         guide.setAttribute("aria-live", "polite");
-        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدا</button>';
+        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدا</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی</button>';
         document.body.appendChild(guide);
 
         const status = guide.querySelector("#sd-voice-status");
         const current = guide.querySelector("#sd-voice-current");
         const testButton = guide.querySelector("#sd-voice-test");
+        const checkButton = guide.querySelector("#sd-voice-check");
         let hoverTimer = null;
         let lastSpokenName = "";
         let lastSpokenAt = 0;
@@ -1293,13 +1294,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 const faVoice = voiceCache.find(voice =>
                     /^fa([-_]|$)/i.test(voice.lang || "")
                 );
-                const fallbackVoice = voiceCache.find(voice =>
-                    voice.default
-                ) || voiceCache[0];
 
-                if (faVoice || fallbackVoice) {
-                    utterance.voice = faVoice || fallbackVoice;
+                if (!faVoice) {
+                    status.textContent = "صدای فارسی روی این دستگاه پیدا نشد";
+                    current.textContent = "برای گفتار فارسی باید یک صدای fa-IR در سیستم یا مرورگر موجود باشد.";
+                    return false;
                 }
+                utterance.voice = faVoice;
 
                 utterance.onstart = () => {
                     status.textContent = faVoice
@@ -1390,6 +1391,27 @@ document.addEventListener("DOMContentLoaded", function () {
         // No async work before speakName: the call stays inside the click gesture.
         testButton.addEventListener("click", () => {
             speakName("راهنمای صوتی سانا آماده است");
+        });
+
+        // Show the actual voices exposed by this browser; never assume Persian is installed.
+        checkButton.addEventListener("click", () => {
+            refreshVoices();
+            const persianVoices = voiceCache.filter(voice =>
+                /^fa([-_]|$)/i.test(voice.lang || "")
+            );
+            if (persianVoices.length) {
+                current.textContent = "صدای فارسی پیدا شد: " +
+                    persianVoices.map(voice => voice.name + " (" + voice.lang + ")").join("، ");
+                status.textContent = "صدای فارسی در مرورگر موجود است؛ حالا «آزمایش صدا» را بزن";
+            } else {
+                current.textContent = voiceCache.length
+                    ? "هیچ صدای فارسی fa-IR در فهرست مرورگر نیست. صداهای موجود: " +
+                      voiceCache.slice(0, 8).map(voice => voice.name + " (" + voice.lang + ")").join("، ")
+                    : "مرورگر هنوز هیچ صدایی معرفی نکرده است. چند ثانیه بعد دوباره بررسی کن.";
+                status.textContent = voiceCache.length
+                    ? "صدای فارسی نصب یا در دسترس نیست"
+                    : "فهرست صداها خالی است";
+            }
         });
     }
 
