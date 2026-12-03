@@ -7,6 +7,78 @@ document.addEventListener("DOMContentLoaded", function () {
     ========================================= */
 
     const $ = (selector) => document.querySelector(selector);
+    // =========================================
+    // ADMIN-PUBLISHED SITE APPEARANCE
+    // Public clients can read only the published row through Supabase RLS.
+    // =========================================
+    async function loadPublishedAppearance() {
+        const SUPABASE_URL = "https://qtuhpiybzgaepdndjlvf.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
+        try {
+            const response = await fetch(
+                SUPABASE_URL + "/rest/v1/site_appearance_settings?select=settings& id=eq.global&is_published=eq.true&limit=1".replace("& id", "&id"),
+                {
+                    headers: {
+                        apikey: SUPABASE_PUBLISHABLE_KEY,
+                        Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+                        Accept: "application/json"
+                    },
+                    cache: "no-store"
+                }
+            );
+            if (!response.ok) throw new Error("appearance settings request failed");
+            const rows = await response.json();
+            const settings = rows && rows[0] && rows[0].settings;
+            if (!settings || typeof settings !== "object") return;
+
+            const validColor = value => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
+            const root = document.documentElement;
+            if (validColor(settings.background)) {
+                root.style.setProperty("--bg", settings.background);
+                root.style.setProperty("--bg-secondary", settings.background);
+            }
+            if (validColor(settings.primary)) {
+                root.style.setProperty("--primary", settings.primary);
+                root.style.setProperty("--secondary", "color-mix(in srgb, " + settings.primary + " 58%, #7655ff)");
+            }
+            if (validColor(settings.accent)) root.style.setProperty("--accent", settings.accent);
+
+            const allowedFonts = ["Vazirmatn", "Tahoma", "Arial"];
+            if (allowedFonts.includes(settings.font)) {
+                root.style.setProperty("--admin-site-font", '"' + settings.font + '", Tahoma, Arial, sans-serif');
+                const fontStyle = document.getElementById("sd-admin-font-style") || document.createElement("style");
+                fontStyle.id = "sd-admin-font-style";
+                fontStyle.textContent = "body, button, input, textarea, select { font-family: var(--admin-site-font) !important; }";
+                document.head.appendChild(fontStyle);
+            }
+
+            const motionStyleId = "sd-admin-motion-style";
+            let motionStyle = document.getElementById(motionStyleId);
+            if (settings.animations === false) {
+                if (!motionStyle) {
+                    motionStyle = document.createElement("style");
+                    motionStyle.id = motionStyleId;
+                    motionStyle.textContent = "*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }";
+                    document.head.appendChild(motionStyle);
+                }
+            } else if (motionStyle) {
+                motionStyle.remove();
+            }
+
+            const backgroundStyleId = "sd-admin-background-style";
+            let backgroundStyle = document.getElementById(backgroundStyleId);
+            if (!backgroundStyle) {
+                backgroundStyle = document.createElement("style");
+                backgroundStyle.id = backgroundStyleId;
+                backgroundStyle.textContent = "body:not([data-weather]) { background: radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 35%), radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 35%), linear-gradient(135deg, var(--bg), var(--bg-secondary)) !important; }";
+                document.head.appendChild(backgroundStyle);
+            }
+        } catch (error) {
+            console.warn("SanaDemo appearance settings could not be loaded:", error);
+        }
+    }
+    loadPublishedAppearance();
+
     const SANA_SPEECH_ENDPOINT = "https://sana-admin-panel.pages.dev/api/speech";
     const SANA_AI_ENDPOINT = "https://sana-admin-panel.pages.dev/api/assistant";
     const SANA_VOICE_SESSION_KEY = "sanademo-voice-choice";
