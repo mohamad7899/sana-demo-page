@@ -89,14 +89,15 @@ document.addEventListener("DOMContentLoaded", function () {
         banner.setAttribute("aria-label","رضایت تحلیل استفاده از سایت");
         banner.style.cssText="position:fixed;z-index:10000;bottom:16px;right:16px;left:16px;max-width:680px;margin:auto;padding:18px;border:1px solid rgba(32,217,237,.45);border-radius:16px;background:#10152e;color:#f4f7ff;box-shadow:0 12px 40px rgba(0,0,0,.4);font:14px/1.9 Tahoma,Arial,sans-serif";
         const text=document.createElement("p");
-        text.textContent="برای بهبود SanaDemo، می‌توانی اجازه بدهی نوع دستگاه، مرورگر و صفحاتی که در همین سایت بازدید می‌کنی به‌صورت مستعار ثبت شوند. IP، نام و اطلاعات شخصی جمع‌آوری نمی‌شود. این انتخاب اختیاری است.";
+        const consentConfig=sanaCmsGet("home_consent");
+        text.textContent=consentConfig?.text || "برای بهبود SanaDemo، می‌توانی اجازه بدهی نوع دستگاه، مرورگر و صفحاتی که در همین سایت بازدید می‌کنی به‌صورت مستعار ثبت شوند. IP، نام و اطلاعات شخصی جمع‌آوری نمی‌شود. این انتخاب اختیاری است.";
         const actions=document.createElement("div");
         actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
         const accept=document.createElement("button");
-        accept.type="button"; accept.textContent="موافقم";
+        accept.type="button"; accept.textContent=consentConfig?.button_text || "موافقم";
         accept.style.cssText="padding:9px 18px;border:0;border-radius:9px;background:#20d9ed;color:#08101e;font-weight:700;cursor:pointer";
         const decline=document.createElement("button");
-        decline.type="button"; decline.textContent="موافق نیستم";
+        decline.type="button"; decline.textContent=consentConfig?.label || "موافق نیستم";
         decline.style.cssText="padding:9px 18px;border:1px solid #71809e;border-radius:9px;background:transparent;color:#f4f7ff;cursor:pointer";
         accept.addEventListener("click",()=>{
             localStorage.setItem(SANA_ANALYTICS_CONSENT,"yes");
@@ -134,7 +135,106 @@ document.addEventListener("DOMContentLoaded", function () {
             console.warn("SanaDemo analytics initialization skipped:",error);
         }
     }
-    sanaInitUsageAnalytics();
+    sanaCmsReady.then(sanaInitUsageAnalytics);
+
+    // =========================================
+    // ADMIN-PUBLISHED PAGE COMPONENTS
+    // =========================================
+    const SANA_CMS_URL = "https://qtuhpiybzgaepdndjlvf.supabase.co";
+    const SANA_CMS_KEY = "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
+    const sanaCmsPage = (function(){
+        const path=location.pathname.toLowerCase();
+        if(path.endsWith("features.html"))return "features";
+        if(path.endsWith("about.html"))return "about";
+        if(path.endsWith("contact.html"))return "contact";
+        return "index";
+    })();
+    let sanaCmsSections = {};
+    function sanaCmsGet(key){
+        return sanaCmsSections[key] || null;
+    }
+    function sanaCmsText(node,value){
+        if(node && typeof value==="string" && value.trim()) node.textContent=value;
+    }
+    function sanaApplyCmsComponents(){
+        const get=sanaCmsGet;
+        if(sanaCmsPage==="index"){
+            const navKeys=["home_nav_home","home_nav_features","home_nav_about","home_nav_contact"];
+            document.querySelectorAll("#main-navigation a").forEach((node,index)=>{
+                const data=get(navKeys[index]);if(!data)return;
+                sanaCmsText(node,data.label||data.title);
+                if(data.button_url)node.setAttribute("href",data.button_url);
+                if(data.is_visible===false)node.hidden=true;
+            });
+            const all=get("home_all_tools"),allLink=document.querySelector(".sd-home-all-tools");
+            if(all&&allLink){
+                const label=all.button_text||all.label;
+                if(label){allLink.textContent=label+" ";const arrow=document.createElement("span");arrow.textContent="←";allLink.appendChild(arrow);}
+                if(all.button_url)allLink.setAttribute("href",all.button_url);
+                if(all.is_visible===false)allLink.hidden=true;
+            }
+            const iconKeys=["home_icon_device","home_icon_speed","home_icon_music","home_icon_security","home_icon_network","home_icon_status","home_icon_weather"];
+            const icons=document.querySelectorAll(".sd-home-icon-dock .sd-home-icon-link");
+            icons.forEach((node,index)=>{
+                const data=get(iconKeys[index]);if(!data)return;
+                const label=data.label||data.title;
+                if(label){node.setAttribute("aria-label",label);node.setAttribute("title",label);node.dataset.label=label;}
+                if(data.button_url && node.tagName==="A")node.setAttribute("href",data.button_url);
+                if(data.icon){const icon=node.querySelector(".sd-3d-icon");if(icon){let badge=icon.querySelector(".sd-cms-icon-label");if(!badge){badge=document.createElement("span");badge.className="sd-cms-icon-label";icon.appendChild(badge);}badge.textContent=data.icon;}}
+                if(data.is_visible===false)node.hidden=true;
+            });
+            const clock=get("home_icon_clock"),clockNode=document.querySelector(".sd-home-clock-icon");
+            if(clockNode){if(clock?.label){clockNode.setAttribute("aria-label",clock.label);clockNode.title=clock.label;}if(clock?.is_visible===false)clockNode.hidden=true;}
+            const sana=get("home_sana_ai"),sanaTitle=document.querySelector("#sd-sana-panel .sd-sana-panel-head strong");
+            if(sana){sanaCmsText(sanaTitle,sana.title);const sub=document.querySelector("#sd-sana-panel .sd-sana-panel-head small");sanaCmsText(sub,sana.text);const root=document.getElementById("sd-sana-assistant");if(root&&sana.is_visible===false)root.hidden=true;}
+            const security=get("home_security_lab"),securityTitle=document.getElementById("sd-threat-title"),securityText=document.getElementById("sd-threat-description");
+            if(security){sanaCmsText(securityTitle,security.title);sanaCmsText(securityText,security.text);const trigger=document.getElementById("sd-threat-open");if(trigger&&security.is_visible===false)trigger.hidden=true;}
+            const speed=get("home_speed_test"),speedCard=document.querySelector(".sd-speedtest-section");
+            if(speed&&speedCard){sanaCmsText(speedCard.querySelector("h2"),speed.title);sanaCmsText(speedCard.querySelector(".sd-speedtest-head p"),speed.text);if(speed.is_visible===false)speedCard.hidden=true;}
+            const guide=get("home_voice_guide"),guideNode=document.querySelector(".sd-voice-guide");
+            if(guide&&guideNode){sanaCmsText(guideNode.querySelector(".sd-voice-guide-head strong"),guide.title);sanaCmsText(guideNode.querySelector(".sd-voice-guide-current"),guide.text);const test=guideNode.querySelector("#sd-voice-test");sanaCmsText(test,guide.button_text);if(guide.is_visible===false)guideNode.hidden=true;}
+        } else if(sanaCmsPage==="features"){
+            const intro=get("features_intro"),heading=document.querySelector(".feature-page-heading");
+            if(intro&&heading){sanaCmsText(heading.querySelector("h1"),intro.title);sanaCmsText(heading.querySelector("p"),intro.text);if(intro.is_visible===false)heading.hidden=true;}
+            const weather=get("features_weather"),card=document.getElementById("weather-card");
+            if(weather&&card){sanaCmsText(card.querySelector(".weather-label"),weather.title);sanaCmsText(card.querySelector(".weather-status"),weather.text);sanaCmsText(card.querySelector("#weather-open"),weather.button_text);if(weather.is_visible===false)card.hidden=true;}
+        } else if(sanaCmsPage==="about"){
+            const intro=get("about_intro"),header=document.querySelector(".page-header");
+            if(intro&&header){sanaCmsText(header.querySelector("h1"),intro.title);sanaCmsText(header.querySelector("p"),intro.text);if(intro.is_visible===false)header.hidden=true;}
+            [["about_goal",0],["about_technology",1],["about_privacy",2]].forEach(([key,index])=>{
+                const data=get(key),card=document.querySelectorAll("main > .section.container .grid .card")[index];
+                if(!data||!card)return;sanaCmsText(card.querySelector("h3"),data.title);sanaCmsText(card.querySelector("p"),data.text);sanaCmsText(card.querySelector(".card-icon"),data.icon);if(data.is_visible===false)card.hidden=true;
+            });
+            const notice=get("about_notice"),box=document.querySelectorAll("main > .section.container .info-box")[0];
+            if(notice&&box){sanaCmsText(box.querySelector("h2"),notice.title);sanaCmsText(box.querySelector("p"),notice.text);sanaCmsText(box.querySelector("a"),notice.button_text);if(notice.button_url)box.querySelector("a")?.setAttribute("href",notice.button_url);if(notice.is_visible===false)box.closest("section").hidden=true;}
+        } else if(sanaCmsPage==="contact"){
+            const intro=get("contact_intro"),header=document.querySelector(".page-header");
+            if(intro&&header){sanaCmsText(header.querySelector("h1"),intro.title);sanaCmsText(header.querySelector("p"),intro.text);if(intro.is_visible===false)header.hidden=true;}
+            [["contact_github",0],["contact_collaboration",1]].forEach(([key,index])=>{
+                const data=get(key),card=document.querySelectorAll("main > .section.container .grid .card")[index];
+                if(!data||!card)return;sanaCmsText(card.querySelector("h3"),data.title);sanaCmsText(card.querySelector("p"),data.text);sanaCmsText(card.querySelector(".card-icon"),data.icon);
+                const link=card.querySelector("a.btn");if(link){sanaCmsText(link,data.button_text);if(data.button_url)link.setAttribute("href",data.button_url);}
+                if(data.is_visible===false)card.hidden=true;
+            });
+            const notice=get("contact_notice"),box=document.querySelectorAll("main > .section.container .info-box")[0];
+            if(notice&&box){sanaCmsText(box.querySelector("h2"),notice.title);sanaCmsText(box.querySelector("p"),notice.text);sanaCmsText(box.querySelector("a"),notice.button_text);if(notice.button_url)box.querySelector("a")?.setAttribute("href",notice.button_url);if(notice.is_visible===false)box.closest("section").hidden=true;}
+        }
+    }
+    async function sanaLoadPublishedPageComponents(){
+        try{
+            const url=SANA_CMS_URL+"/rest/v1/page_sections?select=section_key,content,is_visible&"+
+                "page_slug=eq."+encodeURIComponent(sanaCmsPage)+"&is_published=eq.true&order=sort_order.asc";
+            const response=await fetch(url,{headers:{apikey:SANA_CMS_KEY,Authorization:"Bearer "+SANA_CMS_KEY,Accept:"application/json"},cache:"no-store"});
+            if(!response.ok)throw new Error("page components request failed ("+response.status+")");
+            const rows=await response.json();
+            sanaCmsSections={};
+            (rows||[]).forEach(row=>{sanaCmsSections[row.section_key]={...(row.content||{}),is_visible:row.is_visible};});
+            sanaApplyCmsComponents();
+            const consent=document.getElementById("sana-analytics-consent");
+            if(consent){const cfg=sanaCmsGet("home_consent");if(cfg){sanaCmsText(consent.querySelector("p"),cfg.text);}}
+        }catch(error){console.warn("SanaDemo page components could not be loaded:",error);}
+    }
+    const sanaCmsReady=sanaLoadPublishedPageComponents();
 
     // =========================================
     // ADMIN-PUBLISHED SITE APPEARANCE
@@ -1529,6 +1629,7 @@ document.addEventListener("DOMContentLoaded", function () {
         guide.setAttribute("aria-live", "polite");
         guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
         document.body.appendChild(guide);
+        sanaApplyCmsComponents();
 
         const status = guide.querySelector("#sd-voice-status");
         const current = guide.querySelector("#sd-voice-current");
