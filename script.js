@@ -8,7 +8,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const $ = (selector) => document.querySelector(selector);
     const SANA_SPEECH_ENDPOINT = "https://sana-admin-panel.pages.dev/api/speech";
+    const SANA_AI_ENDPOINT = "https://sana-admin-panel.pages.dev/api/assistant";
+    const SANA_VOICE_SESSION_KEY = "sanademo-voice-choice";
     let sanaSelectedVoice = "female";
+    try {
+        const savedVoice = sessionStorage.getItem(SANA_VOICE_SESSION_KEY);
+        sanaSelectedVoice = savedVoice === "female" || savedVoice === "male"
+            ? savedVoice
+            : (Math.random() < 0.5 ? "female" : "male");
+        sessionStorage.setItem(SANA_VOICE_SESSION_KEY, sanaSelectedVoice);
+    } catch (_) {
+        sanaSelectedVoice = Math.random() < 0.5 ? "female" : "male";
+    }
     let sanaActiveAudio = null;
 
     async function playSanaOnline(text) {
@@ -1195,8 +1206,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       SANA 3D ASSISTANT — LOCAL PERSIAN GUIDE + SPEECH
-       No microphone, no recording, no external AI service.
+       SANA 3D ASSISTANT — WORKERS AI + GIGGY SPEECH
     ========================================= */
     const sanaRoot = document.getElementById("sd-sana-assistant");
     if (sanaRoot && !sanaRoot.dataset.initialized) {
@@ -1207,7 +1217,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const chat = document.getElementById("sd-sana-chat");
         const form = document.getElementById("sd-sana-form");
         const input = document.getElementById("sd-sana-input");
+        const sendButton = form.querySelector('button[type="submit"]');
         let speechAllowed = true;
+        let sanaBusy = false;
+        let sanaChatHistory = [];
 
         function toggleSana(open) {
             panel.hidden = !open;
@@ -1217,20 +1230,40 @@ document.addEventListener("DOMContentLoaded", function () {
         orbButton.addEventListener("click", () => toggleSana(panel.hidden));
         closeButton.addEventListener("click", () => toggleSana(false));
 
-        function addSanaMessage(message, type) {
+        function addSanaMessage(message, type, extraClass) {
             const p = document.createElement("p");
             p.className = "sd-sana-message " + (type === "user" ? "sd-sana-user-message" : "sd-sana-bot-message");
+            if (extraClass) p.classList.add(extraClass);
             p.textContent = message;
             chat.appendChild(p);
             chat.scrollTop = chat.scrollHeight;
+            return p;
         }
+
+        async function requestSanaAnswer(question) {
+            const response = await fetch(SANA_AI_ENDPOINT, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question, history: sanaChatHistory })
+            });
+            let data = {};
+            try { data = await response.json(); } catch (_) {}
+            if (!response.ok || !data.answer) {
+                throw new Error(data.error || "اتصال به هوش مصنوعی برقرار نشد.");
+            }
+            sanaChatHistory.push({ role: "user", content: question });
+            sanaChatHistory.push({ role: "assistant", content: data.answer });
+            sanaChatHistory = sanaChatHistory.slice(-6);
+            return data.answer;
+        }
+
         async function speakSana(message) {
             if (!speechAllowed) return;
             try {
                 await playSanaOnline(message);
             } catch (error) {
                 console.warn("Sana online speech:", error);
-                if (!("speechSynthesis" in window)) return;
+                if (!( "speechSynthesis" in window)) return;
                 const voices = window.speechSynthesis.getVoices();
                 const persianVoice = voices.find(voice => /^fa([-_]|$)/i.test(voice.lang || ""));
                 if (!persianVoice) return;
@@ -1243,34 +1276,37 @@ document.addEventListener("DOMContentLoaded", function () {
                 window.speechSynthesis.speak(utterance);
             }
         }
-        function answerSana(question) {
-            const q = question.toLowerCase();
-            if (/سلام|درود|خوبی|حالت/.test(q)) return "سلام! خوش اومدی. من سانا هستم و می‌تونم برای استفاده از بخش‌های سایت راهنماییت کنم.";
-            if (/امکانات|ابزار|بخش|قابلیت/.test(q)) return "در صفحه اصلی می‌تونی اطلاعات دستگاه، تست اینترنت و موزیک رو باز کنی. بخش امکانات هم ابزارها و قابلیت‌های بیشتری داره.";
-            if (/دستگاه|گوشی|مرورگر/.test(q)) return "برای مشاهده اطلاعات دستگاه، روی آیکون اطلاعات دستگاه در صفحه اصلی بزن. صفحه مربوطه اطلاعاتی را که مرورگر اجازه می‌دهد نمایش می‌دهد.";
-            if (/سرعت|اینترنت|پینگ|دانلود/.test(q)) return "برای سنجش اتصال، آیکون تست اینترنت رو انتخاب کن و دکمه شروع تست رو بزن. نتیجه به کیفیت شبکه و سرور تست بستگی داره.";
-            if (/موزیک|آهنگ|صدا/.test(q)) return "از آیکون موزیک در صفحه اصلی وارد بخش موسیقی شو. پخش صدا پس از اقدام خودت شروع می‌شه.";
-            if (/امنیت|آزمایشگاه/.test(q)) return "آزمایشگاه امنیتی سایت یک محیط نمایشی و آموزشی است؛ رویدادهای آن شبیه‌سازی می‌شوند و حمله واقعی انجام نمی‌شود.";
-            if (/اتصال|شبکه/.test(q)) return "برای مشاهده ابزارهای مرتبط با اتصال و شبکه، بخش امکانات را باز کن.";
-            if (/آب.?وهوا|هواشناسی/.test(q)) return "آیکون آب‌وهوا فعلاً به بخش امکانات هدایت می‌کند؛ اطلاعات زنده هواشناسی هنوز در این نسخه فعال نشده است.";
-            if (/ساعت|زمان|تاریخ/.test(q)) return "ساعت زنده در صفحه اصلی نمایش داده می‌شود و با ساعت دستگاهت به‌روزرسانی می‌شود.";
-            if (/خداحافظ|فعلا|بدرود/.test(q)) return "به امید دیدار! هر وقت خواستی از همین‌جا می‌تونی دوباره راهنمایی بگیری.";
-            return "سؤالت رو دریافت کردم. فعلاً می‌تونم درباره امکانات همین سایت راهنمایی بدم؛ مثلاً اطلاعات دستگاه، تست اینترنت، موزیک یا آزمایشگاه امنیتی. برای این نسخه پاسخ‌ها به‌صورت محلی و از پیش تعریف‌شده هستند.";
-        }
-        function submitSana(question) {
+
+        async function submitSana(question) {
             const clean = (question || "").trim();
-            if (!clean) return;
+            if (!clean || sanaBusy) return;
             addSanaMessage(clean, "user");
-            const answer = answerSana(clean);
-            window.setTimeout(() => {
+            sanaBusy = true;
+            input.disabled = true;
+            sendButton.disabled = true;
+            const typing = addSanaMessage("سانا در حال فکر کردن است…", "bot", "sd-sana-typing");
+            try {
+                const answer = await requestSanaAnswer(clean);
+                typing.remove();
                 addSanaMessage(answer, "bot");
                 speakSana(answer);
-            }, 220);
+            } catch (error) {
+                typing.remove();
+                console.error("Sana AI:", error);
+                addSanaMessage("فعلاً نتونستم به هوش مصنوعی وصل بشم. لطفاً کمی بعد دوباره تلاش کن. (" + (error.message || "خطای ارتباط") + ")", "bot");
+            } finally {
+                sanaBusy = false;
+                input.disabled = false;
+                sendButton.disabled = false;
+                input.focus();
+            }
         }
+
         form.addEventListener("submit", event => {
             event.preventDefault();
-            submitSana(input.value);
+            const question = input.value;
             input.value = "";
+            submitSana(question);
         });
         sanaRoot.querySelectorAll("[data-sana-question]").forEach(button => {
             button.addEventListener("click", () => submitSana(button.dataset.sanaQuestion));
@@ -1279,7 +1315,6 @@ document.addEventListener("DOMContentLoaded", function () {
             if (event.key === "Escape" && !panel.hidden) toggleSana(false);
         });
     }
-
 
     /* =========================================
        SANA VOICE GUIDE — synchronous speech playback
@@ -1302,6 +1337,7 @@ document.addEventListener("DOMContentLoaded", function () {
         voiceSelect.value = sanaSelectedVoice;
         voiceSelect.addEventListener("change", () => {
             sanaSelectedVoice = voiceSelect.value === "male" ? "male" : "female";
+            try { sessionStorage.setItem(SANA_VOICE_SESSION_KEY, sanaSelectedVoice); } catch (_) {}
             status.textContent = sanaSelectedVoice === "male"
                 ? "گوینده مرد فارسی انتخاب شد"
                 : "گوینده زن فارسی انتخاب شد";
