@@ -208,11 +208,26 @@ document.addEventListener("DOMContentLoaded", function () {
             const sana=get("home_sana_ai"),sanaTitle=document.querySelector("#sd-sana-panel .sd-sana-panel-head strong");
             if(sana){sanaCmsText(sanaTitle,sana.title);const sub=document.querySelector("#sd-sana-panel .sd-sana-panel-head small");sanaCmsText(sub,sana.text);const root=document.getElementById("sd-sana-assistant");if(root&&sana.is_visible===false)root.hidden=true;}
             const security=get("home_security_lab"),securityTitle=document.getElementById("sd-threat-title"),securityText=document.getElementById("sd-threat-description");
+            const securityModal=document.getElementById("sd-threat-modal");
+            if(securityModal&&security?.is_visible===false)securityModal.hidden=true;
             if(security){sanaCmsText(securityTitle,security.title);sanaCmsText(securityText,security.text);const trigger=document.getElementById("sd-threat-open");if(trigger&&security.is_visible===false)trigger.hidden=true;}
             const speed=get("home_speed_test"),speedCard=document.querySelector(".sd-speedtest-section");
             if(speed&&speedCard){sanaCmsText(speedCard.querySelector("h2"),speed.title);sanaCmsText(speedCard.querySelector(".sd-speedtest-head p"),speed.text);if(speed.is_visible===false)speedCard.hidden=true;}
             const guide=get("home_voice_guide"),guideNode=document.querySelector(".sd-voice-guide");
-            if(guide&&guideNode){sanaCmsText(guideNode.querySelector(".sd-voice-guide-head strong"),guide.title);sanaCmsText(guideNode.querySelector(".sd-voice-guide-current"),guide.text);const test=guideNode.querySelector("#sd-voice-test");sanaCmsText(test,guide.button_text);if(guide.is_visible===false)guideNode.hidden=true;}
+            if(guide&&guideNode){
+                sanaCmsText(guideNode.querySelector(".sd-voice-guide-head strong"),guide.title);
+                sanaCmsText(guideNode.querySelector(".sd-voice-guide-current"),guide.text);
+                sanaCmsText(guideNode.querySelector("#sd-voice-test"),guide.button_text);
+                sanaCmsText(guideNode.querySelector("#sd-voice-check"),guide.label);
+                const voiceSelect=guideNode.querySelector("#sd-voice-select");
+                if(voiceSelect){
+                    const female=voiceSelect.querySelector('option[value="female"]');
+                    const male=voiceSelect.querySelector('option[value="male"]');
+                    sanaCmsText(female,guide.female_voice_label);
+                    sanaCmsText(male,guide.male_voice_label);
+                }
+                if(guide.is_visible===false)guideNode.hidden=true;
+            }
         } else if(sanaCmsPage==="features"){
             const intro=get("features_intro"),heading=document.querySelector(".feature-page-heading");
             if(intro&&heading){sanaCmsText(heading.querySelector("h1"),intro.title);sanaCmsText(heading.querySelector("p"),intro.text);if(intro.is_visible===false)heading.hidden=true;}
