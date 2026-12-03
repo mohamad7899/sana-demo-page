@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
         try {
             const response = await fetch(
-                SUPABASE_URL + "/rest/v1/site_appearance_settings?select=settings& id=eq.global&is_published=eq.true&limit=1".replace("& id", "&id"),
+                SUPABASE_URL + "/rest/v1/site_appearance_settings?select=settings&id=eq.global&is_published=eq.true&limit=1",
                 {
                     headers: {
                         apikey: SUPABASE_PUBLISHABLE_KEY,
