@@ -6321,3 +6321,28 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @keyframes sdVoicePulse{to{transform:scale(1.12);filter:brightness(1.3)}}
 @media(max-width:520px){.sd-voice-guide{left:10px;bottom:12px;width:min(205px,calc(100vw - 135px));padding:9px}.sd-voice-guide-current{margin:7px 0}}
 @media(prefers-reduced-motion:reduce){.sd-voice-guide.is-speaking .sd-voice-guide-orb{animation:none}}
+
+
+/* Sana AI assistant — clear composer, typing state and accessible controls */
+.sd-sana-compose input{
+  min-height:46px!important;
+  padding:12px 14px!important;
+  border:1px solid rgba(94,218,232,.52)!important;
+  background:rgba(3,10,22,.88)!important;
+  color:#fff!important;
+  font-size:14px!important;
+  font-weight:600;
+  caret-color:#65e2ed;
+}
+.sd-sana-compose input::placeholder{color:#b9c8d8!important;opacity:1}
+.sd-sana-compose input:focus-visible{
+  border-color:#70e4ef!important;
+  box-shadow:0 0 0 3px rgba(75,210,226,.16),0 0 18px rgba(75,210,226,.12)!important;
+}
+.sd-sana-compose input:disabled{opacity:.65;cursor:wait}
+.sd-sana-compose button:disabled{opacity:.55;cursor:wait}
+.sd-sana-message{font-size:13px;overflow-wrap:anywhere}
+.sd-sana-typing{color:#b9dce6!important;font-style:italic;opacity:.9}
+.sd-sana-typing::after{content:"";display:inline-block;width:5px;height:5px;margin-right:7px;border-radius:50%;background:#63dbe8;box-shadow:0 0 8px #63dbe8;animation:sdSanaTyping 1s ease-in-out infinite alternate}
+@keyframes sdSanaTyping{to{opacity:.25;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.sd-sana-typing::after{animation:none}}
