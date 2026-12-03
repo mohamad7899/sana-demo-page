@@ -7,6 +7,53 @@ document.addEventListener("DOMContentLoaded", function () {
     ========================================= */
 
     const $ = (selector) => document.querySelector(selector);
+    const SANA_SPEECH_ENDPOINT = "https://sana-admin-panel.pages.dev/api/speech";
+    let sanaSelectedVoice = "female";
+    let sanaActiveAudio = null;
+
+    async function playSanaOnline(text) {
+        if (sanaActiveAudio) {
+            sanaActiveAudio.pause();
+            sanaActiveAudio = null;
+        }
+
+        const response = await fetch(SANA_SPEECH_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, voice: sanaSelectedVoice })
+        });
+
+        if (!response.ok) {
+            let detail = "سرویس گفتار آنلاین در دسترس نیست";
+            try {
+                const data = await response.json();
+                if (data && data.error) detail = data.error;
+            } catch (_) {}
+            throw new Error(detail);
+        }
+
+        const audioBlob = await response.blob();
+        if (!audioBlob.size || !audioBlob.type.toLowerCase().includes("audio")) {
+            throw new Error("پاسخ سرویس، فایل صوتی معتبر نیست");
+        }
+
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        sanaActiveAudio = audio;
+
+        return new Promise((resolve, reject) => {
+            const cleanup = () => {
+                URL.revokeObjectURL(audioUrl);
+                if (sanaActiveAudio === audio) sanaActiveAudio = null;
+            };
+            audio.onended = () => { cleanup(); resolve(true); };
+            audio.onerror = () => { cleanup(); reject(new Error("پخش فایل صوتی ناموفق بود")); };
+            audio.play().catch(error => {
+                cleanup();
+                reject(error);
+            });
+        });
+    }
 
     function setText(id, value) {
         const element = document.getElementById(id);
@@ -1177,17 +1224,24 @@ document.addEventListener("DOMContentLoaded", function () {
             chat.appendChild(p);
             chat.scrollTop = chat.scrollHeight;
         }
-        function speakSana(message) {
-            if (!speechAllowed || !("speechSynthesis" in window)) return;
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(message);
-            utterance.lang = "fa-IR";
-            utterance.rate = 0.96;
-            utterance.pitch = 1.04;
-            const voices = window.speechSynthesis.getVoices();
-            const persianVoice = voices.find(voice => /^fa([-_]|$)/i.test(voice.lang));
-            if (persianVoice) utterance.voice = persianVoice;
-            window.speechSynthesis.speak(utterance);
+        async function speakSana(message) {
+            if (!speechAllowed) return;
+            try {
+                await playSanaOnline(message);
+            } catch (error) {
+                console.warn("Sana online speech:", error);
+                if (!("speechSynthesis" in window)) return;
+                const voices = window.speechSynthesis.getVoices();
+                const persianVoice = voices.find(voice => /^fa([-_]|$)/i.test(voice.lang || ""));
+                if (!persianVoice) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.lang = "fa-IR";
+                utterance.voice = persianVoice;
+                utterance.rate = 0.96;
+                utterance.pitch = 1.04;
+                window.speechSynthesis.speak(utterance);
+            }
         }
         function answerSana(question) {
             const q = question.toLowerCase();
@@ -1237,13 +1291,21 @@ document.addEventListener("DOMContentLoaded", function () {
         const guide = document.createElement("aside");
         guide.className = "sd-voice-guide";
         guide.setAttribute("aria-live", "polite");
-        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدا</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی</button>';
+        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small></span></div><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
         document.body.appendChild(guide);
 
         const status = guide.querySelector("#sd-voice-status");
         const current = guide.querySelector("#sd-voice-current");
         const testButton = guide.querySelector("#sd-voice-test");
         const checkButton = guide.querySelector("#sd-voice-check");
+        const voiceSelect = guide.querySelector("#sd-voice-select");
+        voiceSelect.value = sanaSelectedVoice;
+        voiceSelect.addEventListener("change", () => {
+            sanaSelectedVoice = voiceSelect.value === "male" ? "male" : "female";
+            status.textContent = sanaSelectedVoice === "male"
+                ? "گوینده مرد فارسی انتخاب شد"
+                : "گوینده زن فارسی انتخاب شد";
+        });
         let hoverTimer = null;
         let lastSpokenName = "";
         let lastSpokenAt = 0;
@@ -1274,67 +1336,45 @@ document.addEventListener("DOMContentLoaded", function () {
             ).trim();
         }
 
-        // Important: speak() is called immediately, without awaiting voice loading.
-        // This preserves the browser's user-gesture permission for the test button.
-        function speakName(name) {
-            if (!speechSupported) {
-                status.textContent = "قابلیت گفتار در این مرورگر فعال نیست";
-                return false;
-            }
-
-            const synth = window.speechSynthesis;
+        async function speakName(name) {
             try {
-                synth.cancel();
+                status.textContent = sanaSelectedVoice === "male"
+                    ? "در حال دریافت صدای مرد فارسی…"
+                    : "در حال دریافت صدای زن فارسی…";
+                guide.classList.add("is-speaking");
+                await playSanaOnline(name);
+                status.textContent = "پخش تمام شد؛ آماده‌ام";
+                lastSpokenName = name;
+                lastSpokenAt = Date.now();
+                return true;
+            } catch (error) {
+                guide.classList.remove("is-speaking");
+                status.textContent = "خطای سرویس آنلاین: " + (error.message || "نامشخص");
+                current.textContent = "برای فعال شدن صدای آنلاین، سرویس سمت سرور باید پیکربندی شود.";
+                console.error("Sana Voice Guide:", error);
 
-                const utterance = new window.SpeechSynthesisUtterance(name);
-                utterance.lang = "fa-IR";
-                utterance.rate = 0.88;
-                utterance.pitch = 1;
-
+                if (!speechSupported) return false;
+                refreshVoices();
                 const faVoice = voiceCache.find(voice =>
                     /^fa([-_]|$)/i.test(voice.lang || "")
                 );
+                if (!faVoice) return false;
 
-                if (!faVoice) {
-                    status.textContent = "صدای فارسی روی این دستگاه پیدا نشد";
-                    current.textContent = "برای گفتار فارسی باید یک صدای fa-IR در سیستم یا مرورگر موجود باشد.";
-                    return false;
-                }
-                utterance.voice = faVoice;
-
-                utterance.onstart = () => {
-                    status.textContent = faVoice
-                        ? "در حال پخش صدای فارسی…"
-                        : "در حال پخش صدای دستگاه…";
-                    guide.classList.add("is-speaking");
-                };
-
-                utterance.onend = () => {
-                    status.textContent = "پخش تمام شد؛ آماده‌ام";
-                    guide.classList.remove("is-speaking");
-                };
-
-                utterance.onerror = event => {
-                    status.textContent = "خطای پخش صدا: " + (event.error || "نامشخص");
-                    guide.classList.remove("is-speaking");
-                };
-
-                status.textContent = "درخواست پخش صدا ارسال شد…";
-                synth.speak(utterance);
-                lastSpokenName = name;
-                lastSpokenAt = Date.now();
-
-                // Some Chromium builds can leave the speech queue paused.
-                window.setTimeout(() => {
-                    if (synth.paused) synth.resume();
-                }, 250);
-
-                return true;
-            } catch (error) {
-                status.textContent = "مرورگر نتوانست صدا را اجرا کند";
+                return new Promise(resolve => {
+                    const utterance = new SpeechSynthesisUtterance(name);
+                    utterance.lang = "fa-IR";
+                    utterance.voice = faVoice;
+                    utterance.rate = 0.88;
+                    utterance.onend = () => {
+                        status.textContent = "پخش صدای دستگاه تمام شد";
+                        resolve(true);
+                    };
+                    utterance.onerror = () => resolve(false);
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(utterance);
+                });
+            } finally {
                 guide.classList.remove("is-speaking");
-                console.error("Sana Voice Guide:", error);
-                return false;
             }
         }
 
@@ -1380,12 +1420,12 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!name) return;
 
             event.preventDefault();
-            announceIconName(link, true);
-
             const destination = link.href;
-            window.setTimeout(() => {
+            current.textContent = name;
+            guide.classList.add("has-selection");
+            speakName(name).finally(() => {
                 window.location.href = destination;
-            }, 1900);
+            });
         }, true);
 
         // No async work before speakName: the call stays inside the click gesture.
