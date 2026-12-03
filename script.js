@@ -91,6 +91,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const text=document.createElement("p");
         const consentConfig=sanaCmsGet("home_consent");
         text.textContent=consentConfig?.text || "برای بهبود SanaDemo، می‌توانی اجازه بدهی نوع دستگاه، مرورگر و صفحاتی که در همین سایت بازدید می‌کنی به‌صورت مستعار ثبت شوند. IP، نام و اطلاعات شخصی جمع‌آوری نمی‌شود. این انتخاب اختیاری است.";
+        if(consentConfig?.button_text)accept.textContent=consentConfig.button_text;
+        if(consentConfig?.label)decline.textContent=consentConfig.label;
         const actions=document.createElement("div");
         actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
         const accept=document.createElement("button");
@@ -158,6 +160,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     function sanaApplyCmsComponents(){
         const get=sanaCmsGet;
+        document.querySelectorAll("[data-sana-cms]").forEach(node=>{
+            const data=get(node.dataset.sanaCms);
+            if(!data)return;
+            const target=node.matches("article,section,.info-box,.weather-card")?node:node;
+            if(data.is_visible===false)target.hidden=true;
+            else if(data.is_visible===true)target.hidden=false;
+            if(data.title){const heading=target.querySelector("h1,h2,h3,.weather-label,strong");if(heading)sanaCmsText(heading,data.title);}
+            if(data.text){const paragraph=target.querySelector("p,.weather-status");if(paragraph)sanaCmsText(paragraph,data.text);}
+            if(data.icon){const icon=target.querySelector(".card-icon");if(icon)sanaCmsText(icon,data.icon);}
+            const link=target.querySelector("a.btn,button.weather-action");
+            if(link){if(data.button_text)sanaCmsText(link,data.button_text);if(data.button_url)link.setAttribute("href",data.button_url);}
+            if(data.image_url){let image=target.querySelector("img[data-sana-cms-image]");if(!image){image=document.createElement("img");image.dataset.sanaCmsImage="true";image.loading="lazy";image.alt=data.title||"تصویر بخش";target.prepend(image);}image.src=data.image_url;image.hidden=false;}
+        });
         if(sanaCmsPage==="index"){
             const navKeys=["home_nav_home","home_nav_features","home_nav_about","home_nav_contact"];
             document.querySelectorAll("#main-navigation a").forEach((node,index)=>{
@@ -176,7 +191,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const iconKeys=["home_icon_device","home_icon_speed","home_icon_music","home_icon_security","home_icon_network","home_icon_status","home_icon_weather"];
             const icons=document.querySelectorAll(".sd-home-icon-dock .sd-home-icon-link");
             icons.forEach((node,index)=>{
-                const data=get(iconKeys[index]);if(!data)return;
+                const data=get(iconKeys[index]) || get(node.dataset.sanaCms);if(!data)return;
                 const label=data.label||data.title;
                 if(label){node.setAttribute("aria-label",label);node.setAttribute("title",label);node.dataset.label=label;}
                 if(data.button_url && node.tagName==="A")node.setAttribute("href",data.button_url);
@@ -185,6 +200,11 @@ document.addEventListener("DOMContentLoaded", function () {
             });
             const clock=get("home_icon_clock"),clockNode=document.querySelector(".sd-home-clock-icon");
             if(clockNode){if(clock?.label){clockNode.setAttribute("aria-label",clock.label);clockNode.title=clock.label;}if(clock?.is_visible===false)clockNode.hidden=true;}
+            const dock=document.querySelector(".sd-home-icon-dock");
+            const iconOrder=["home_icon_device","home_icon_speed","home_icon_music","home_icon_security","home_icon_network","home_icon_status","home_icon_weather","home_icon_clock"];
+            if(dock)iconOrder.forEach(key=>{const data=get(key);const node=dock.querySelector('[data-sana-cms="'+key+'"]');if(data&&node&&Number.isFinite(Number(data.sort_order)))node.style.order=String(data.sort_order);});
+            const consent=get("home_consent");
+            if(consent){const accept=document.getElementById("sd-access-accept"),decline=document.getElementById("sd-access-decline");if(accept&&consent.button_text)accept.textContent=consent.button_text;if(decline&&consent.label)decline.textContent=consent.label;}
             const sana=get("home_sana_ai"),sanaTitle=document.querySelector("#sd-sana-panel .sd-sana-panel-head strong");
             if(sana){sanaCmsText(sanaTitle,sana.title);const sub=document.querySelector("#sd-sana-panel .sd-sana-panel-head small");sanaCmsText(sub,sana.text);const root=document.getElementById("sd-sana-assistant");if(root&&sana.is_visible===false)root.hidden=true;}
             const security=get("home_security_lab"),securityTitle=document.getElementById("sd-threat-title"),securityText=document.getElementById("sd-threat-description");
@@ -222,13 +242,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     async function sanaLoadPublishedPageComponents(){
         try{
-            const url=SANA_CMS_URL+"/rest/v1/page_sections?select=section_key,content,is_visible&"+
+            const url=SANA_CMS_URL+"/rest/v1/page_sections?select=section_key,content,is_visible,sort_order&"+
                 "page_slug=eq."+encodeURIComponent(sanaCmsPage)+"&is_published=eq.true&order=sort_order.asc";
             const response=await fetch(url,{headers:{apikey:SANA_CMS_KEY,Authorization:"Bearer "+SANA_CMS_KEY,Accept:"application/json"},cache:"no-store"});
             if(!response.ok)throw new Error("page components request failed ("+response.status+")");
             const rows=await response.json();
             sanaCmsSections={};
-            (rows||[]).forEach(row=>{sanaCmsSections[row.section_key]={...(row.content||{}),is_visible:row.is_visible};});
+            (rows||[]).forEach(row=>{sanaCmsSections[row.section_key]={...(row.content||{}),is_visible:row.is_visible,sort_order:row.sort_order};});
             sanaApplyCmsComponents();
             const consent=document.getElementById("sana-analytics-consent");
             if(consent){const cfg=sanaCmsGet("home_consent");if(cfg){sanaCmsText(consent.querySelector("p"),cfg.text);}}
