@@ -8,6 +8,135 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const $ = (selector) => document.querySelector(selector);
     // =========================================
+    // PRIVACY-FIRST, OPT-IN USAGE ANALYTICS
+    // =========================================
+    const SANA_ANALYTICS_URL = "https://qtuhpiybzgaepdndjlvf.supabase.co";
+    const SANA_ANALYTICS_KEY = "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
+    const SANA_ANALYTICS_CONSENT = "sanademo-usage-consent-v1";
+    const SANA_ANALYTICS_DEVICE = "sanademo-usage-device-v1";
+
+    function sanaPageKey() {
+        const path = location.pathname.toLowerCase();
+        if (path.endsWith("features.html")) return "features";
+        if (path.endsWith("about.html")) return "about";
+        if (path.endsWith("contact.html")) return "contact";
+        if (path.endsWith("device.html")) return "device";
+        if (path.endsWith("/") || path.endsWith("index.html")) return "home";
+        return "other";
+    }
+    function sanaDeviceType() {
+        if (/iPad|Tablet/i.test(navigator.userAgent)) return "tablet";
+        if (/Mobi|Android/i.test(navigator.userAgent)) return "mobile";
+        if (/Windows|Macintosh|Linux/i.test(navigator.userAgent)) return "desktop";
+        return "unknown";
+    }
+    function sanaOSName() {
+        const ua=navigator.userAgent;
+        if (/Android/i.test(ua)) return "Android";
+        if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+        if (/Windows/i.test(ua)) return "Windows";
+        if (/Mac OS|Macintosh/i.test(ua)) return "macOS";
+        if (/Linux/i.test(ua)) return "Linux";
+        return "Unknown";
+    }
+    function sanaBrowserName() {
+        const ua=navigator.userAgent;
+        if (/Edg\//.test(ua)) return "Edge";
+        if (/Firefox\//.test(ua)) return "Firefox";
+        if (/Chrome\//.test(ua)) return "Chrome";
+        if (/Safari\//.test(ua)) return "Safari";
+        return "Other";
+    }
+    function sanaDeviceId() {
+        let id=localStorage.getItem(SANA_ANALYTICS_DEVICE);
+        if (!id) {
+            id=(crypto.randomUUID ? crypto.randomUUID() : "sd-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+            localStorage.setItem(SANA_ANALYTICS_DEVICE,id);
+        }
+        return id;
+    }
+    async function sanaSendUsageEvent(sectionKey) {
+        if (localStorage.getItem(SANA_ANALYTICS_CONSENT)!=="yes") return;
+        const payload={
+            device_id:sanaDeviceId(),
+            page_key:sanaPageKey(),
+            section_key:sectionKey ? String(sectionKey).slice(0,80) : null,
+            device_type:sanaDeviceType(),
+            os_name:sanaOSName(),
+            browser_name:sanaBrowserName()
+        };
+        try {
+            await fetch(SANA_ANALYTICS_URL+"/rest/v1/site_usage_events",{
+                method:"POST",
+                headers:{
+                    apikey:SANA_ANALYTICS_KEY,
+                    Authorization:"Bearer "+SANA_ANALYTICS_KEY,
+                    "Content-Type":"application/json",
+                    Prefer:"return=minimal"
+                },
+                body:JSON.stringify(payload),
+                keepalive:true
+            });
+        } catch(error) {
+            console.warn("SanaDemo usage event was not sent:",error);
+        }
+    }
+    function sanaShowAnalyticsConsent() {
+        if (localStorage.getItem(SANA_ANALYTICS_CONSENT)) return;
+        const banner=document.createElement("aside");
+        banner.id="sana-analytics-consent";
+        banner.setAttribute("role","dialog");
+        banner.setAttribute("aria-label","رضایت تحلیل استفاده از سایت");
+        banner.style.cssText="position:fixed;z-index:10000;bottom:16px;right:16px;left:16px;max-width:680px;margin:auto;padding:18px;border:1px solid rgba(32,217,237,.45);border-radius:16px;background:#10152e;color:#f4f7ff;box-shadow:0 12px 40px rgba(0,0,0,.4);font:14px/1.9 Tahoma,Arial,sans-serif";
+        const text=document.createElement("p");
+        text.textContent="برای بهبود SanaDemo، می‌توانی اجازه بدهی نوع دستگاه، مرورگر و صفحاتی که در همین سایت بازدید می‌کنی به‌صورت مستعار ثبت شوند. IP، نام و اطلاعات شخصی جمع‌آوری نمی‌شود. این انتخاب اختیاری است.";
+        const actions=document.createElement("div");
+        actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
+        const accept=document.createElement("button");
+        accept.type="button"; accept.textContent="موافقم";
+        accept.style.cssText="padding:9px 18px;border:0;border-radius:9px;background:#20d9ed;color:#08101e;font-weight:700;cursor:pointer";
+        const decline=document.createElement("button");
+        decline.type="button"; decline.textContent="موافق نیستم";
+        decline.style.cssText="padding:9px 18px;border:1px solid #71809e;border-radius:9px;background:transparent;color:#f4f7ff;cursor:pointer";
+        accept.addEventListener("click",()=>{
+            localStorage.setItem(SANA_ANALYTICS_CONSENT,"yes");
+            banner.remove();
+            sanaSendUsageEvent(location.hash.slice(1)||"page");
+        });
+        decline.addEventListener("click",()=>{
+            localStorage.setItem(SANA_ANALYTICS_CONSENT,"no");
+            banner.remove();
+        });
+        actions.append(accept,decline); banner.append(text,actions);
+        document.body.appendChild(banner);
+    }
+    function sanaInitUsageAnalytics() {
+        try {
+            if (localStorage.getItem(SANA_ANALYTICS_CONSENT)==="yes") {
+                sanaSendUsageEvent(location.hash.slice(1)||"page");
+            } else if (!localStorage.getItem(SANA_ANALYTICS_CONSENT)) {
+                sanaShowAnalyticsConsent();
+            }
+            document.addEventListener("click",event=>{
+                const link=event.target.closest("a[href]");
+                if (!link) return;
+                const url=new URL(link.href,location.href);
+                if (url.origin!==location.origin) return;
+                const samePage=url.pathname===location.pathname;
+                const section=url.hash ? url.hash.slice(1) : link.id || null;
+                if (samePage && url.hash) sanaSendUsageEvent(section);
+                else if (!samePage) {
+                    // The next page records its own visit after consent.
+                }
+            },{passive:true});
+            window.addEventListener("hashchange",()=>sanaSendUsageEvent(location.hash.slice(1)||"page"));
+        } catch(error) {
+            console.warn("SanaDemo analytics initialization skipped:",error);
+        }
+    }
+    sanaInitUsageAnalytics();
+
+    // =========================================
     // ADMIN-PUBLISHED SITE APPEARANCE
     // Public clients can read only the published row through Supabase RLS.
     // =========================================
