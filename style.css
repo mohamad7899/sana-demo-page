@@ -6418,3 +6418,9 @@ body:has(.sd-sana-panel:not([hidden])) .sd-voice-guide{
 .sd-sana-mic:disabled{opacity:.5;cursor:wait}
 #sd-sana-form{align-items:center}
 .sd-sana-panel-head .sd-sana-avatar-label{flex-basis:100%;text-align:right}
+
+/* Always show both Sana avatar choices side by side */
+.sd-sana-avatar-pair,.sd-guide-avatar-pair{display:flex;align-items:center;gap:7px}
+.sd-sana-avatar-pair .sd-sana-avatar{width:48px;height:48px}
+.sd-guide-avatar-pair .sd-guide-avatar{width:40px;height:40px;object-fit:cover;border-radius:50%;border:1px solid rgba(232,196,125,.85)}
+[data-sana-avatar].is-selected{outline:2px solid #65dce7;outline-offset:3px;transform:scale(1.06)}

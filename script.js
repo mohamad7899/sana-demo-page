@@ -12,14 +12,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const SANA_MALE_AVATAR = "assets/sana-male.webp";
     const SANA_FEMALE_AVATAR = "assets/sana-female.webp";
     function sanaSetAvatar(presentation) {
-        const src = presentation === "male" ? SANA_MALE_AVATAR : SANA_FEMALE_AVATAR;
         document.querySelectorAll("[data-sana-avatar]").forEach(img => {
-            img.src = src;
-            img.alt = presentation === "male" ? "آواتار مرد Sana" : "آواتار زن Sana";
+            img.classList.toggle("is-selected", img.dataset.sanaAvatar === presentation);
         });
         document.querySelectorAll("[data-sana-avatar-label]").forEach(el => {
-            el.textContent = presentation === "male" ? "صدای بم‌تر تشخیص داده شد" :
-                presentation === "female" ? "صدای زیرتر تشخیص داده شد" : "نوع صدا نامشخص؛ آواتار پیش‌فرض";
+            el.textContent = presentation === "male" ? "صدای بم‌تر؛ آواتار آقا برجسته شد" :
+                presentation === "female" ? "صدای زیرتر؛ آواتار خانم برجسته شد" : "هر دو آواتار نمایش داده می‌شوند";
         });
     }
     async function sanaEstimateVoicePresentation(stream) {
@@ -1778,7 +1776,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const guide = document.createElement("aside");
         guide.className = "sd-voice-guide";
         guide.setAttribute("aria-live", "polite");
-        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small><img class="sd-guide-avatar" data-sana-avatar src="assets/sana-female.webp" alt="آواتار Sana"><small class="sd-sana-avatar-label" data-sana-avatar-label>در انتظار تشخیص صدا</small></span></div><button type="button" id="sd-guide-mic" class="sd-voice-guide-test" style="margin-top:9px">🎙️ شروع مکالمه با Sana</button><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
+        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small><span class="sd-guide-avatar-pair"><img class="sd-guide-avatar is-female" data-sana-avatar="female" src="assets/sana-female.webp" alt="آواتار خانم Sana"><img class="sd-guide-avatar is-male" data-sana-avatar="male" src="assets/sana-male.webp" alt="آواتار آقای Sana"></span><small class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</small></span></div><button type="button" id="sd-guide-mic" class="sd-voice-guide-test" style="margin-top:9px">🎙️ شروع مکالمه با Sana</button><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
         document.body.appendChild(guide);
         sanaApplyCmsComponents();
 
