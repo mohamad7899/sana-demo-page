@@ -213,6 +213,10 @@ document.addEventListener("DOMContentLoaded", function () {
             if(security){sanaCmsText(securityTitle,security.title);sanaCmsText(securityText,security.text);const trigger=document.getElementById("sd-threat-open");if(trigger&&security.is_visible===false)trigger.hidden=true;}
             const speed=get("home_speed_test"),speedCard=document.querySelector(".sd-speedtest-section");
             if(speed&&speedCard){sanaCmsText(speedCard.querySelector("h2"),speed.title);sanaCmsText(speedCard.querySelector(".sd-speedtest-head p"),speed.text);if(speed.is_visible===false)speedCard.hidden=true;}
+            const clock=get("home_icon_clock"),clockNode=document.querySelector(".sd-home-clock-icon");
+            if(clockNode&&clock){if(clock.label){clockNode.setAttribute("aria-label",clock.label);clockNode.title=clock.label;}if(clock.is_visible===false)clockNode.hidden=true;else if(clock.is_visible===true)clockNode.hidden=false;}
+            const ai=get("home_ai_assistant"),aiNode=document.querySelector("#sd-sana-assistant");
+            if(aiNode&&ai){if(ai.title)sanaCmsText(aiNode.querySelector("#sd-sana-title"),ai.title);if(ai.is_visible===false)aiNode.hidden=true;else if(ai.is_visible===true)aiNode.hidden=false;}
             const guide=get("home_voice_guide"),guideNode=document.querySelector(".sd-voice-guide");
             if(guide&&guideNode){
                 sanaCmsText(guideNode.querySelector(".sd-voice-guide-head strong"),guide.title);
