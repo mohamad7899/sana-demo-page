@@ -141,7 +141,13 @@
   </div>
   <div class="sana-avatar-stage" aria-label="آواتار هولوگرافیک Sana">
    <div class="sana-avatar-orbit"></div><div class="sana-avatar-orbit orbit-two"></div>
-   <div class="sana-avatar-pair-art" role="group" aria-label="آواتار خانم و آقای Sana"><img src="assets/sana-female.webp" alt="آواتار خانم Sana" loading="eager" decoding="async"><img src="assets/sana-male.webp" alt="آواتار آقای Sana" loading="eager" decoding="async"></div>
+   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana"><img id="sana-female-avatar" src="assets/sana-female.webp" alt="آواتار خانم Sana" loading="eager" decoding="async"><img id="sana-male-avatar" src="assets/sana-male.webp" alt="آواتار آقای Sana" loading="eager" decoding="async"></div>
+   <div class="sana-avatar-voice-controls" aria-label="کنترل صدای آواتارها">
+    <button type="button" data-sana-speak="female">▶ صدای آواتار خانم</button>
+    <button type="button" data-sana-speak="male">▶ صدای آواتار آقا</button>
+    <button type="button" data-sana-speak="both">▶ گفت‌وگوی دونفره</button>
+    <p id="sana-avatar-voice-status" role="status" aria-live="polite">برای شنیدن صدا، یکی از گزینه‌ها را انتخاب کن</p>
+   </div>
    <div class="sana-avatar-label">SANA · ONLINE <small>AI COMPANION / 3D HOLOGRAM</small></div>
   </div>
  </section>
@@ -984,6 +990,75 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
     host.classList.add("sd-3d-ready");tick();
   });
 })().catch(error=>console.error("SanaDemo 3D models failed to load:",error));
+</script>
+
+<style id="sana-avatar-voice-style">
+.sana-avatar-voice-controls{position:relative;z-index:4;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;max-width:490px;margin:-5px auto 42px}
+.sana-avatar-voice-controls button{border:1px solid rgba(91,224,239,.42);border-radius:12px;padding:10px 13px;background:rgba(7,23,37,.88);color:#e8faff;font:700 11px Tahoma,Arial,sans-serif;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.sana-avatar-voice-controls button:hover{transform:translateY(-2px);border-color:#70e9f2;background:rgba(13,53,67,.96)}
+.sana-avatar-voice-controls button:disabled{opacity:.55;cursor:wait}
+.sana-avatar-voice-controls p{flex-basis:100%;margin:0;text-align:center;color:#a9c6cf;font:11px/1.8 Tahoma,Arial,sans-serif}
+.sana-avatar-pair-art img.sana-speaking{animation:sanaAvatarSpeaking .42s ease-in-out infinite alternate!important;filter:drop-shadow(0 0 18px rgba(72,220,238,.75))}
+@keyframes sanaAvatarSpeaking{from{transform:translateY(-2px) scale(1)}to{transform:translateY(-8px) scale(1.025)}}
+@media(max-width:760px){.sana-avatar-voice-controls{margin-top:0;margin-bottom:38px}.sana-avatar-voice-controls button{font-size:10px;padding:9px 10px}}
+@media(prefers-reduced-motion:reduce){.sana-avatar-pair-art img.sana-speaking{animation:none!important}}
+</style>
+<script id="sana-avatar-voice-script">
+(()=> {
+ const controls=document.querySelector('.sana-avatar-voice-controls');
+ const status=document.getElementById('sana-avatar-voice-status');
+ const female=document.getElementById('sana-female-avatar');
+ const male=document.getElementById('sana-male-avatar');
+ if(!controls||!status||!female||!male)return;
+ const synth=window.speechSynthesis;
+ const buttons=[...controls.querySelectorAll('button')];
+ if(!synth){status.textContent='مرورگر این دستگاه قابلیت پخش گفتار را ندارد.';buttons.forEach(b=>b.disabled=true);return;}
+ const faText={
+  female:'سلام! من سانا هستم. خوش آمدی. آماده‌ام به تو کمک کنم و امکانات سایت را معرفی کنم.',
+  male:'سلام! من دستیار آقای سانا هستم. می‌توانم در استفاده از امکانات سایت راهنمایی‌ات کنم.',
+  both:null
+ };
+ const latinText={
+  female:'Salam! Man Sana hastam. Khosh amadid. Amade-am komaket konam.',
+  male:'Salam! Man hamrah-e hooshmande Sana hastam. Mitavanam rahnamayi-et konam.',
+ };
+ function voices(){return synth.getVoices();}
+ function chooseVoice(kind){
+  const all=voices();
+  const fa=all.find(v=>/^fa(-|_)?ir$/i.test(v.lang))||all.find(v=>/^fa/i.test(v.lang));
+  if(fa)return {voice:fa,lang:fa.lang,text:faText[kind]};
+  const en=all.filter(v=>/^en(-|_)/i.test(v.lang));
+  const wanted=kind==='female'?/female|zira|susan|samantha|aria|jenny/i:/male|david|mark|guy/i;
+  const voice=en.find(v=>wanted.test(v.name))||en[0]||null;
+  return {voice,lang:voice?.lang||'en-US',text:latinText[kind]};
+ }
+ function speak(kind){
+  synth.cancel();
+  buttons.forEach(b=>b.disabled=true);
+  const queue=kind==='both'?['female','male']:[kind];
+  let index=0;
+  const next=()=>{
+   if(index>=queue.length){female.classList.remove('sana-speaking');male.classList.remove('sana-speaking');buttons.forEach(b=>b.disabled=false);status.textContent='گفت‌وگو تمام شد؛ آماده‌ام.';return;}
+   const current=queue[index++];
+   const chosen=chooseVoice(current);
+   const utterance=new SpeechSynthesisUtterance(chosen.text);
+   utterance.lang=chosen.lang;
+   if(chosen.voice)utterance.voice=chosen.voice;
+   utterance.rate=.88;utterance.pitch=current==='female'?1.12:.88;utterance.volume=1;
+   female.classList.toggle('sana-speaking',current==='female');
+   male.classList.toggle('sana-speaking',current==='male');
+   status.textContent=(current==='female'?'آواتار خانم':'آواتار آقا')+' در حال صحبت است'+(!/^fa/i.test(chosen.lang)?' · صدای فارسی نصب نیست؛ تلفظ آزمایشی استفاده می‌شود':'');
+   utterance.onend=next;
+   utterance.onerror=()=>{female.classList.remove('sana-speaking');male.classList.remove('sana-speaking');buttons.forEach(b=>b.disabled=false);status.textContent='پخش صدا انجام نشد؛ تنظیمات صدای مرورگر را بررسی کن.';};
+   synth.speak(utterance);
+  };
+  next();
+ }
+ controls.addEventListener('click',event=>{
+  const button=event.target.closest('[data-sana-speak]');
+  if(button)speak(button.dataset.sanaSpeak);
+ });
+})();
 </script>
 </body>
 </html>
