@@ -76,6 +76,40 @@
       }
     </style>
 
+
+<style id="sana-public-avatar-styles">
+/* Sana holographic avatar — public homepage */
+.sana-avatar-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:center;gap:clamp(22px,5vw,70px);min-height:570px;margin:26px auto 42px;padding:clamp(24px,5vw,58px);overflow:hidden;border:1px solid rgba(218,177,104,.2);border-radius:34px;background:radial-gradient(ellipse at 74% 48%,rgba(190,139,61,.13),transparent 38%),linear-gradient(125deg,rgba(8,10,17,.97),rgba(17,19,29,.92));box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px rgba(255,235,194,.06)}
+.sana-avatar-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,220,155,.035) 48%,transparent 72%);pointer-events:none}
+.sana-avatar-copy{position:relative;z-index:2;max-width:570px}
+.sana-avatar-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid rgba(230,190,115,.28);border-radius:99px;color:#e8c47e;background:rgba(222,173,88,.07);font-size:11px;letter-spacing:1.6px}
+.sana-avatar-eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#e8c47e;box-shadow:0 0 12px #e8c47e}
+.sana-avatar-copy h1{margin:22px 0 12px;color:#f8f2e7;font-size:clamp(34px,5vw,58px);line-height:1.35;font-weight:850}
+.sana-avatar-copy h1 span{color:#e6bd70;text-shadow:0 0 26px rgba(230,189,112,.25)}
+.sana-avatar-copy p{max-width:490px;color:#b8b2a7;font-size:15px;line-height:2.1}
+.sana-avatar-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:27px}
+.sana-avatar-primary,.sana-avatar-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:0 22px;border-radius:14px;font:700 13px Tahoma,Arial,sans-serif;transition:transform .25s,box-shadow .25s,border-color .25s}
+.sana-avatar-primary{color:#17120a;background:linear-gradient(115deg,#f6dfaa,#c49349);box-shadow:0 9px 28px rgba(198,151,73,.2)}
+.sana-avatar-secondary{color:#e8c47e;border:1px solid rgba(230,190,115,.32);background:rgba(255,255,255,.025)}
+.sana-avatar-primary:hover,.sana-avatar-secondary:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(198,151,73,.17)}
+.sana-avatar-note{display:flex;align-items:center;gap:9px;margin-top:24px;color:#88877f;font-size:11px}
+.sana-avatar-note b{color:#d9b36f;font-weight:700}
+.sana-avatar-stage{position:relative;display:grid;place-items:center;min-height:455px;isolation:isolate}
+.sana-avatar-stage:before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(223,176,91,.19),rgba(96,140,154,.08) 43%,transparent 70%);filter:blur(15px);z-index:-2}
+.sana-avatar-art{position:relative;width:min(100%,440px);height:auto;overflow:visible;filter:drop-shadow(0 18px 34px rgba(0,0,0,.36));animation:sanaAvatarFloat 6s ease-in-out infinite}
+.sana-avatar-orbit{position:absolute;width:82%;height:34%;border:1px solid rgba(225,187,115,.42);border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 20px rgba(222,176,96,.1),inset 0 0 20px rgba(222,176,96,.05);animation:sanaOrbit 18s linear infinite}
+.sana-avatar-orbit:after{content:"";position:absolute;left:15%;top:9%;width:7px;height:7px;border-radius:50%;background:#f5d99e;box-shadow:0 0 15px 4px rgba(245,217,158,.75)}
+.sana-avatar-orbit.orbit-two{width:93%;height:25%;transform:rotate(63deg);animation-direction:reverse;opacity:.5}
+.sana-avatar-label{position:absolute;right:2%;bottom:12%;padding:11px 15px;border:1px solid rgba(225,187,115,.23);border-radius:13px;background:rgba(13,15,22,.72);backdrop-filter:blur(12px);color:#e8c47e;font-size:11px;box-shadow:0 10px 35px rgba(0,0,0,.22)}
+.sana-avatar-label small{display:block;margin-top:4px;color:#96938c;font-size:9px;direction:ltr}
+.sana-avatar-scan{animation:sanaScan 4.5s ease-in-out infinite}
+.sana-avatar-eye{filter:drop-shadow(0 0 5px rgba(123,231,236,.9))}
+@keyframes sanaAvatarFloat{0%,100%{transform:translateY(3px) rotateY(-2deg)}50%{transform:translateY(-12px) rotateY(2deg)}}
+@keyframes sanaOrbit{to{rotate:360deg}}
+@keyframes sanaScan{0%,100%{opacity:.22}50%{opacity:.8}}
+@media(max-width:760px){.sana-avatar-hero{grid-template-columns:1fr;gap:0;min-height:unset;padding:25px 20px;margin-top:18px}.sana-avatar-stage{grid-row:1;min-height:340px}.sana-avatar-art{width:min(88%,350px)}.sana-avatar-copy{text-align:center}.sana-avatar-copy p{margin-inline:auto}.sana-avatar-actions{justify-content:center}.sana-avatar-note{justify-content:center}.sana-avatar-label{right:0;bottom:5%}}
+@media(prefers-reduced-motion:reduce){.sana-avatar-art,.sana-avatar-orbit,.sana-avatar-scan{animation:none!important}.sana-avatar-primary,.sana-avatar-secondary{transition:none}}
+</style>
 </head>
 
 <body class="home-page">
@@ -92,6 +126,66 @@
  </div>
 </header>
 <main class="sd-home-main">
+
+ <section class="sana-avatar-hero" aria-labelledby="sana-avatar-title">
+  <div class="sana-avatar-copy">
+   <span class="sana-avatar-eyebrow">SANA AI · HOLOGRAPHIC ASSISTANT</span>
+   <h1 id="sana-avatar-title">سلام، من <span>Sana</span> هستم</h1>
+   <p>دستیار هوشمند شما برای کشف امکانات، دریافت راهنمایی و تجربه‌ای متفاوت از فناوری. آماده‌ام همراهتان باشم.</p>
+   <div class="sana-avatar-actions">
+    <a class="sana-avatar-primary" href="features.html">کشف امکانات Sana <span aria-hidden="true">←</span></a>
+    <a class="sana-avatar-secondary" href="about.html">بیشتر درباره Sana</a>
+   </div>
+   <div class="sana-avatar-note"><b>●</b> آواتار هوشمند Sana <span>·</span> نمای تعاملی سه‌بعدی‌نما</div>
+  </div>
+  <div class="sana-avatar-stage" aria-label="آواتار هولوگرافیک Sana">
+   <div class="sana-avatar-orbit"></div><div class="sana-avatar-orbit orbit-two"></div>
+   <svg class="sana-avatar-art" viewBox="0 0 440 500" role="img" aria-label="چهره هولوگرافیک دستیار هوش مصنوعی با نور طلایی و فیروزه‌ای">
+    <defs>
+     <linearGradient id="saSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0cf"/><stop offset=".28" stop-color="#d8b77d"/><stop offset=".68" stop-color="#8f704f"/><stop offset="1" stop-color="#263b45"/></linearGradient>
+     <linearGradient id="saFace" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fff2d6"/><stop offset=".38" stop-color="#cba879"/><stop offset=".78" stop-color="#6b6d70"/><stop offset="1" stop-color="#263a43"/></linearGradient>
+     <linearGradient id="saGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient>
+     <linearGradient id="saTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8ffff"/><stop offset=".45" stop-color="#65d9df"/><stop offset="1" stop-color="#247b8c"/></linearGradient>
+     <linearGradient id="saBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d7a4" stop-opacity=".85"/><stop offset=".42" stop-color="#6c7d7e" stop-opacity=".72"/><stop offset="1" stop-color="#101c29" stop-opacity=".96"/></linearGradient>
+     <radialGradient id="saHalo"><stop stop-color="#e9c47d" stop-opacity=".45"/><stop offset=".6" stop-color="#7bcbd0" stop-opacity=".12"/><stop offset="1" stop-color="#0b1720" stop-opacity="0"/></radialGradient>
+     <filter id="saGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <filter id="saSoft"><feGaussianBlur stdDeviation="15"/></filter>
+     <clipPath id="saBust"><path d="M75 478Q83 386 143 359L177 341 183 300H257L263 341 297 359Q357 386 365 478Z"/></clipPath>
+    </defs>
+    <ellipse cx="220" cy="252" rx="190" ry="225" fill="url(#saHalo)"/>
+    <ellipse cx="220" cy="470" rx="126" ry="17" fill="#d4aa60" opacity=".22" filter="url(#saSoft)"/>
+    <g opacity=".34" fill="none" stroke="#8ce5e7"><path d="M44 120H396M32 146H408M54 174H386" stroke-width=".7" stroke-dasharray="3 8"/><path d="M220 20V470" stroke-dasharray="2 10"/></g>
+    <!-- shoulders and torso -->
+    <path d="M75 478Q83 386 143 359L177 341 183 300H257L263 341 297 359Q357 386 365 478Z" fill="url(#saBody)" stroke="url(#saGold)" stroke-opacity=".75" stroke-width="2"/>
+    <g clip-path="url(#saBust)" fill="none"><path d="M85 420Q220 350 355 420M70 451Q220 380 370 451M110 385Q220 430 330 385" stroke="#8de5e7" stroke-opacity=".42" stroke-width="1.3"/><path d="M220 350V490M155 370L125 490M285 370L315 490" stroke="#eac77f" stroke-opacity=".36"/><path d="M95 465H345" stroke="#d6b36f" stroke-opacity=".5" stroke-dasharray="2 6"/></g>
+    <path d="M177 344L220 395 263 344" fill="none" stroke="url(#saGold)" stroke-width="3" opacity=".8"/>
+    <!-- neck -->
+    <path d="M184 284H256V351Q220 386 184 351Z" fill="url(#saSkin)" stroke="#d8b77d" stroke-opacity=".65"/>
+    <!-- hair silhouette -->
+    <path d="M132 190Q119 93 178 63Q221 35 270 65Q329 101 309 214L297 290Q282 323 260 332L273 267Q298 222 282 151Q254 174 222 171Q183 172 160 147Q154 205 167 264L180 331Q144 313 132 260Z" fill="#101d26" stroke="url(#saGold)" stroke-width="2.2"/>
+    <path d="M151 158Q148 91 206 70Q267 50 296 117" fill="none" stroke="#e9c47d" stroke-opacity=".7" stroke-width="3"/>
+    <path d="M145 182Q130 258 174 315M296 172Q324 244 267 318" fill="none" stroke="#65d9df" stroke-opacity=".55" stroke-width="2"/>
+    <!-- face -->
+    <path d="M157 151Q160 104 220 99Q280 104 283 151L278 238Q269 290 220 307Q171 290 162 238Z" fill="url(#saFace)" stroke="#f4d79f" stroke-opacity=".8" stroke-width="1.6"/>
+    <path d="M162 174Q188 188 208 178M232 178Q255 188 279 174" fill="none" stroke="#6b5945" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M172 203Q190 189 208 203Q191 216 172 203ZM232 203Q250 189 268 203Q249 216 232 203Z" fill="#122b36" stroke="#e8c47e" stroke-width="1.3"/>
+    <ellipse class="sana-avatar-eye" cx="190" cy="203" rx="4.5" ry="3.2" fill="#a9ffff"/><ellipse class="sana-avatar-eye" cx="250" cy="203" rx="4.5" ry="3.2" fill="#a9ffff"/>
+    <path d="M220 205L211 247Q220 254 229 247" fill="none" stroke="#8a6c4e" stroke-width="2" stroke-linecap="round"/>
+    <path d="M197 270Q220 281 243 270" fill="none" stroke="#7e5149" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M179 236Q190 243 199 239M241 239Q251 243 261 236" fill="none" stroke="#fff0ca" stroke-opacity=".32" stroke-width="3"/>
+    <!-- holographic side panels -->
+    <path d="M145 166L125 197 132 265 151 289M295 166L315 197 308 265 289 289" fill="none" stroke="url(#saTeal)" stroke-width="3" filter="url(#saGlow)"/>
+    <path d="M136 210H151M289 210H304M140 230H153M287 230H300" stroke="#b6ffff" stroke-width="2" opacity=".8"/>
+    <path d="M168 120Q220 87 272 120" fill="none" stroke="url(#saGold)" stroke-width="2" stroke-dasharray="4 5"/>
+    <path class="sana-avatar-scan" d="M154 225H286" stroke="#a8ffff" stroke-width="1.2" opacity=".7"/>
+    <circle cx="220" cy="86" r="4" fill="#fff0bd" filter="url(#saGlow)"/>
+    <path d="M220 54V35M211 45H229" stroke="#f3d9a1" stroke-width="1.4" opacity=".8"/>
+    <g fill="#e9c47d"><circle cx="118" cy="300" r="2"/><circle cx="321" cy="292" r="2"/><circle cx="95" cy="350" r="1.6"/><circle cx="345" cy="355" r="1.6"/></g>
+   </svg>
+   <div class="sana-avatar-label">SANA · ONLINE <small>AI COMPANION / 3D HOLOGRAM</small></div>
+  </div>
+ </section>
+
 
  <section id="home-cms-extra" class="dashboard-section" hidden><div id="home-cms-features"></div></section>
 
