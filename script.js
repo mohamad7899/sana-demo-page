@@ -1865,3 +1865,84 @@ document.addEventListener("DOMContentLoaded", function () {
         "SanaDemo Advanced System Loaded Successfully 🚀"
     );
 });
+
+
+/* SanaDemo public per-card specialist assistant */
+(function(){
+  const experts=[
+    ["home_icon_device","اطلاعات دستگاه"],["home_icon_speed","تست اینترنت"],["home_icon_music","موزیک"],
+    ["home_icon_security","آزمایشگاه امنیتی"],["home_icon_network","اتصالات"],["home_icon_status","وضعیت سیستم"],
+    ["home_icon_weather","آب‌وهوا"],["home_icon_clock","ساعت زنده"],["home_voice_guide","راهنمای صوتی Sana"],
+    ["home_ai_assistant","دستیار هوش مصنوعی Sana"]
+  ];
+  const SUPABASE_URL="https://qtuhpiybzgaepdndjlvf.supabase.co";
+  const TURNSTILE_SITE_KEY="PASTE_TURNSTILE_SITE_KEY_HERE";
+  const endpoint=SUPABASE_URL+"/functions/v1/sana-public-module-assistant";
+  const css=`
+  #sana-public-ai{position:fixed;z-index:99990;bottom:18px;left:18px;font-family:inherit;direction:rtl;color:#f8f2e5}
+  #sana-public-ai *{box-sizing:border-box}
+  #sana-public-ai-toggle{border:1px solid #d6ad66;border-radius:999px;background:#17130d;color:#f4d99e;padding:12px 17px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 30px #0008}
+  #sana-public-ai-panel{display:none;width:min(370px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;margin-bottom:10px;padding:15px;border:1px solid #b98d4e;border-radius:18px;background:linear-gradient(145deg,#191712,#080808);box-shadow:0 18px 55px #000a}
+  #sana-public-ai.open #sana-public-ai-panel{display:block}
+  #sana-public-ai h3{margin:0 0 8px;font-size:17px;color:#f0d49a}
+  #sana-public-ai p{font-size:12px;line-height:1.8;color:#c5b99f}
+  #sana-public-ai select,#sana-public-ai textarea{width:100%;margin:7px 0;padding:10px;border:1px solid #665333;border-radius:10px;background:#100f0c;color:#fff;font:inherit}
+  #sana-public-ai textarea{min-height:74px;resize:vertical}
+  #sana-public-ai button.send{width:100%;padding:11px;border:0;border-radius:10px;background:#d8b36e;color:#17120a;font:inherit;font-weight:800;cursor:pointer}
+  #sana-public-ai button:disabled{opacity:.55;cursor:not-allowed}
+  #sana-public-ai-log{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;margin:10px 0}
+  #sana-public-ai-log div{padding:9px 11px;border-radius:10px;background:#ffffff0d;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+  #sana-public-ai-log .user{border:1px solid #80683c}
+  #sana-public-ai-log .assistant{border:1px solid #3b665d}
+  #sana-public-ai-status{min-height:22px;font-size:11px;color:#e5c98d}
+  #sana-public-ai .cf-turnstile{margin:8px 0}
+  @media(max-width:480px){#sana-public-ai{left:10px;bottom:10px}}
+  `;
+  const style=document.createElement("style");style.textContent=css;document.head.appendChild(style);
+  const root=document.createElement("div");root.id="sana-public-ai";
+  root.innerHTML=`
+    <section id="sana-public-ai-panel" aria-label="دستیار تخصصی Sana">
+      <h3>دستیار تخصصی Sana</h3>
+      <p>برای هر کارت، متخصص مستقل انتخاب کن. پیام‌ها در این نسخه در سرور ذخیره نمی‌شوند.</p>
+      <label for="sana-public-ai-expert">انتخاب کارت</label>
+      <select id="sana-public-ai-expert"></select>
+      <div id="sana-public-ai-log" aria-live="polite"></div>
+      <textarea id="sana-public-ai-message" maxlength="1500" placeholder="سؤالت را درباره این کارت بنویس…"></textarea>
+      <div id="sana-public-ai-challenge"></div>
+      <button class="send" id="sana-public-ai-send" type="button" disabled>ارسال پیام</button>
+      <div id="sana-public-ai-status" role="status">برای فعال‌سازی، تأیید امنیتی Cloudflare لازم است.</div>
+    </section>
+    <button id="sana-public-ai-toggle" type="button" aria-expanded="false">✦ گفت‌وگو با متخصص</button>`;
+  document.body.appendChild(root);
+  const select=root.querySelector("#sana-public-ai-expert"), log=root.querySelector("#sana-public-ai-log");
+  const input=root.querySelector("#sana-public-ai-message"), send=root.querySelector("#sana-public-ai-send");
+  const status=root.querySelector("#sana-public-ai-status"), challenge=root.querySelector("#sana-public-ai-challenge");
+  experts.forEach(([key,label])=>{const o=document.createElement("option");o.value=key;o.textContent=label;select.appendChild(o);});
+  const path=location.pathname.toLowerCase();
+  const defaultKey=path.includes("device")?"home_icon_device":path.includes("speed")?"home_icon_speed":path.includes("music")?"home_icon_music":path.includes("weather")?"home_icon_weather":path.includes("security")?"home_icon_security":"home_ai_assistant";
+  select.value=defaultKey;
+  const histories={};let turnstileToken="",widgetId=null;
+  function addMessage(role,text){const item=document.createElement("div");item.className=role;item.textContent=(role==="user"?"شما: ":"متخصص: ")+text;log.appendChild(item);log.scrollTop=log.scrollHeight;}
+  function resetView(){log.innerHTML="";(histories[select.value]||[]).forEach(m=>addMessage(m.role,m.content));}
+  select.addEventListener("change",resetView);
+  root.querySelector("#sana-public-ai-toggle").addEventListener("click",()=>{const open=root.classList.toggle("open");root.querySelector("#sana-public-ai-toggle").setAttribute("aria-expanded",String(open));});
+  if(TURNSTILE_SITE_KEY==="PASTE_TURNSTILE_SITE_KEY_HERE"){
+    status.textContent="برای فعال‌سازی، ابتدا Site Key مربوط به Turnstile را در تنظیمات سایت قرار بده.";
+  }else{
+    const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
+    script.onload=()=>{widgetId=window.turnstile.render(challenge,{sitekey:TURNSTILE_SITE_KEY,callback:t=>{turnstileToken=t;send.disabled=false;status.textContent="تأیید امنیتی انجام شد.";},"expired-callback":()=>{turnstileToken="";send.disabled=true;status.textContent="تأیید امنیتی منقضی شد؛ دوباره تأیید کن.";} });};
+    script.onerror=()=>status.textContent="بارگذاری تأیید امنیتی ناموفق بود.";document.head.appendChild(script);
+  }
+  send.addEventListener("click",async()=>{
+    const message=input.value.trim();if(!message||!turnstileToken)return;
+    const key=select.value,history=histories[key]||[];
+    send.disabled=true;status.textContent="در حال دریافت پاسخ…";addMessage("user",message);input.value="";
+    try{
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({moduleKey:key,message,history,turnstileToken})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"درخواست ناموفق بود.");
+      const next=[...history,{role:"user",content:message},{role:"assistant",content:data.answer}].slice(-10);
+      histories[key]=next;addMessage("assistant",data.answer);status.textContent=data.expert+" پاسخ داد.";
+      if(window.turnstile&&widgetId!==null){turnstileToken="";window.turnstile.reset(widgetId);send.disabled=true;}
+    }catch(error){status.textContent=error.message||"ارتباط برقرار نشد.";addMessage("assistant",status.textContent);if(window.turnstile&&widgetId!==null){turnstileToken="";window.turnstile.reset(widgetId);}}
+  });
+})();
