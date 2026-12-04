@@ -6409,3 +6409,12 @@ body:has(.sd-sana-panel:not([hidden])) .sd-voice-guide{
 .sd-cms-custom-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:inherit}
 .sd-cms-custom-icon-label{font-size:11px;text-align:center;max-width:100px}
 .sd-cms-custom-icon .sd-3d-icon{font-size:26px}
+/* Sana paired avatar and voice input */
+.sd-sana-panel-head{flex-wrap:wrap}
+.sd-sana-avatar{width:54px;height:54px;object-fit:cover;border-radius:50%;border:1px solid rgba(232,196,125,.85);box-shadow:0 0 18px rgba(72,212,225,.25)}
+.sd-sana-avatar-label{font-size:9px;color:#9ec8d3}
+.sd-guide-avatar{width:44px;height:44px;object-fit:cover;border-radius:50%;border:1px solid rgba(232,196,125,.85);margin-inline-start:auto}
+.sd-sana-mic{flex:0 0 48px;border:1px solid rgba(83,211,226,.55)!important;border-radius:12px;background:rgba(57,185,202,.15)!important;color:#d9fbff!important;font-size:19px;cursor:pointer}
+.sd-sana-mic:disabled{opacity:.5;cursor:wait}
+#sd-sana-form{align-items:center}
+.sd-sana-panel-head .sd-sana-avatar-label{flex-basis:100%;text-align:right}
