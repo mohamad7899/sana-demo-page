@@ -149,6 +149,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if(path.endsWith("features.html"))return "features";
         if(path.endsWith("about.html"))return "about";
         if(path.endsWith("contact.html"))return "contact";
+        if(path.endsWith("device.html"))return "device";
         return "index";
     })();
     let sanaCmsSections = {};
@@ -259,6 +260,33 @@ document.addEventListener("DOMContentLoaded", function () {
             if(notice&&box){sanaCmsText(box.querySelector("h2"),notice.title);sanaCmsText(box.querySelector("p"),notice.text);sanaCmsText(box.querySelector("a"),notice.button_text);if(notice.button_url)box.querySelector("a")?.setAttribute("href",notice.button_url);if(notice.is_visible===false)box.closest("section").hidden=true;}
         }
     }
+    function sanaRenderCustomComponents(){
+        document.querySelectorAll(".sd-cms-custom-section,.sd-cms-custom-icon").forEach(node=>node.remove());
+        const rows=Object.entries(sanaCmsSections).filter(([key,data])=>key.startsWith("custom_")&&data&&data.is_visible!==false).sort((a,b)=>(Number(a[1].sort_order)||0)-(Number(b[1].sort_order)||0));
+        if(!rows.length)return;
+        const main=document.querySelector("main")||document.body;
+        const section=document.createElement("section");section.className="section container sd-cms-custom-section";
+        const grid=document.createElement("div");grid.className="grid";
+        const safeUrl=value=>{if(!value)return "";try{const u=new URL(value,location.href);return ["http:","https:"].includes(u.protocol)?u.href:null;}catch(_){return null;}};
+        rows.forEach(([key,data])=>{
+            const type=data.component_type||"card";const url=safeUrl(data.button_url);
+            if(type==="icon"){
+                const node=document.createElement(url?"a":"div");node.className="sd-cms-custom-icon sd-home-icon-link";node.title=data.title||"";node.setAttribute("aria-label",data.title||"آیکون");if(url)node.href=url;
+                const symbol=document.createElement("span");symbol.className="sd-3d-icon";symbol.textContent=data.icon||"✦";
+                const label=document.createElement("span");label.className="sd-cms-custom-icon-label";label.textContent=data.title||"";node.append(symbol,label);
+                const dock=document.querySelector(".sd-home-icon-dock");if(dock&&sanaCmsPage==="index")dock.appendChild(node);else{node.classList.add("sd-cms-custom-section");main.appendChild(node);}return;
+            }
+            const card=document.createElement("article");card.className=type==="section"?"info-box":"card";
+            if(data.image_url){const imageUrl=safeUrl(data.image_url);if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt=data.title||"تصویر";img.loading="lazy";img.className="sd-cms-custom-image";card.appendChild(img);}}
+            if(data.icon){const icon=document.createElement("div");icon.className="card-icon";icon.textContent=data.icon;card.appendChild(icon);}
+            if(data.title){const title=document.createElement("h3");title.textContent=data.title;card.appendChild(title);}
+            if(data.text){const paragraph=document.createElement("p");paragraph.textContent=data.text;card.appendChild(paragraph);}
+            if(url&&data.button_text){const link=document.createElement("a");link.className="btn";link.href=url;link.textContent=data.button_text;card.appendChild(link);}
+            if(type==="link"&&url&&!data.button_text){const link=document.createElement("a");link.className="btn";link.href=url;link.textContent=data.title||"مشاهده";card.appendChild(link);}
+            grid.appendChild(card);
+        });
+        if(grid.children.length){section.appendChild(grid);main.appendChild(section);}
+    }
     async function sanaLoadPublishedPageComponents(){
         try{
             const url=SANA_CMS_URL+"/rest/v1/page_sections?select=section_key,content,is_visible,sort_order&"+
@@ -269,6 +297,7 @@ document.addEventListener("DOMContentLoaded", function () {
             sanaCmsSections={};
             (rows||[]).forEach(row=>{sanaCmsSections[row.section_key]={...(row.content||{}),is_visible:row.is_visible,sort_order:row.sort_order};});
             sanaApplyCmsComponents();
+            sanaRenderCustomComponents();
             const consent=document.getElementById("sana-analytics-consent");
             if(consent){const cfg=sanaCmsGet("home_consent");if(cfg){sanaCmsText(consent.querySelector("p"),cfg.text);}}
         }catch(error){console.warn("SanaDemo page components could not be loaded:",error);}
