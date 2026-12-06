@@ -1773,6 +1773,15 @@ document.addEventListener("DOMContentLoaded", function () {
         guide.className = "sd-voice-guide";
         guide.setAttribute("aria-live", "polite");
         guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small><span class="sd-guide-avatar-pair"><img class="sd-guide-avatar is-female" data-sana-avatar="female" src="assets/sana-girl.png.png" alt="آواتار خانم Sana"><img class="sd-guide-avatar is-male" data-sana-avatar="male" src="assets/sana-boy.png.png" alt="آواتار آقای Sana"></span><small class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</small></span></div><button type="button" id="sd-guide-mic" class="sd-voice-guide-test" style="margin-top:9px">🎙️ شروع مکالمه با Sana</button><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
+        if (document.body.classList.contains("home-page")) {
+            const controls = document.createElement("details");
+            controls.className = "sana-voice-disclosure";
+            const summary = document.createElement("summary");
+            summary.textContent = "راهنمای صوتی Sana";
+            controls.appendChild(summary);
+            while (guide.firstChild) controls.appendChild(guide.firstChild);
+            guide.appendChild(controls);
+        }
         document.body.appendChild(guide);
         sanaApplyCmsComponents();
 

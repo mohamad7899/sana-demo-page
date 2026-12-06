@@ -57,3 +57,12 @@ body.home-page > main.sd-home-main > #dashboard.sd-home-tools {
 }
 .home-page #dashboard .sd-home-section-heading {margin-bottom:12px;}
 .home-page #dashboard .sd-home-all-tools {margin-bottom:18px;}
+/* Keep the voice controls available without covering the tool cards on load. */
+.home-page .sd-voice-guide:has(.sana-voice-disclosure) {
+ bottom:78px!important; width:min(275px,calc(100vw - 32px))!important;
+}
+.home-page .sd-voice-guide:has(.sana-voice-disclosure:not([open])) {width:auto!important;padding:8px 13px!important;}
+.sana-voice-disclosure > summary {cursor:pointer; color:#f1d39a; font-size:12px; font-weight:700; line-height:1.8;}
+.sana-voice-disclosure[open] > summary {padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #ffffff19;}
+.home-page #dashboard .dashboard-grid.sd-orbit-grid > .dashboard-card::after {font-size:13px!important;text-shadow:none!important;filter:none!important;}
+@media(max-width:760px){.home-page #dashboard .dashboard-grid.sd-orbit-grid > .dashboard-card::after {font-size:12px!important;}}
