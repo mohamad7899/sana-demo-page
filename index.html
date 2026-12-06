@@ -53,7 +53,7 @@
         @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}.sd-precision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     </style>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=20261207-avatar" defer></script>
     <script src="orbit-layout.js?v=20261204-orbit-fix" defer></script>
     <style>
       .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
@@ -80,40 +80,7 @@
     </style>
 
 
-<style id="sana-public-avatar-styles">
-/* Sana holographic avatar — public homepage */
-.sana-avatar-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:center;gap:clamp(22px,5vw,70px);min-height:570px;margin:26px auto 42px;padding:clamp(24px,5vw,58px);overflow:hidden;border:1px solid rgba(218,177,104,.2);border-radius:34px;background:radial-gradient(ellipse at 74% 48%,rgba(190,139,61,.13),transparent 38%),linear-gradient(125deg,rgba(8,10,17,.97),rgba(17,19,29,.92));box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px rgba(255,235,194,.06)}
-.sana-avatar-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,220,155,.035) 48%,transparent 72%);pointer-events:none}
-.sana-avatar-copy{position:relative;z-index:2;max-width:570px}
-.sana-avatar-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid rgba(230,190,115,.28);border-radius:99px;color:#e8c47e;background:rgba(222,173,88,.07);font-size:11px;letter-spacing:1.6px}
-.sana-avatar-eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#e8c47e;box-shadow:0 0 12px #e8c47e}
-.sana-avatar-copy h1{margin:22px 0 12px;color:#f8f2e7;font-size:clamp(34px,5vw,58px);line-height:1.35;font-weight:850}
-.sana-avatar-copy h1 span{color:#e6bd70;text-shadow:0 0 26px rgba(230,189,112,.25)}
-.sana-avatar-copy p{max-width:490px;color:#b8b2a7;font-size:15px;line-height:2.1}
-.sana-avatar-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:27px}
-.sana-avatar-primary,.sana-avatar-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:0 22px;border-radius:14px;font:700 13px Tahoma,Arial,sans-serif;transition:transform .25s,box-shadow .25s,border-color .25s}
-.sana-avatar-primary{color:#17120a;background:linear-gradient(115deg,#f6dfaa,#c49349);box-shadow:0 9px 28px rgba(198,151,73,.2)}
-.sana-avatar-secondary{color:#e8c47e;border:1px solid rgba(230,190,115,.32);background:rgba(255,255,255,.025)}
-.sana-avatar-primary:hover,.sana-avatar-secondary:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(198,151,73,.17)}
-.sana-avatar-note{display:flex;align-items:center;gap:9px;margin-top:24px;color:#88877f;font-size:11px}
-.sana-avatar-note b{color:#d9b36f;font-weight:700}
-.sana-avatar-stage{position:relative;display:grid;place-items:center;min-height:455px;isolation:isolate}
-.sana-avatar-stage:before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(223,176,91,.19),rgba(96,140,154,.08) 43%,transparent 70%);filter:blur(15px);z-index:-2}
-.sana-avatar-art{position:relative;width:min(100%,440px);height:auto;overflow:visible;filter:drop-shadow(0 18px 34px rgba(0,0,0,.36));animation:sanaAvatarFloat 6s ease-in-out infinite}
-.sana-avatar-pair-art{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.4vw,16px);width:100%;max-width:490px;height:440px;padding:12px 4px 28px;filter:drop-shadow(0 18px 34px rgba(0,0,0,.36))}.sana-avatar-pair-art img{display:block;width:49%;height:100%;min-width:0;object-fit:contain;object-position:center bottom;animation:sanaAvatarFloat 6s ease-in-out infinite}.sana-avatar-pair-art img+img{animation-delay:-3s}.sana-avatar-stage .sana-avatar-label{z-index:3}
-.sana-avatar-orbit{position:absolute;width:82%;height:34%;border:1px solid rgba(225,187,115,.42);border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 20px rgba(222,176,96,.1),inset 0 0 20px rgba(222,176,96,.05);animation:sanaOrbit 18s linear infinite}
-.sana-avatar-orbit:after{content:"";position:absolute;left:15%;top:9%;width:7px;height:7px;border-radius:50%;background:#f5d99e;box-shadow:0 0 15px 4px rgba(245,217,158,.75)}
-.sana-avatar-orbit.orbit-two{width:93%;height:25%;transform:rotate(63deg);animation-direction:reverse;opacity:.5}
-.sana-avatar-label{position:absolute;right:2%;bottom:12%;padding:11px 15px;border:1px solid rgba(225,187,115,.23);border-radius:13px;background:rgba(13,15,22,.72);backdrop-filter:blur(12px);color:#e8c47e;font-size:11px;box-shadow:0 10px 35px rgba(0,0,0,.22)}
-.sana-avatar-label small{display:block;margin-top:4px;color:#96938c;font-size:9px;direction:ltr}
-.sana-avatar-scan{animation:sanaScan 4.5s ease-in-out infinite}
-.sana-avatar-eye{filter:drop-shadow(0 0 5px rgba(123,231,236,.9))}
-@keyframes sanaAvatarFloat{0%,100%{transform:translateY(3px) rotateY(-2deg)}50%{transform:translateY(-12px) rotateY(2deg)}}
-@keyframes sanaOrbit{to{rotate:360deg}}
-@keyframes sanaScan{0%,100%{opacity:.22}50%{opacity:.8}}
-@media(max-width:760px){.sana-avatar-hero{grid-template-columns:1fr;gap:0;min-height:unset;padding:25px 20px;margin-top:18px}.sana-avatar-stage{grid-row:1;min-height:340px}.sana-avatar-art{width:min(88%,350px)}.sana-avatar-pair-art{width:100%;height:340px;max-width:390px;gap:2px;padding-bottom:25px}.sana-avatar-pair-art img{width:50%}.sana-avatar-copy{text-align:center}.sana-avatar-copy p{margin-inline:auto}.sana-avatar-actions{justify-content:center}.sana-avatar-note{justify-content:center}.sana-avatar-label{right:0;bottom:5%}}
-@media(prefers-reduced-motion:reduce){.sana-avatar-art,.sana-avatar-orbit,.sana-avatar-scan{animation:none!important}.sana-avatar-primary,.sana-avatar-secondary{transition:none}}
-</style>
+<link rel="stylesheet" href="avatar-stage.css?v=20261207-1">
 </head>
 
 <body class="home-page">
@@ -131,11 +98,27 @@
 </header>
 <main class="sd-home-main">
 
- <section class="sana-avatar-hero" aria-label="آواتارهای Sana" style="grid-template-columns:minmax(0,1fr);justify-items:center">
-  <div class="sana-avatar-stage" style="width:100%;max-width:760px" aria-label="آواتار هولوگرافیک Sana">
-   <div class="sana-avatar-orbit"></div><div class="sana-avatar-orbit orbit-two"></div>
-   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana"><img id="sana-female-avatar" src="assets/sana-girl.png.png" alt="آواتار خانم Sana" loading="eager" decoding="async"><img id="sana-male-avatar" src="assets/sana-boy.png.png" alt="آواتار آقای Sana" loading="eager" decoding="async"></div>
-   <div class="sana-avatar-label">SANA · ONLINE <small>AI COMPANION / 3D HOLOGRAM</small></div>
+ <section class="sana-avatar-hero" aria-label="آواتارهای Sana">
+  <div class="sana-stage-top"><span class="sana-stage-brand">SANA<span> / </span>AVATARS</span><span class="sana-stage-count">02</span></div>
+  <div class="sana-avatar-stage">
+   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana">
+    <figure class="sana-character sana-character-female">
+      <div class="sana-character-portal">
+        <div class="sana-character-ring" aria-hidden="true"></div>
+        <img id="sana-female-avatar" src="assets/sana-girl.png.png" alt="آواتار خانم Sana" loading="eager" decoding="async">
+      </div>
+      <div class="sana-character-platform" aria-hidden="true"></div>
+      <figcaption><span class="sana-character-index">01</span><span>سانا <small>FEMALE</small></span></figcaption>
+    </figure>
+    <figure class="sana-character sana-character-male">
+      <div class="sana-character-portal">
+        <div class="sana-character-ring" aria-hidden="true"></div>
+        <img id="sana-male-avatar" src="assets/sana-boy.png.png" alt="آواتار آقای Sana" loading="eager" decoding="async">
+      </div>
+      <div class="sana-character-platform" aria-hidden="true"></div>
+      <figcaption><span class="sana-character-index">02</span><span>سانا <small>MALE</small></span></figcaption>
+    </figure>
+   </div>
   </div>
  </section>
 
@@ -149,7 +132,7 @@
   </div>
 <a href="features.html" class="sd-home-all-tools" data-sana-cms="home_all_tools">همه امکانات <span>←</span></a>
   <nav class="sd-home-icon-dock dashboard-grid sd-orbit-grid" aria-label="ابزارهای SanaDemo">
-   <a href="device.html" class="sd-home-icon-link dashboard-card" aria-label="اطلاعات دستگاه" title="اطلاعات دستگاه" data-label="اطلاعات دستگاه" data-sana-cms="home_icon_device"><span class="sd-3d-icon" data-model="phone" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="device" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="deviceb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><rect x="17" y="5" width="30" height="54" rx="7" fill="#d9faff" fill-opacity=".08" stroke="url(#device)" stroke-width="2.8"/><rect x="22" y="12" width="20" height="36" rx="2.5" fill="url(#device)b" fill-opacity=".18" stroke="url(#device)b" stroke-width="1.5"/><path d="M27 9h10M29 53h6" stroke="url(#device)" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="50.5" r="1.5" fill="#f3d28f"/></svg></span></a>
+   <a href="device.html" class="sd-home-icon-link dashboard-card" aria-label="اطلاعات دستگاه" title="اطلاعات دستگاه" data-label="اطلاعات دستگاه" data-sana-cms="home_icon_device"><span class="sd-3d-icon" data-model="phone" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="device" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="deviceb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><rect x="17" y="5" width="30" height="54" rx="7" fill="#d9faff" fill-opacity=".08" stroke="url(#device)" stroke-width="2.8"/><rect x="22" y="12" width="20" height="36" rx="2.5" fill="url(#deviceb)" fill-opacity=".18" stroke="url(#deviceb)" stroke-width="1.5"/><path d="M27 9h10M29 53h6" stroke="url(#device)" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="50.5" r="1.5" fill="#f3d28f"/></svg></span></a>
    <a href="speed-test.html" class="sd-home-icon-link dashboard-card" aria-label="تست اینترنت" title="تست اینترنت" data-label="تست اینترنت" data-sana-cms="home_icon_speed"><span class="sd-3d-icon" data-model="speed" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="speed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="speedb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M9 43a23 23 0 1 1 46 0" fill="#65d9e8" fill-opacity=".1" stroke="url(#speedb)" stroke-width="3.2" stroke-linecap="round"/><path d="M15 43a17 17 0 0 1 34 0" stroke="url(#speed)" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/><path d="m32 39 13-15" stroke="url(#speed)" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="5" fill="url(#speed)"/><path d="M13 49h38" stroke="url(#speed)" stroke-width="2" stroke-linecap="round"/></svg></span></a>
    <a href="music.html" class="sd-home-icon-link dashboard-card" aria-label="موزیک" title="موزیک" data-label="موزیک" data-sana-cms="home_icon_music"><span class="sd-3d-icon" data-model="music" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="music" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="musicb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M25 45V13l27-5v32" stroke="url(#music)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 22 52 17" stroke="url(#musicb)" stroke-width="2"/><ellipse cx="17" cy="48" rx="8" ry="6" fill="url(#musicb)" fill-opacity=".32" stroke="url(#musicb)" stroke-width="2.5"/><ellipse cx="44" cy="43" rx="8" ry="6" fill="url(#music)" fill-opacity=".28" stroke="url(#music)" stroke-width="2.5"/></svg></span></a>
    <button type="button" class="sd-home-icon-link dashboard-card" id="sd-threat-open" aria-label="آزمایشگاه امنیتی" title="آزمایشگاه امنیتی" aria-haspopup="dialog" aria-controls="sd-threat-modal" data-label="آزمایشگاه امنیتی" data-sana-cms="home_icon_security"><span class="sd-3d-icon" data-model="shield" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="shieldb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M32 6 52 14v15c0 13-8.5 22-20 29C20.5 51 12 42 12 29V14L32 6Z" fill="#e8c47d" fill-opacity=".12" stroke="url(#shield)" stroke-width="3"/><path d="m22 32 7 7 14-16" stroke="url(#shieldb)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 17 32 12l12 5" stroke="#fff0bd" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg></span></button>
@@ -267,7 +250,7 @@
       </button>
       <section class="sd-sana-panel" id="sd-sana-panel" aria-labelledby="sd-sana-title" hidden>
         <header class="sd-sana-panel-head">
-          <div class="sd-sana-avatar-pair"><img class="sd-sana-avatar is-female" data-sana-avatar="female" src="assets/sana-female.webp" alt="آواتار خانم Sana"><img class="sd-sana-avatar is-male" data-sana-avatar="male" src="assets/sana-male.webp" alt="آواتار آقای Sana"></div><span class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</span>
+          <div class="sd-sana-avatar-pair"><img class="sd-sana-avatar is-female" data-sana-avatar="female" src="assets/sana-girl.png.png" alt="آواتار خانم Sana"><img class="sd-sana-avatar is-male" data-sana-avatar="male" src="assets/sana-boy.png.png" alt="آواتار آقای Sana"></div><span class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</span>
           <div><strong id="sd-sana-title">دستیار Sana</strong><small>راهنمای هوشمند سایت</small></div>
           <button type="button" class="sd-sana-close" id="sd-sana-close" aria-label="بستن دستیار">×</button>
         </header>
@@ -844,8 +827,9 @@
     </script>
 
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+import * as THREE from "three";
 import { RoundedBoxGeometry } from "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js";
 
