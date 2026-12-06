@@ -1,0 +1,89 @@
+/* SanaDemo public homepage visual stabilization — 2026-12-06
+   Additive overrides only: preserve existing artwork, links, CMS hooks and 3D assets. */
+.home-page{overflow-x:hidden!important}
+.home-page .sd-home-nav{width:min(1240px,calc(100% - 40px));margin:18px auto 0}
+.home-page .sd-home-main{width:100%;max-width:1280px;margin-inline:auto;padding:0 clamp(14px,2.2vw,28px) 72px}
+.home-page .sana-avatar-hero{
+  width:100%;min-height:clamp(430px,42vw,570px);margin:28px auto 42px;
+  grid-template-columns:minmax(0,1.02fr) minmax(280px,.98fr);
+  gap:clamp(18px,4vw,56px);padding:clamp(24px,4.2vw,56px);
+}
+.home-page .sana-avatar-copy{min-width:0}
+.home-page .sana-avatar-copy h1{font-size:clamp(32px,4.5vw,56px);line-height:1.4}
+.home-page .sana-avatar-copy p{max-width:52ch}
+.home-page .sana-avatar-stage{min-width:0;min-height:clamp(320px,36vw,455px)}
+.home-page .sana-avatar-pair-art{max-width:100%;height:clamp(310px,34vw,430px)}
+.home-page .sd-home-tools{width:100%;max-width:none;margin:44px auto 30px;padding:clamp(20px,3vw,34px);border:1px solid rgba(220,183,116,.16);border-radius:28px;background:linear-gradient(145deg,rgba(24,24,24,.78),rgba(10,13,17,.74));box-shadow:0 22px 60px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045)}
+.home-page .sd-home-all-tools{display:flex;width:max-content;max-width:100%;margin:0 0 22px auto}
+.home-page #dashboard .dashboard-grid.sd-orbit-grid{
+  display:grid!important;position:relative!important;isolation:isolate;
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:28px clamp(10px,2vw,24px)!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(175px,auto);gap:clamp(14px,2vw,24px)!important;
+  overflow:hidden!important;border:1px solid rgba(218,178,105,.14);border-radius:22px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,205,225,.10),transparent 50%),linear-gradient(135deg,rgba(6,17,36,.55),rgba(32,15,48,.42));
+}
+.home-page #dashboard .sd-orbit-grid:before,
+.home-page #dashboard .sd-orbit-grid:after{width:70%;height:60%;opacity:.42}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  display:flex!important;width:100%!important;min-width:0;min-height:164px!important;height:100%;
+  margin:0!important;padding:16px 10px!important;rotate:0deg!important;translate:none!important;
+  flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1px solid rgba(220,183,116,.24)!important;border-radius:20px!important;
+  background:linear-gradient(150deg,rgba(35,34,30,.94),rgba(12,19,28,.96))!important;
+  box-shadow:0 14px 32px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transform:none!important;animation:none!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card:before{inset:5px;border:1px solid rgba(255,255,255,.045)}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card:after{opacity:.42}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card:hover,
+.home-page #dashboard .sd-orbit-grid>.dashboard-card:focus-visible{
+  z-index:4;transform:translateY(-5px)!important;border-color:rgba(231,189,112,.68)!important;
+  box-shadow:0 20px 42px rgba(0,0,0,.38),0 0 24px rgba(0,210,230,.12)!important;outline:none;
+}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card .sd-3d-icon{width:clamp(72px,7vw,104px)!important;height:clamp(72px,7vw,104px)!important}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card::after{
+  content:attr(data-label);position:relative;z-index:3;display:block;inset:auto;
+  color:#ead5aa;font:700 13px/1.7 Tahoma,Arial,sans-serif;text-align:center;
+  text-shadow:0 1px 12px rgba(231,189,112,.16);opacity:1;pointer-events:none;
+  background:none;-webkit-mask:none;mask:none;padding:0;
+}
+.home-page #dashboard .sd-orbit-grid>.sd-home-clock-icon::after{content:attr(data-label)}
+.home-page #dashboard .sd-orbit-grid>.sd-home-clock-icon{cursor:default}
+.home-page #dashboard .sd-orbit-grid>.sd-orbit-core,
+.home-page #dashboard .sd-orbit-grid>.sd-orbit-panel{display:none!important}
+@media(max-width:980px){
+ .home-page .sana-avatar-hero{grid-template-columns:minmax(0,1fr) minmax(260px,.9fr)}
+ .home-page #dashboard .dashboard-grid.sd-orbit-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ .home-page .sd-home-nav{width:calc(100% - 24px);margin-top:12px;padding-inline:12px}
+ .home-page .sd-home-main{padding:0 12px 48px}
+ .home-page .sana-avatar-hero{display:flex;flex-direction:column-reverse;gap:4px;min-height:0;margin:16px auto 28px;padding:22px 16px 26px;border-radius:24px}
+ .home-page .sana-avatar-stage{width:100%;min-height:300px}
+ .home-page .sana-avatar-pair-art{height:300px;max-width:360px}
+ .home-page .sana-avatar-label{right:0;bottom:2%}
+ .home-page .sana-avatar-copy{text-align:center}
+ .home-page .sana-avatar-copy h1{font-size:clamp(30px,8vw,40px)}
+ .home-page .sana-avatar-copy p{font-size:13px;line-height:2}
+ .home-page .sana-avatar-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .home-page .sana-avatar-primary,.home-page .sana-avatar-secondary{padding:0 10px;min-height:46px;font-size:11px}
+ .home-page .sd-home-tools{margin:28px auto 20px;padding:14px 10px;border-radius:21px}
+ .home-page #dashboard .dashboard-grid.sd-orbit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(145px,auto);gap:12px!important;padding:18px 8px!important}
+ .home-page #dashboard .sd-orbit-grid>.dashboard-card{min-height:140px!important;padding:12px 6px!important}
+ .home-page #dashboard .sd-orbit-grid>.dashboard-card .sd-3d-icon{width:76px!important;height:76px!important}
+ .home-page #dashboard .sd-orbit-grid>.dashboard-card::after{font-size:11px}
+}
+@media(max-width:360px){
+ .home-page .sana-avatar-pair-art{height:260px}
+ .home-page .sana-avatar-stage{min-height:260px}
+ .home-page #dashboard .dashboard-grid.sd-orbit-grid{gap:9px!important;padding-inline:5px!important}
+ .home-page #dashboard .sd-orbit-grid>.dashboard-card{min-height:128px!important}
+ .home-page #dashboard .sd-orbit-grid>.dashboard-card .sd-3d-icon{width:66px!important;height:66px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page #dashboard .sd-orbit-grid>.dashboard-card{transition:none!important}
+}
