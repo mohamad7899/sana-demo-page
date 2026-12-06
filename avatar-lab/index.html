@@ -2,47 +2,44 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sana | آزمایش آواتار سه‌بعدی</title>
+<title>Sana | آواتارهای سه‌بعدی</title>
 <link rel="stylesheet" href="./lab.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/":"https://cdn.jsdelivr.net/npm/three@0.186.0/"}}</script>
 </head>
 <body>
 <main class="lab">
 <header><a href="../index.html" class="brand" dir="ltr">SANA<span>DEMO</span></a><span class="tag">آزمایشی · 3D LAB</span></header>
-<div class="layout">
-<section class="stage-card" aria-label="صحنه سه‌بعدی">
-<div class="stage-top"><span class="stage-title" dir="ltr">SANA / REALTIME 3D</span><span id="model-state" class="status" role="status" aria-live="polite">در انتظار بارگذاری</span></div>
-<div class="stage" id="stage">
-  <div class="stage-grid" aria-hidden="true"></div>
-  <div class="stage-halo" aria-hidden="true"></div>
-  <div id="avatar" class="avatar-view" aria-label="مدل سه‌بعدی ریگ‌شده"></div>
-  <div class="empty" id="empty"><div class="empty-icon" aria-hidden="true">◇</div><strong>آواتار سه‌بعدی آزمایشی</strong><p>برای نمایش مدل واقعی، دکمه بارگذاری را بزن.</p></div>
-</div>
-<div class="stage-bottom"><span dir="ltr">GLB · ARKit · VISEMES</span><span>مدل انسانی آزمایشی</span></div>
+<section class="stage-card" aria-label="صحنه سه‌بعدی دو آواتار">
+  <div class="stage-top"><span class="stage-title" dir="ltr">SANA / REALTIME 3D</span><span id="model-state" class="status" role="status">در حال آماده‌سازی خودکار…</span></div>
+  <div class="stage" id="stage">
+    <article class="character female" data-character="female">
+      <div class="stage-grid" aria-hidden="true"></div><div class="stage-halo" aria-hidden="true"></div>
+      <img class="portrait" src="../assets/sana-girl.png.png" alt="تصویر آواتار خانم سانا">
+      <div class="avatar-view" id="avatar-female" aria-label="مدل سه‌بعدی خانم"></div>
+      <div class="character-label"><strong>سانا · خانم</strong><span id="state-female">تصویر موقت · در حال بارگذاری</span></div>
+    </article>
+    <article class="character male" data-character="male">
+      <div class="stage-grid" aria-hidden="true"></div><div class="stage-halo" aria-hidden="true"></div>
+      <img class="portrait" src="../assets/sana-boy.png.png" alt="تصویر آواتار آقای سانا">
+      <div class="avatar-view" id="avatar-male" aria-label="مدل سه‌بعدی آقا"></div>
+      <div class="character-label"><strong>سانا · آقا</strong><span id="state-male">تصویر موقت · در حال بارگذاری</span></div>
+    </article>
+  </div>
+  <div class="stage-bottom"><span dir="ltr">GLB · ARKit · VISEMES</span><span>دو شخصیت · نمایش هم‌زمان</span></div>
 </section>
-<section class="controls" aria-label="کنترل آواتار">
-<div class="eyebrow" dir="ltr">SANA / AVATAR STUDIO</div>
-<h1>سانا، زنده‌تر از همیشه</h1>
-<p class="intro">آزمایش مدل انسانی سه‌بعدی از کمر به بالا، پلک‌زدن، حرکت نگاه، حرکت ملایم سر و همگام‌سازی لب با صوت.</p>
-<div class="label">انتخاب شخصیت</div>
-<div class="choice" role="group" aria-label="انتخاب مدل">
-<button class="model active" type="button" data-model="female" aria-pressed="true">آواتار خانم <span>01</span></button>
-<button class="model" type="button" data-model="male" aria-pressed="false">آواتار آقا <span>02</span></button>
-</div>
-<button type="button" class="primary" id="load">بارگذاری مدل سه‌بعدی</button>
-<div class="divider"></div>
-<div class="label">تست حرکت لب</div>
-<button type="button" id="speak" class="primary" disabled>پخش نمونه فارسی Sana</button>
-<label for="audio" class="file-label">یا انتخاب فایل صوتی از دستگاه (محلی)</label>
-<input type="file" id="audio" accept="audio/*" disabled>
-<button type="button" id="stop" class="secondary" disabled>توقف گفتار</button>
-<p class="note">نمونه فارسی از سرویس صوتی موجود Sana استفاده می‌کند. فایل انتخاب‌شده به سرور ارسال نمی‌شود. کیفیت تلفظ و حرکت لب فارسی هنوز نیازمند تست است.</p>
-<p class="message" id="message" role="status" aria-live="polite"></p>
-<div class="divider"></div>
-<p class="note">این صفحه مستقل است و به سایت اصلی، پنل مدیریت و دیتابیس تغییری نمی‌دهد. مدل‌های اولیه Rocketbox هستند، نه چهره نهایی اختصاصی Sana.</p>
-<a class="back" href="../index.html">بازگشت به صفحه اصلی ←</a>
+<section class="controls" aria-label="آزمایش اختیاری گفتار">
+  <div class="eyebrow" dir="ltr">SANA / AVATAR STUDIO</div>
+  <h1>سانا، زنده‌تر از همیشه</h1>
+  <p class="intro">هر دو آواتار به‌صورت خودکار بارگذاری می‌شوند. در حالت سه‌بعدی، پلک‌ها، نگاه و سر متحرک‌اند. برای آزمایش حرکت لب، گفتار هر شخصیت را مستقیماً پخش کن.</p>
+  <div class="speech-grid">
+    <div class="speech-option"><button type="button" class="primary" id="speak-female" disabled>پخش گفتار خانم</button><label class="file-label" for="audio-female">آزمایش با فایل صوتی محلی</label><input type="file" id="audio-female" accept="audio/*" disabled></div>
+    <div class="speech-option"><button type="button" class="primary gold" id="speak-male" disabled>پخش گفتار آقا</button><label class="file-label" for="audio-male">آزمایش با فایل صوتی محلی</label><input type="file" id="audio-male" accept="audio/*" disabled></div>
+  </div>
+  <button type="button" id="stop" class="secondary" disabled>توقف گفتار</button>
+  <p class="message" id="message" role="status" aria-live="polite"></p>
+  <p class="note">نمونه فارسی از سرویس صوتی موجود Sana استفاده می‌کند. فایل انتخاب‌شده به سرور ارسال نمی‌شود. اگر مرورگر نتواند مدل سه‌بعدی را نمایش دهد، تصویر ثابت جایگزین می‌شود. مدل‌های انسانی آزمایشی Rocketbox چهره نهایی Sana نیستند.</p>
+  <a class="back" href="../index.html">بازگشت به صفحه اصلی ←</a>
 </section>
-</div>
 <footer>مدل‌های Microsoft Rocketbox · موتور Talking Avatar (MIT) · <a href="./engine/LICENSE.txt">مجوز موتور</a> · <a href="./engine/AVATARS-LICENSE.txt">مجوز مدل‌ها</a></footer>
 </main>
 <script type="module" src="./lab.js"></script>
