@@ -80,7 +80,7 @@
     </style>
 
 
-<link rel="stylesheet" href="avatar-stage.css?v=20261207-1">
+<link rel="stylesheet" href="avatar-stage.css?v=20261207-2">
 </head>
 
 <body class="home-page">
@@ -913,6 +913,8 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
     }
   }
 
+  const probe = document.createElement("canvas");
+  if (!probe.getContext("webgl2")) return;
   document.querySelectorAll(".sd-3d-icon").forEach((host,index)=>{
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(32,1,.1,30);camera.position.set(0,0,6.35);

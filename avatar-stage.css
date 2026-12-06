@@ -46,3 +46,14 @@
  .sana-character-index{width:23px;height:23px;font-size:10px;}
  .sana-character figcaption small{font-size:8px;letter-spacing:1px;}
 }
+/* These two selectors intentionally outrank the older full-width dashboard rules. */
+body.home-page > main.sd-home-main {
+ box-sizing:border-box; width:min(100%,1320px)!important; max-width:1320px!important;
+ margin:0 auto!important; padding:0 clamp(12px,2.2vw,28px) 56px!important;
+}
+body.home-page > main.sd-home-main > #dashboard.sd-home-tools {
+ box-sizing:border-box; width:100%!important; max-width:100%!important;
+ margin:0 auto 34px!important;padding:clamp(14px,2.5vw,28px)!important;
+}
+.home-page #dashboard .sd-home-section-heading {margin-bottom:12px;}
+.home-page #dashboard .sd-home-all-tools {margin-bottom:18px;}
