@@ -1,0 +1,68 @@
+/* Homepage avatar stage only. The portraits are 2D artwork, not 3D models. */
+.home-page .sd-home-main { width:min(100%, 1320px); max-width:1320px; margin-inline:auto; padding-inline:clamp(14px,3vw,34px); }
+.home-page .sana-avatar-hero {
+  position:relative; display:block; isolation:isolate; width:100%; min-height:0;
+  margin:24px auto 34px; padding:22px clamp(18px,4vw,54px) 28px;
+  overflow:hidden; border:1px solid #35333a; border-radius:26px;
+  background:radial-gradient(ellipse at 72% 48%,#12323d80,transparent 43%),
+    radial-gradient(ellipse at 28% 48%,#49331a65,transparent 43%), #10141c;
+  box-shadow:0 22px 65px #0005;
+}
+.home-page .sana-avatar-hero::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg,transparent 49.9%,#b7b2a51a 50%,transparent 50.1%),
+    repeating-linear-gradient(0deg,transparent 0 39px,#cccccc06 39px 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,#cccccc06 39px 40px);
+  mask-image:radial-gradient(ellipse,#000 15%,transparent 82%);
+}
+.home-page .sana-stage-top {display:flex; align-items:center; justify-content:space-between; direction:ltr; color:#b3bac5; font:600 11px/1.4 system-ui,sans-serif; letter-spacing:3px; border-bottom:1px solid #ffffff12; padding-bottom:14px;}
+.sana-stage-brand span {color:#d7af6d}
+.sana-stage-count {color:#d7af6d; font-variant-numeric:tabular-nums}
+.home-page .sana-avatar-stage {display:block; width:100%; min-height:0; max-width:880px; margin:0 auto; isolation:isolate;}
+.home-page .sana-avatar-pair-art {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:clamp(12px,4vw,70px); height:auto; max-width:none; width:100%; padding:14px 0 0; filter:none;}
+.sana-character {--a:#67dbeb; --glow:#22aeca; position:relative; min-width:0; margin:0; display:grid; justify-items:center; isolation:isolate; }
+.sana-character-male {--a:#f1c477; --glow:#e8a431;}
+.sana-character-portal {position:relative; width:100%; max-width:380px; aspect-ratio:1 / 1; display:grid; place-items:center; isolation:isolate;}
+.sana-character-ring {position:absolute; inset:4% 4% 12%; z-index:-1; border-radius:50%; border:1px solid color-mix(in srgb,var(--a) 55%,transparent); box-shadow:0 0 28px color-mix(in srgb,var(--glow) 25%,transparent), inset 0 0 30px color-mix(in srgb,var(--glow) 12%,transparent);}
+.sana-character-ring::after {content:""; position:absolute; inset:-3.6%; border:1px dashed color-mix(in srgb,var(--a) 30%,transparent); border-radius:50%;}
+.home-page .sana-avatar-pair-art .sana-character-portal img {
+ display:block; width:94%; height:94%; max-width:none; object-fit:contain; object-position:center;
+ mask-image:radial-gradient(ellipse 51% 53% at 50% 47%,#000 59%,#000e 72%,transparent 100%);
+ -webkit-mask-image:radial-gradient(ellipse 51% 53% at 50% 47%,#000 59%,#000e 72%,transparent 100%);
+ animation:none; border:0; border-radius:0; transform:none; filter:none;
+}
+.sana-character-platform {width:76%; height:24px; margin-top:-13px; border-radius:50%; border:1px solid var(--a); box-shadow:0 0 18px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 0 16px color-mix(in srgb,var(--glow) 25%,transparent); background:radial-gradient(ellipse,color-mix(in srgb,var(--glow) 28%,transparent),transparent 65%);}
+.sana-character figcaption {display:flex; align-items:center; gap:12px; direction:ltr; margin-top:20px; color:#f2eee5; font-size:17px; font-weight:700;}
+.sana-character-index {display:grid; place-items:center; width:32px; height:32px; border-radius:8px; color:var(--a); border:1px solid color-mix(in srgb,var(--a) 36%,transparent); font:600 12px system-ui,sans-serif;}
+.sana-character figcaption small {display:block; color:var(--a); font:600 9px/1.5 system-ui,sans-serif; letter-spacing:2px;}
+.home-page .sd-home-tools {padding:clamp(14px,2.5vw,28px)!important;margin:0 auto 34px!important;}
+.home-page #dashboard .dashboard-grid.sd-orbit-grid {padding:0!important; border:0!important; background:none!important;}
+.home-page #dashboard .sd-orbit-grid>.dashboard-card[hidden] {display:none!important;}
+@media(max-width:760px){
+ .home-page .sana-avatar-hero{margin:16px auto 24px;padding:15px 12px 20px;border-radius:20px;}
+ .home-page .sana-avatar-pair-art{gap:8px;padding-top:22px;}
+ .sana-character-platform{height:12px;margin-top:-6px;}
+ .sana-character figcaption{font-size:13px;gap:7px;margin-top:13px;}
+ .sana-character-index{width:23px;height:23px;font-size:10px;}
+ .sana-character figcaption small{font-size:8px;letter-spacing:1px;}
+}
+/* These two selectors intentionally outrank the older full-width dashboard rules. */
+body.home-page > main.sd-home-main {
+ box-sizing:border-box; width:min(100%,1320px)!important; max-width:1320px!important;
+ margin:0 auto!important; padding:0 clamp(12px,2.2vw,28px) 56px!important;
+}
+body.home-page > main.sd-home-main > #dashboard.sd-home-tools {
+ box-sizing:border-box; width:100%!important; max-width:100%!important;
+ margin:0 auto 34px!important;padding:clamp(14px,2.5vw,28px)!important;
+}
+.home-page #dashboard .sd-home-section-heading {margin-bottom:12px;}
+.home-page #dashboard .sd-home-all-tools {margin-bottom:18px;}
+/* Keep the voice controls available without covering the tool cards on load. */
+.home-page .sd-voice-guide:has(.sana-voice-disclosure) {
+ bottom:78px!important; width:min(275px,calc(100vw - 32px))!important;
+}
+.home-page .sd-voice-guide:has(.sana-voice-disclosure:not([open])) {width:auto!important;padding:8px 13px!important;}
+.sana-voice-disclosure > summary {cursor:pointer; color:#f1d39a; font-size:12px; font-weight:700; line-height:1.8;}
+.sana-voice-disclosure[open] > summary {padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #ffffff19;}
+.home-page #dashboard .dashboard-grid.sd-orbit-grid > .dashboard-card::after {font-size:13px!important;text-shadow:none!important;filter:none!important;}
+@media(max-width:760px){.home-page #dashboard .dashboard-grid.sd-orbit-grid > .dashboard-card::after {font-size:12px!important;}}

@@ -9,8 +9,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const $ = (selector) => document.querySelector(selector);
 
     /* Shared opt-in microphone conversation. Audio is analyzed locally and never stored. */
-    const SANA_MALE_AVATAR = "assets/sana-male.webp";
-    const SANA_FEMALE_AVATAR = "assets/sana-female.webp";
+    const SANA_MALE_AVATAR = "assets/sana-boy.png.png";
+    const SANA_FEMALE_AVATAR = "assets/sana-girl.png.png";
     function sanaSetAvatar(presentation) {
         document.querySelectorAll("[data-sana-avatar]").forEach(img => {
             img.classList.toggle("is-selected", img.dataset.sanaAvatar === presentation);
@@ -166,8 +166,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const text=document.createElement("p");
         const consentConfig=sanaCmsGet("home_consent");
         text.textContent=consentConfig?.text || "برای بهبود SanaDemo، می‌توانی اجازه بدهی نوع دستگاه، مرورگر و صفحاتی که در همین سایت بازدید می‌کنی به‌صورت مستعار ثبت شوند. IP، نام و اطلاعات شخصی جمع‌آوری نمی‌شود. این انتخاب اختیاری است.";
-        if(consentConfig?.button_text)accept.textContent=consentConfig.button_text;
-        if(consentConfig?.label)decline.textContent=consentConfig.label;
         const actions=document.createElement("div");
         actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
         const accept=document.createElement("button");
@@ -212,7 +210,6 @@ document.addEventListener("DOMContentLoaded", function () {
             console.warn("SanaDemo analytics initialization skipped:",error);
         }
     }
-    sanaCmsReady.then(sanaInitUsageAnalytics);
 
     // =========================================
     // ADMIN-PUBLISHED PAGE COMPONENTS
@@ -274,8 +271,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 if(data.icon){const icon=node.querySelector(".sd-3d-icon");if(icon){let badge=icon.querySelector(".sd-cms-icon-label");if(!badge){badge=document.createElement("span");badge.className="sd-cms-icon-label";icon.appendChild(badge);}badge.textContent=data.icon;}}
                 if(data.is_visible===false)node.hidden=true;
             });
-            const clock=get("home_icon_clock"),clockNode=document.querySelector(".sd-home-clock-icon");
-            if(clockNode){if(clock?.label){clockNode.setAttribute("aria-label",clock.label);clockNode.title=clock.label;}if(clock?.is_visible===false)clockNode.hidden=true;}
             const dock=document.querySelector(".sd-home-icon-dock");
             const iconOrder=["home_icon_device","home_icon_speed","home_icon_music","home_icon_security","home_icon_network","home_icon_status","home_icon_weather","home_icon_clock"];
             if(dock)iconOrder.forEach(key=>{const data=get(key);const node=dock.querySelector('[data-sana-cms="'+key+'"]');if(data&&node&&Number.isFinite(Number(data.sort_order)))node.style.order=String(data.sort_order);});
@@ -378,6 +373,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }catch(error){console.warn("SanaDemo page components could not be loaded:",error);}
     }
     const sanaCmsReady=sanaLoadPublishedPageComponents();
+    sanaCmsReady.then(sanaInitUsageAnalytics);
 
     // =========================================
     // ADMIN-PUBLISHED SITE APPEARANCE
@@ -1776,7 +1772,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const guide = document.createElement("aside");
         guide.className = "sd-voice-guide";
         guide.setAttribute("aria-live", "polite");
-        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small><span class="sd-guide-avatar-pair"><img class="sd-guide-avatar is-female" data-sana-avatar="female" src="assets/sana-female.webp" alt="آواتار خانم Sana"><img class="sd-guide-avatar is-male" data-sana-avatar="male" src="assets/sana-male.webp" alt="آواتار آقای Sana"></span><small class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</small></span></div><button type="button" id="sd-guide-mic" class="sd-voice-guide-test" style="margin-top:9px">🎙️ شروع مکالمه با Sana</button><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
+        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small><span class="sd-guide-avatar-pair"><img class="sd-guide-avatar is-female" data-sana-avatar="female" src="assets/sana-girl.png.png" alt="آواتار خانم Sana"><img class="sd-guide-avatar is-male" data-sana-avatar="male" src="assets/sana-boy.png.png" alt="آواتار آقای Sana"></span><small class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</small></span></div><button type="button" id="sd-guide-mic" class="sd-voice-guide-test" style="margin-top:9px">🎙️ شروع مکالمه با Sana</button><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
+        if (document.body.classList.contains("home-page")) {
+            const controls = document.createElement("details");
+            controls.className = "sana-voice-disclosure";
+            const summary = document.createElement("summary");
+            summary.textContent = "راهنمای صوتی Sana";
+            controls.appendChild(summary);
+            while (guide.firstChild) controls.appendChild(guide.firstChild);
+            guide.appendChild(controls);
+        }
         document.body.appendChild(guide);
         sanaApplyCmsComponents();
 
