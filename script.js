@@ -504,6 +504,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const audioUrl = URL.createObjectURL(audioBlob);
         const audio = new Audio(audioUrl);
+        window.sanaAnimateAudio?.(audio);
         sanaActiveAudio = audio;
 
         return new Promise((resolve, reject) => {
