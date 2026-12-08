@@ -464,6 +464,50 @@ function createMotionRenderer(){
   }
  };
 }
+/* Canvas 2D strip mesh fallback: preserve independent head and shoulder motion
+ * even on browsers where WebGL is disabled. A shared texture keeps face patches
+ * and head motion perfectly registered. */
+function createCanvasMotionRenderer(){
+ const canvas=document.createElement('canvas'),source=document.createElement('canvas');
+ canvas.setAttribute('aria-hidden','true');
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+ const c=canvas.getContext('2d'),src=source.getContext('2d');
+ if(!c||!src)return null;
+ host.append(canvas);img.style.visibility='hidden';patch.style.visibility='hidden';eyeCanvas.style.visibility='hidden';
+ let w=0,h=0,dirty=true,lastM=false,lastE=false;
+ function point(x,y,tilt,shiftX,shiftY,breath){
+  const head=1-smooth((y-.43)/.21),dx=(x-.51)*800,dy=(y-.46)*875;
+  const cos=Math.cos(tilt),sin=Math.sin(tilt);
+  const chest=Math.exp(-Math.pow((y-.72)/.18,2))*(1-smooth((y-.92)/.08));
+  return [(x+head*((cos*dx-sin*dy-dx)/800+shiftX)+(x-.5)*chest*breath*.008)*w,
+    (y+head*((sin*dx+cos*dy-dy)/875+shiftY)-chest*breath*.0038)*h];
+ }
+ return {get lost(){return false;},draw(tilt,sx,sy,breath){
+   const nw=Math.min(620,Math.max(240,Math.round(host.clientWidth*Math.min(devicePixelRatio||1,1.5))));
+   if(w!==nw){w=nw;h=Math.round(w*875/800);canvas.width=source.width=w;canvas.height=source.height=h;dirty=true;}
+   const m=patch.style.display==='block',e=eyeCanvas.style.display==='block';
+   if(dirty||m||e||m!==lastM||e!==lastE){
+     src.clearRect(0,0,w,h);src.drawImage(img,0,0,w,h);
+     if(m)src.drawImage(patch,X*w/800,Y*h/875,W*w/800,H*h/875);
+     if(e)src.drawImage(eyeCanvas,EX*w/800,EY*h/875,EW*w/800,EH*h/875);
+     dirty=false;lastM=m;lastE=e;
+   }
+   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
+   const rows=28;
+   // Each strip is mapped to a local affine approximation of the same mesh.
+   // One pixel of overlap removes thin raster seams along the row boundaries.
+   for(let j=0;j<rows;j++){
+     const top=j/rows,bottom=(j+1)/rows;
+     const a=point(0,top,tilt,sx,sy,breath),b=point(1,top,tilt,sx,sy,breath),d=point(0,bottom,tilt,sx,sy,breath);
+     const sh=(bottom-top)*h,y=top*h;
+     const xx=(b[0]-a[0])/w,xy=(b[1]-a[1])/w,yx=(d[0]-a[0])/sh,yy=(d[1]-a[1])/sh;
+     c.setTransform(xx,xy,yx,yy,a[0]-yx*y,a[1]-yy*y);
+     const start=Math.max(0,Math.floor(y)-.8),end=Math.min(h,Math.ceil(y+sh)+.8);
+     c.drawImage(source,0,start,w,end-start,0,start,w,end-start);
+   }
+   c.setTransform(1,0,0,1,0,0);
+ }};
+}
 const form=document.getElementById('preview-reader'),input=document.getElementById('preview-text');
 const play=document.getElementById('preview-play'),stopButton=document.getElementById('preview-stop');
 const status=document.getElementById('preview-status'),motionToggle=document.getElementById('preview-motion');
@@ -483,7 +527,8 @@ function init(){
   if(!img.complete||!img.naturalWidth)return;
   try{renderer=createMotionRenderer()}catch(e){console.warn('Sana mesh fallback',e);}
   if(renderer)mode.textContent='حرکت مستقل سر و شانه';
-  else mode.textContent='حرکت سبک سازگار با گوشی';
+  else {try{renderer=createCanvasMotionRenderer();}catch(e){console.warn('Sana canvas fallback unavailable',e);}
+    mode.textContent=renderer?'حرکت مستقل · حالت سبک گوشی':'حرکت سبک سازگار با گوشی';}
   if(!frame&&visible)frame=requestAnimationFrame(tick);
 }
 function tick(now){
@@ -515,6 +560,7 @@ function tick(now){
   const sx=natural?Math.sin(t*.52)*.0035:0;
   const sy=natural?(Math.cos(t*.68)*.0015-(speaking?pose.level*.002:0)):0;
   const breath=natural?(Math.sin(t*1.35)+1)/2:0;
+  if(renderer?.lost){try{renderer=createCanvasMotionRenderer();mode.textContent=renderer?'حرکت مستقل · حالت سبک گوشی':'حرکت سبک سازگار با گوشی';}catch(e){renderer=null;}}
   if(renderer&&!renderer.lost){renderer.draw(tilt,sx,sy,breath);host.style.transform='';}
   else host.style.transform=natural?`translate(${sx*host.clientWidth}px,${sy*host.clientHeight}px) rotate(${tilt*180/Math.PI}deg) scaleY(${1+breath*.003})`:'';
   frame=requestAnimationFrame(tick);
