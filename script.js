@@ -465,7 +465,15 @@ document.addEventListener("DOMContentLoaded", function () {
         sanaSelectedVoice = Math.random() < 0.5 ? "female" : "male";
     }
     let sanaActiveAudio = null;
-    const avatarSpeech = (active, voice=sanaSelectedVoice) => window.dispatchEvent(new CustomEvent("sana-avatar-speech",{detail:{active,voice}}));
+    const avatarSpeech = (active, voice=sanaSelectedVoice) => {
+        window.dispatchEvent(new CustomEvent("sana-avatar-speech",{detail:{active,voice}}));
+        const portrait = document.getElementById("sana-portrait");
+        if (portrait) portrait.classList.toggle("sana-speaking", active);
+    };
+    const portraitStyle = document.createElement("style");
+    portraitStyle.textContent = "#sana-portrait.sana-speaking img{animation:sanaPortraitTalk 1.4s ease-in-out infinite;transform-origin:50% 70%;filter:drop-shadow(0 0 16px rgba(232,196,126,.45))}@keyframes sanaPortraitTalk{0%,100%{transform:scale(1)}50%{transform:scale(1.015) translateY(-2px)}}@media(prefers-reduced-motion:reduce){#sana-portrait.sana-speaking img{animation:none}}";
+    document.head.appendChild(portraitStyle);
+    if(document.getElementById("sana-portrait")) sanaSelectedVoice="female";
     window.addEventListener("sana-avatar-voice", e=>{if(["male","female"].includes(e.detail)) sanaSelectedVoice=e.detail;});
 
     async function playSanaOnline(text) {
@@ -1871,11 +1879,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     utterance.lang = "fa-IR";
                     utterance.voice = faVoice;
                     utterance.rate = 0.88;
+                    utterance.onstart = () => avatarSpeech(true);
                     utterance.onend = () => {
+                        avatarSpeech(false);
                         status.textContent = "پخش صدای دستگاه تمام شد";
                         resolve(true);
                     };
-                    utterance.onerror = () => resolve(false);
+                    utterance.onerror = () => { avatarSpeech(false); resolve(false); };
                     window.speechSynthesis.cancel();
                     window.speechSynthesis.speak(utterance);
                 });
@@ -1909,12 +1919,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 hoverTimer = window.setTimeout(() => {
-                    announceIconName(item, false);
+                    // Preview label only; speech starts on click.
                 }, 500);
             });
 
             item.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
-            item.addEventListener("focus", () => announceIconName(item, false));
+            // Click is the sole speech trigger; avoid overlapping focus and hover playback.
         });
 
         iconDock.addEventListener("click", event => {
@@ -1922,6 +1932,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!link || event.button !== 0 ||
                 event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
+            clearTimeout(hoverTimer);
             const name = getIconName(link);
             if (!name) return;
 
@@ -1929,7 +1940,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const destination = link.href;
             current.textContent = name;
             guide.classList.add("has-selection");
-            speakName(name).finally(() => {
+            Promise.race([speakName(name), new Promise(resolve => setTimeout(resolve, 12000))]).finally(() => {
+                avatarSpeech(false);
                 window.location.href = destination;
             });
         }, true);
