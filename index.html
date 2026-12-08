@@ -115,13 +115,13 @@
 @media(prefers-reduced-motion:reduce){.sana-avatar-art,.sana-avatar-orbit,.sana-avatar-scan{animation:none!important}.sana-avatar-primary,.sana-avatar-secondary{transition:none}}
 </style>
 <style id="sana-avatar-depth">
-.home-page #sana-avatar-pair{height:auto;min-height:0;padding:12px 0 48px;gap:clamp(8px,2vw,24px);align-items:center;perspective:800px;filter:none;position:relative}
-.home-page #sana-avatar-pair img{width:calc(50% - 12px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:20px;border:1px solid #60ddeb66;box-shadow:0 18px 35px #0009,0 0 24px #40cce344;animation:none;transform:rotateY(-12deg)}
-.home-page #sana-avatar-pair img+img{border-color:#e8bc7066;box-shadow:0 18px 35px #0009,0 0 24px #e8bc7044;transform:rotateY(12deg)}
-#sana-avatar-pair canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;position:absolute;inset:12px 0 auto;pointer-events:none}
-#sana-avatar-pair.depth-ready img{visibility:hidden}
-.home-page .sana-avatar-label{bottom:0;right:50%;transform:translateX(50%);text-align:center;white-space:nowrap}
-@media(max-width:760px){.home-page #sana-avatar-pair{max-width:100%;padding-bottom:52px}.home-page #sana-avatar-pair img{width:calc(50% - 5px);border-radius:12px}.home-page .sana-avatar-stage{min-height:0;padding-block:8px}.home-page #sana-avatar-pair{margin:0;padding-bottom:48px}}
+.home-page #sana-avatar-pair{display:block;width:100%;max-width:760px;height:auto;min-height:0;padding:0;filter:none;position:relative;aspect-ratio:1.6;overflow:hidden}
+#sana-avatar-pair canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#sana-avatar-pair .sana-model-status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#e8c47e;padding:20px}
+#sana-avatar-pair.depth-ready .sana-model-status{display:none}
+.home-page .sana-avatar-label{bottom:0;right:50%;transform:translateX(50%);text-align:center;white-space:nowrap;pointer-events:none}
+.home-page .sana-avatar-stage{padding-bottom:48px;min-height:0}
+@media(max-width:760px){.home-page #sana-avatar-pair{aspect-ratio:1.08;max-width:100%}.home-page .sana-avatar-stage{min-height:0;padding-bottom:48px}}
 </style>
 </head>
 
@@ -143,8 +143,8 @@
  <section class="sana-avatar-hero" aria-label="آواتارهای Sana" style="grid-template-columns:minmax(0,1fr);justify-items:center">
   <div class="sana-avatar-stage" style="width:100%;max-width:760px" aria-label="آواتار هولوگرافیک Sana">
    <div class="sana-avatar-orbit"></div><div class="sana-avatar-orbit orbit-two"></div>
-   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana"><img id="sana-female-avatar" src="assets/sana-girl.png.png" alt="آواتار خانم Sana" loading="eager" decoding="async"><img id="sana-male-avatar" src="assets/sana-boy.png.png" alt="آواتار آقای Sana" loading="eager" decoding="async"></div>
-   <div class="sana-avatar-label">SANA · ONLINE <small>AI COMPANION / 3D DEPTH</small></div>
+   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana"><div class="sana-model-status" role="status">در حال بارگذاری شخصیت‌های سه‌بعدی…</div></div>
+   <div class="sana-avatar-label">SANA · ONLINE <small>AI COMPANION / 3D CHARACTERS</small></div>
   </div>
  </section>
 
@@ -995,38 +995,66 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
 <script type="module">
 (async()=>{
  const host=document.getElementById('sana-avatar-pair');
- if(!host)return;
- const images=[...host.querySelectorAll('img')];
+ const status=host.querySelector('.sana-model-status');
  try{
- await Promise.all(images.map(i=>i.decode()));
- const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(37,2,.1,30);
- camera.position.z=4.65;
- const groups=images.map((img,i)=>{
- const g=new THREE.Group(); g.position.x=i===0?1.32:-1.32;scene.add(g);
- const geo=new THREE.PlaneGeometry(2.48,2.48,48,48);
- const pos=geo.attributes.position;
- for(let n=0;n<pos.count;n++){const x=pos.getX(n)/1.24,y=pos.getY(n)/1.24;const head=Math.exp(-((x*x)*5+((y-.32)**2)*7));const body=Math.exp(-((x*x)*2.4+((y+.55)**2)*4));pos.setZ(n,.31*head+.2*body);}
- geo.computeVertexNormals();
- const tex=new THREE.Texture(img);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
- g.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})));
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.91,.026,10,64),new THREE.MeshBasicMaterial({color:i===0?0x42dce9:0xe8b86a,transparent:true,opacity:.75}));
- ring.rotation.x=Math.PI/2;ring.position.y=-1.34;g.add(ring);
- return g;
- });
- const resize=()=>{const w=host.clientWidth;if(!w)return;renderer.setSize(w,w/2,false);camera.aspect=2;camera.updateProjectionMatrix();renderer.render(scene,camera)};
- renderer.domElement.setAttribute('aria-hidden','true');host.append(renderer.domElement);resize();host.classList.add('depth-ready');new ResizeObserver(resize).observe(host);
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');let tx=0,ty=0;
- host.addEventListener('pointermove',e=>{const r=host.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5},{passive:true});
- host.addEventListener('pointerleave',()=>{tx=0;ty=0});
- let visible=true;new IntersectionObserver(([e])=>{visible=e.isIntersecting}).observe(host);
- const start=performance.now();
- function frame(now){if(!host.isConnected){renderer.dispose();return}if(visible&&!document.hidden){const t=(now-start)/1000;groups.forEach((g,i)=>{g.rotation.y=reduce.matches?0:Math.sin(t*.85+i*2)*.16+tx*.45;g.rotation.x=reduce.matches?0:-ty*.18;g.position.y=reduce.matches?0:Math.sin(t*1.25+i*2)*.065});renderer.render(scene,camera)}requestAnimationFrame(frame)}
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+ const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=T.SRGBColorSpace;
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,50);camera.position.set(0,2.2,10);camera.lookAt(0,2.15,0);
+ scene.add(new T.HemisphereLight(0xcceeff,0x3f2631,2.4));
+ function light(c,p,i){const l=new T.DirectionalLight(c,i);l.position.set(...p);scene.add(l)}
+ light(0xffeed9,[3,5,6],3);light(0x54dfff,[-4,3,-3],3);light(0xffc471,[5,2,-3],2);
+ const mat=(color,metalness=0,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
+ const skin=mat(0xe7b79b),white=mat(0xf4f2ef),black=mat(0x121b28,.45,.32),gold=mat(0xe5b455,.7,.25),silver=mat(0xc4d2e9,.25,.38),darkhair=mat(0x302018),mouth=mat(0x99564f);
+ const sphere=new T.SphereGeometry(1,24,18);
+ function ell(g,m,x,y,z,a,b,c){const o=new T.Mesh(sphere,m);o.position.set(x,y,z);o.scale.set(a,b,c);g.add(o);return o}
+ function tube(g,m,a,b,r1,r2){const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p);const o=new T.Mesh(new T.CylinderGeometry(r2,r1,v.length(),18),m);o.position.copy(p.add(q).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());g.add(o);return o}
+ function make(female){
+ const g=new T.Group();scene.add(g);g.position.x=female?1.1:-1.1;
+ const suit=female?white:black, accent=new T.MeshStandardMaterial({color:female?0x37dce8:0xffc45b,emissive:female?0x1694aa:0xe5a031,emissiveIntensity:.7,metalness:.3,roughness:.3});
+ ell(g,suit,0,2.12,0,.51,.64,.29);ell(g,black,0,1.62,0,.36,.26,.24);
+ ell(g,accent,0,2.29,.285,.11,.15,.045);
+ tube(g,gold,[-.43,2.42,.12],[-.12,2.16,.29],.035,.035);tube(g,gold,[.43,2.42,.12],[.12,2.16,.29],.035,.035);
+ const head=new T.Group();head.position.y=3.04;g.add(head);
+ ell(g,skin,0,2.65,0,.16,.26,.15);
+ ell(head,skin,0,0,0,.34,.43,.31);ell(head,skin,0,-.19,.065,.26,.23,.25);
+ const hair=female?silver:darkhair;
+ ell(head,hair,0,.23,-.075,.37,.29,.33);
+ ell(head,hair,0,-.02,-.22,.35,female?.60:.39,.23);
+ for(const s of [-1,1]){
+ ell(head,skin,s*.32,-.04,0,.065,.12,.075);
+ ell(head,white,s*.13,.035,.278,.09,.047,.035);
+ ell(head,mat(female?0x1d94ae:0x654c33),s*.13,.035,.307,.039,.044,.017);
+ ell(head,black,s*.13,.035,.322,.019,.027,.009);
+ const brow=ell(head,hair,s*.13,.12,.281,.09,.022,.024);brow.rotation.z=s*.12;
+ for(let k=0;k<4;k++){const strand=ell(head,hair,s*(.24+k*.025),female?-.18-k*.12:.18+k*.018,-.04-k*.012,.10,female?.38:.17,.15);strand.rotation.z=s*(female?-.13:.38)}
+ }
+ ell(head,skin,0,-.057,.31,.064,.09,.075);ell(head,mouth,0,-.18,.268,.10,.023,.027);
+ const arms=[];
+ for(const s of [-1,1]){
+ const arm=new T.Group();arm.position.set(s*.47,2.43,0);g.add(arm);arms.push(arm);
+ ell(arm,gold,s*.07,-.04,0,.23,.21,.23);ell(arm,suit,s*.13,-.32,0,.15,.31,.15);
+ ell(arm,black,s*.17,-.60,0,.13,.14,.13);ell(arm,suit,s*.19,-.81,.04,.13,.25,.14);
+ ell(arm,accent,s*.19,-.82,.17,.034,.16,.024);ell(arm,skin,s*.19,-1.07,.05,.10,.14,.075);
+ const lx=s*.19;ell(g,suit,lx,1.27,0,.19,.43,.20);ell(g,gold,lx,.91,.075,.16,.14,.16);
+ ell(g,black,lx,.51,0,.15,.41,.15);ell(g,suit,lx,.12,.09,.17,.13,.25);
+ tube(g,accent,[lx,.27,.13],[lx,.74,.13],.025,.025);
+ }
+ const ring=new T.Mesh(new T.TorusGeometry(.75,.02,10,64),accent);ring.rotation.x=Math.PI/2;ring.position.y=-.04;g.add(ring);
+ return {g,head,arms};
+ }
+ const models=[make(false),make(true)];
+ const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(7,4.7/(2*Math.tan(Math.PI*35/360)*camera.aspect));camera.updateProjectionMatrix();renderer.render(scene,camera)};
+ renderer.domElement.setAttribute('aria-label','دو شخصیت سه‌بعدی سانا');host.append(renderer.domElement);resize();host.classList.add('depth-ready');new ResizeObserver(resize).observe(host);
+ let angle=0,last=null,visible=true;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ renderer.domElement.addEventListener('pointerdown',e=>{last=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(last!==null){angle+=(e.clientX-last)*.014;last=e.clientX}});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>last=null);
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting}).observe(host);
+ function frame(now){if(!host.isConnected){renderer.dispose();return}if(visible&&!document.hidden){const t=now/1000;models.forEach(({g,head,arms},i)=>{g.rotation.y=angle+(reduced.matches?0:Math.sin(t*.65+i)*.24);head.rotation.y=reduced.matches?0:Math.sin(t*.95+i)*.13;arms.forEach((a,j)=>{a.rotation.z=(j===0?-1:1)*.12+(reduced.matches?0:Math.sin(t*1.4+j+i)*.055);a.rotation.x=reduced.matches?0:Math.sin(t*1.1+j)*.09})});renderer.render(scene,camera)}requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
- }catch(e){console.warn('Sana avatar depth fallback',e)}
+ }catch(e){status.textContent='نمای سه‌بعدی در این مرورگر پشتیبانی نمی‌شود.';console.warn('Sana character rendering',e)}
 })();
 </script></body>
 </html>
