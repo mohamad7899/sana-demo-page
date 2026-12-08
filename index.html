@@ -53,7 +53,7 @@
         @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}.sd-precision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     </style>
-    <script src="script.js?v=20261208-lips-v3" defer></script>
+    <script src="script.js?v=20261208-lips-v4" defer></script>
     <script src="orbit-layout.js?v=20261204-orbit-fix" defer></script>
     <style>
       .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
@@ -998,7 +998,7 @@ document.querySelectorAll('[data-avatar-voice]').forEach(button=>button.addEvent
 </script><script>
 document.getElementById('sana-static-reader').addEventListener('submit',async function(e){
  e.preventDefault();const t=this.querySelector('textarea').value.trim(),b=this.querySelector('button'),status=this.querySelector('small');if(!t)return;b.disabled=true;status.textContent='در حال آماده‌سازی صدا…';
- try {const response=await fetch('https://sana-admin-panel.pages.dev/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,voice:'female'})});if(!response.ok)throw Error('HTTP '+response.status);const blob=await response.blob();const url=URL.createObjectURL(blob);try{const audio=new Audio(url);window.sanaAnimateAudio?.(audio,t);await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=reject;audio.play().catch(reject)});}finally{URL.revokeObjectURL(url)}status.textContent='پخش تمام شد.';}catch(err){const voice=window.speechSynthesis?.getVoices().find(v=>/^fa([-_]|$)/i.test(v.lang));if(voice){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang='fa-IR';u.onend=()=>status.textContent='پخش تمام شد.';u.onerror=()=>status.textContent='خطای پخش صدا';speechSynthesis.speak(u);}else status.textContent='سرویس صوتی فارسی در دسترس نیست.';}finally{b.disabled=false;}
+ try {const response=await fetch('https://sana-admin-panel.pages.dev/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,voice:'female'})});if(!response.ok)throw Error('HTTP '+response.status);const blob=await response.blob();const url=URL.createObjectURL(blob);try{const audio=new Audio(url);window.sanaAnimateAudio?.(audio,t);await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=reject;audio.play().catch(reject)});}finally{URL.revokeObjectURL(url)}status.textContent='پخش تمام شد.';}catch(err){const voice=window.speechSynthesis?.getVoices().find(v=>/^fa([-_]|$)/i.test(v.lang));if(voice){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang='fa-IR';window.sanaAnimateUtterance?.(u);await new Promise((resolve,reject)=>{u.onend=resolve;u.onerror=reject;speechSynthesis.speak(u);}).then(()=>status.textContent='پخش تمام شد.',()=>status.textContent='خطای پخش صدا');}else status.textContent='سرویس صوتی فارسی در دسترس نیست.';}finally{b.disabled=false;}
 });
 </script><script>
 (function(){
@@ -1021,20 +1021,230 @@ mic.addEventListener('click',()=>{if(active){stop();return;}if(!Recognition){sta
 window.addEventListener('pagehide',stop);
 })();
 </script><script>
-(function(){
-const host=document.getElementById('sana-portrait'),img=host?.querySelector('img');if(!img)return;
-const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';host.appendChild(canvas);
-const ctx=canvas.getContext('2d');let generation=0,ac;
-window.sanaAnimateAudio=function(audio,text=''){
-try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const source=ac.createMediaElementSource(audio),an=ac.createAnalyser();an.fftSize=512;source.connect(an);an.connect(ac.destination);const samples=new Uint8Array(an.fftSize);const letters=Array.from(text).filter(c=>!/\s/.test(c));let level=0,frame=0;const id=++generation;
-function finish(){cancelAnimationFrame(frame);if(id===generation){canvas.style.display='none';img.style.opacity='';}try{source.disconnect();an.disconnect()}catch(_){}}
-function tick(){if(id!==generation||audio.ended||audio.paused){finish();return;}an.getByteTimeDomainData(samples);let rms=0;for(const x of samples)rms+=((x-128)/128)**2;rms=Math.sqrt(rms/samples.length);level=level*.35+Math.min(1,rms*16)*.65;
-const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;if(!w||!h){frame=requestAnimationFrame(tick);return;}ctx.drawImage(img,0,0);const letter=letters[Math.min(letters.length-1,Math.floor(audio.currentTime/(Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:Math.max(1,letters.length/10))*letters.length))]||'';const shape=/[مبپ]/.test(letter)?.05:/[اآع]/.test(letter)?1.2:/[ووُ]/.test(letter)?.55:/[یيِ]/.test(letter)?.45:.8;const cx=w*.52,cy=h*.38,rx=w*.064,ry=h*.029,opening=h*.026*level*shape;
-if(opening>0.4){ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,cx-rx,cy-ry,rx*2,ry,cx-rx,cy-ry,rx*2,ry-opening*.35);ctx.drawImage(img,cx-rx,cy,rx*2,ry,cx-rx,cy+opening*.65,rx*2,ry-opening*.65);ctx.fillStyle='#542c2c';ctx.beginPath();ctx.ellipse(cx,cy+opening*.15,rx*.78,opening*.58,0,0,Math.PI*2);ctx.fill();ctx.restore();}
-canvas.style.display='block';img.style.opacity='0';frame=requestAnimationFrame(tick);}
-audio.addEventListener('playing',()=>{ac.resume().catch(()=>{});cancelAnimationFrame(frame);tick();},{once:true});audio.addEventListener('ended',finish,{once:true});audio.addEventListener('error',finish,{once:true});audio.addEventListener('pause',finish,{once:true});ac.resume().catch(()=>{});
-}catch(e){console.warn('Sana lip animation unavailable',e);}
-};
+(() => {
+  'use strict';
+  const host = document.getElementById('sana-portrait');
+  const img = host?.querySelector('img');
+  if (!img) return;
+
+  // Coordinates calibrated against the actual 800 × 875 Sana portrait.
+  // Only a small facial patch is rendered; the original photo stays intact.
+  const X = 307, Y = 288, W = 220, H = 146;
+  const CX = 416, LEFT = 371, RIGHT = 463;
+  const seam = [[371,332],[379,334],[389,335],[399,334],[409,332],[418,330],
+    [428,328],[439,325],[449,322],[458,319],[463,317]];
+  const patch = document.createElement('canvas');
+  patch.width = W; patch.height = H;
+  patch.setAttribute('aria-hidden', 'true');
+  patch.style.cssText = 'position:absolute;pointer-events:none;display:none;left:38.375%;top:32.9142857%;width:27.5%;height:16.6857143%;';
+  host.appendChild(patch);
+  const ctx = patch.getContext('2d');
+  if (!ctx) return;
+  let original, pixels, generation = 0, audioContext, stopActive = () => {};
+  const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a, v));
+  const smooth = v => { v=clamp(v); return v*v*(3-2*v); };
+  function line(x) {
+    if (x <= LEFT) return 332;
+    if (x >= RIGHT) return 317;
+    for (let i=1;i<seam.length;i++) {
+      if(x<=seam[i][0]){
+        const a=seam[i-1], b=seam[i];
+        return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+      }
+    }
+    return 317;
+  }
+  function prepare() {
+    if(original) return true;
+    if(!img.complete || !img.naturalWidth) return false;
+    ctx.drawImage(img, X*img.naturalWidth/800,Y*img.naturalHeight/875,
+      W*img.naturalWidth/800,H*img.naturalHeight/875,0,0,W,H);
+    original=ctx.getImageData(0,0,W,H);
+    pixels=ctx.createImageData(W,H);
+    return true;
+  }
+  function sample(out, i, sx, sy) {
+    sx=clamp(sx-X,0,W-1);sy=clamp(sy-Y,0,H-1);
+    const x0=sx|0,y0=sy|0,x1=Math.min(x0+1,W-1),y1=Math.min(y0+1,H-1);
+    const ax=sx-x0, ay=sy-y0, src=original.data;
+    const a=(y0*W+x0)*4,b=(y0*W+x1)*4,c=(y1*W+x0)*4,d=(y1*W+x1)*4;
+    for(let k=0;k<4;k++)out[i+k]=(src[a+k]*(1-ax)+src[b+k]*ax)*(1-ay)+(src[c+k]*(1-ax)+src[d+k]*ax)*ay;
+  }
+  function cavity(out,i,x,y,top,bottom,u,opening) {
+    const t=clamp((y-top)/(bottom-top));
+    const edge=smooth((1-Math.abs(u))*5);
+    // Warm shadow inside the mouth, with an upper tooth row tucked behind the lip.
+    let r=48+17*t,g=15+11*t,b=19+9*t;
+    const toothDepth=Math.min(.36,(4.5-1.6*Math.abs(u))/Math.max(1,bottom-top));
+    const toothWidth=.74;
+    const toothEdge=smooth((toothWidth-Math.abs(u))*13);
+    const tooth=smooth((toothDepth-t)*13)*toothEdge*smooth((opening-3)/4);
+    const shadow=.79+.21*smooth(t*12);
+    const groove=1-.085*Math.pow(Math.max(0,Math.cos((u+.05)*Math.PI*5)),18);
+    const shine=shadow*groove;
+    r=r*(1-tooth)+207*shine*tooth;
+    g=g*(1-tooth)+184*shine*tooth;
+    b=b*(1-tooth)+163*shine*tooth;
+    const tongue=smooth((t-.58)*3)*smooth((.7-Math.abs(u))*3)*smooth((opening-10)/6)*.44;
+    r=r*(1-tongue)+117*tongue;g=g*(1-tongue)+51*tongue;b=b*(1-tongue)+55*tongue;
+    // Blend fractional seam pixels so the lip edges stay smooth.
+    const blend=smooth(Math.min(y-top+.6,bottom-y+.6));
+    const shade=.78+.22*edge;
+    out[i]=out[i]*(1-blend)+r*shade*blend;
+    out[i+1]=out[i+1]*(1-blend)+g*shade*blend;
+    out[i+2]=out[i+2]*(1-blend)+b*shade*blend;
+    out[i+3]=255;
+  }
+  function render(opening, spread) {
+    if(!prepare())return;
+    if(opening<.35 && Math.abs(spread)<.007){patch.style.display='none';return;}
+    const out=pixels.data;
+    for(let j=0;j<H;j++){
+      const y=Y+j;
+      // Horizontal mouth rounding/stretching fades into the nose, cheeks and chin.
+      const wy=smooth((y-Y)/29)*smooth((Y+H-y)/64);
+      for(let k=0;k<W;k++){
+        const x=X+k, i=(j*W+k)*4;
+        const wx=smooth((x-X)/44)*smooth((X+W-x)/46);
+        const sx=CX+(x-CX)/(1+spread*wx*wy);
+        const s=line(sx);
+        const u=(sx-CX)/(sx<CX?CX-LEFT:RIGHT-CX);
+        const widthShape=Math.pow(Math.max(0,1-u*u),.85);
+        const gap=opening*widthShape;
+        const top=s-gap*.15, bottom=s+gap*.85;
+        let sy=y;
+        if(y>=top && y<bottom && gap>.01){
+          sample(out,i,sx,s+(y<(top+bottom)/2?-.7:.9));
+          cavity(out,i,sx,y,top,bottom,u,opening);
+          continue;
+        }
+        if(y<top){
+          sy=Y+(y-Y)*(s-Y)/Math.max(1,top-Y);
+        }else{
+          // Move the real lower lip, then gradually relax the chin and jaw.
+          const jaw=opening*.35*wx;
+          const lipEnd=s+23, chinEnd=400;
+          const lipTarget=lipEnd+gap*.64+jaw*.27;
+          const chinTarget=chinEnd+jaw;
+          if(y<lipTarget)sy=s+(y-bottom)*(lipEnd-s)/Math.max(1,lipTarget-bottom);
+          else if(y<chinTarget)sy=lipEnd+(y-lipTarget)*(chinEnd-lipEnd)/Math.max(1,chinTarget-lipTarget);
+          else sy=chinEnd+(y-chinTarget)*(Y+H-chinEnd)/Math.max(1,Y+H-chinTarget);
+        }
+        sample(out,i,sx,sy);
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+    patch.style.display='block';
+  }
+  // Weighted approximate Persian visemes; unmarked short vowels are inferred
+  // between consonants. Audio energy and pauses gate the actual opening.
+  const shape = {
+    closed:[0,0], ah:[1,.025], eh:[.65,.095], ee:[.42,.15],
+    oh:[.75,-.19], oo:[.5,-.24], fv:[.24,.025], neutral:[.55,0], pause:[0,0]
+  };
+  function timeline(text) {
+    const chars=Array.from(String(text||'').normalize('NFKC').replace(/[ـ\u200c\u200d]/g,''));
+    const units=[];let total=0;
+    function put(name,weight){units.push({end:total+=weight,v:shape[name]});}
+    for(let i=0;i<chars.length;i++){
+      const c=chars[i], next=chars[i+1]||'';
+      if(/[\s،؛,.!؟?؛:]/u.test(c)){put('pause',/\s/.test(c)?.48:1.55);continue;}
+      if(/[مبپ]/.test(c))put('closed',.55);
+      else if(/[اآَ]/.test(c))put('ah',1.22);
+      else if(/[ُ]/.test(c))put('oh',.9);
+      else if(/[و]/.test(c))put('oo',1.05);
+      else if(/[یيِ]/.test(c))put('ee',1.08);
+      else if(/[ف]/.test(c))put('fv',.6);
+      else if(/[هۀ]/.test(c))put('eh',.75);
+      else if(/[شژچجسزصث]/.test(c))put('ee',.65);
+      else put('neutral',.65);
+      if(/[بپمتثجچحخدذرزژسشصضطظعغفقکلنگ]/.test(c) && /[بپمتثجچحخدذرزژسشصضطظعغفقکلنگ]/.test(next))put('eh',.52);
+    }
+    return {units,total};
+  }
+  function viseme(tl,progress){
+    if(!tl.units.length)return shape.neutral;
+    const time=clamp(progress)*tl.total;
+    let lo=0,hi=tl.units.length-1;
+    while(lo<hi){const mid=(lo+hi)>>1;if(time<tl.units[mid].end)hi=mid;else lo=mid+1;}
+    return tl.units[lo].v;
+  }
+  function startAnimation(text, clock, duration, energy, alive) {
+    stopActive();
+    const id=++generation,tl=timeline(text);
+    let frame=0,last=0,opening=0,spread=0,stopped=false;
+    const stop=()=>{
+      if(stopped)return;stopped=true;cancelAnimationFrame(frame);
+      if(id===generation)patch.style.display='none';
+    };
+    stopActive=stop;
+    function tick(now){
+      if(stopped||id!==generation||!alive()){stop();return;}
+      if(now-last>=29){
+        last=now;
+        const t=clock(),v=viseme(tl,t/Math.max(.15,duration()));
+        const e=energy(),target=19*v[0]*e;
+        opening+=(target-opening)*(target>opening?.47:.58);
+        spread+=(v[1]*e-spread)*.43;
+        render(opening,spread);
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+    return stop;
+  }
+  window.sanaAnimateAudio=(audio,text='')=>{
+    let analyser,source,data,level=0,stop=()=>{},cleaned=false;
+    const approximateDuration=Math.max(.4,timeline(text).total*.11);
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){
+        audioContext=audioContext||new AC();
+        analyser=audioContext.createAnalyser();analyser.fftSize=512;
+        source=audioContext.createMediaElementSource(audio);
+        // Keep speech audible even if analyser initialization fails.
+        source.connect(audioContext.destination);
+        source.connect(analyser);
+        data=new Uint8Array(analyser.fftSize);
+        audioContext.resume().catch(()=>{});
+      }
+    }catch(error){console.warn('Sana audio analysis unavailable',error);analyser=null;}
+    function energy(){
+      if(!analyser||audioContext.state!=='running')return .72;
+      analyser.getByteTimeDomainData(data);
+      let sum=0;for(let i=0;i<data.length;i++){const a=(data[i]-128)/128;sum+=a*a;}
+      const rms=Math.sqrt(sum/data.length);
+      const target=clamp((rms-.009)*19);
+      level+=(target-level)*(target>level?.66:.52);
+      return level;
+    }
+    function playing(){
+      if(cleaned)return;
+      audioContext?.resume().catch(()=>{});
+      stop=startAnimation(text,()=>audio.currentTime,()=>Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:approximateDuration,energy,()=>!audio.paused&&!audio.ended);
+    }
+    function finish(){
+      stop();
+      if(cleaned)return;cleaned=true;
+      try{source?.disconnect();analyser?.disconnect();}catch(_){}
+      audio.removeEventListener('playing',playing);
+    }
+    audio.addEventListener('playing',playing);
+    audio.addEventListener('pause',finish,{once:true});
+    audio.addEventListener('ended',finish,{once:true});
+    audio.addEventListener('error',finish,{once:true});
+  };
+  window.sanaAnimateUtterance=utterance=>{
+    const tl=timeline(utterance.text);
+    let start=0,stop=()=>{},speaking=false;
+    const duration=Math.max(.4,tl.total*.115/(utterance.rate||1));
+    utterance.addEventListener('start',()=>{
+      speaking=true;start=performance.now();
+      stop=startAnimation(utterance.text,()=>(performance.now()-start)/1000,()=>duration,()=>.76,()=>speaking);
+    });
+    for(const ev of ['end','error'])utterance.addEventListener(ev,()=>{speaking=false;stop();},{once:true});
+  };
 })();
+
 </script></body>
 </html>
