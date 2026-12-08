@@ -471,7 +471,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (portrait) portrait.classList.toggle("sana-speaking", active);
     };
     const portraitStyle = document.createElement("style");
-    portraitStyle.textContent = "#sana-portrait.sana-speaking img{animation:sanaPortraitTalk 1.4s ease-in-out infinite;transform-origin:50% 70%;filter:drop-shadow(0 0 16px rgba(232,196,126,.45))}@keyframes sanaPortraitTalk{0%,100%{transform:scale(1)}50%{transform:scale(1.015) translateY(-2px)}}@media(prefers-reduced-motion:reduce){#sana-portrait.sana-speaking img{animation:none}}";
+    portraitStyle.textContent = "#sana-portrait.sana-speaking{animation:sanaPortraitTalk 1.4s ease-in-out infinite;transform-origin:50% 70%;filter:drop-shadow(0 0 16px rgba(232,196,126,.45))}@keyframes sanaPortraitTalk{0%,100%{transform:scale(1)}50%{transform:scale(1.015) translateY(-2px)}}@media(prefers-reduced-motion:reduce){#sana-portrait.sana-speaking{animation:none}}";
     document.head.appendChild(portraitStyle);
     if(document.getElementById("sana-portrait")) sanaSelectedVoice="female";
     window.addEventListener("sana-avatar-voice", e=>{if(["male","female"].includes(e.detail)) sanaSelectedVoice=e.detail;});
@@ -504,7 +504,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const audioUrl = URL.createObjectURL(audioBlob);
         const audio = new Audio(audioUrl);
-        window.sanaAnimateAudio?.(audio);
+        window.sanaAnimateAudio?.(audio,text);
         sanaActiveAudio = audio;
 
         return new Promise((resolve, reject) => {
@@ -549,6 +549,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     await new Promise((resolve,reject) => {
                         const u = new SpeechSynthesisUtterance(value);
                         u.lang = "fa-IR"; u.voice = voice;
+                        window.sanaAnimateUtterance?.(u);
                         u.onstart = () => avatarSpeech(true);
                         u.onend = resolve; u.onerror = reject;
                         synth.cancel(); synth.speak(u);
@@ -1916,6 +1917,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     utterance.lang = "fa-IR";
                     utterance.voice = faVoice;
                     utterance.rate = 0.88;
+                    window.sanaAnimateUtterance?.(utterance);
                     utterance.onstart = () => avatarSpeech(true);
                     utterance.onend = () => {
                         avatarSpeech(false);
