@@ -1002,21 +1002,23 @@ document.getElementById('sana-static-reader').addEventListener('submit',async fu
 });
 </script><script>
 (function(){
-const mic=document.getElementById('sana-voice-message'),status=document.getElementById('sana-voice-status'),answer=document.getElementById('sana-voice-answer'),form=document.getElementById('sana-static-reader'),input=document.getElementById('sana-read-text');
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,history=[];
-mic.addEventListener('click',()=>{
-if(rec){rec.stop();return;}
-if(!Recognition){status.textContent='مرورگر از تشخیص گفتار پشتیبانی نمی‌کند؛ از Chrome یا کادر متن استفاده کنید.';return;}
-rec=new Recognition();rec.lang='fa-IR';rec.interimResults=false;rec.continuous=false;
-rec.onstart=()=>{mic.textContent='⏹ پایان صحبت';status.textContent='در حال گوش دادن…';};
-rec.onerror=e=>{status.textContent='خطای میکروفون یا تشخیص گفتار: '+e.error;};
-rec.onend=()=>{rec=null;mic.textContent='🎙️ صحبت با سانا';};
-rec.onresult=async e=>{
-const question=e.results[0][0].transcript;input.value=question;status.textContent='در حال دریافت پاسخ…';mic.disabled=true;
-try{const res=await fetch('https://sana-admin-panel.pages.dev/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history})});const data=await res.json();if(!res.ok||!data.answer)throw Error(data.error||'پاسخ دریافت نشد');history.push({role:'user',content:question},{role:'assistant',content:data.answer});history=history.slice(-6);answer.textContent=data.answer;status.textContent='پاسخ سانا';const original=input.value;input.value=data.answer;form.requestSubmit();input.value=original;}catch(e){status.textContent='خطا: '+e.message;}finally{mic.disabled=false;}
-};
-try{rec.start()}catch(e){rec=null;status.textContent='شروع میکروفون ناموفق بود.';}
-});
+const mic=document.getElementById('sana-voice-message'),status=document.getElementById('sana-voice-status'),answer=document.getElementById('sana-voice-answer'),input=document.getElementById('sana-read-text'),portrait=document.getElementById('sana-portrait');
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,active=false,busy=false,history=[],audio=null,controller=null,session=0,timer=null;
+mic.textContent='🎙️ شروع مکالمه زنده';
+function stop(){active=false;session++;clearTimeout(timer);controller?.abort();controller=null;if(rec){try{rec.abort()}catch(_){}rec=null;}if(audio){audio.pause();audio=null;}window.speechSynthesis?.cancel();busy=false;portrait?.classList.remove('sana-speaking');mic.textContent='🎙️ شروع مکالمه زنده';status.textContent='مکالمه پایان یافت.';}
+function listen(){if(!active||busy||rec)return;const id=session;const recognition=new Recognition();rec=recognition;recognition.lang='fa-IR';recognition.interimResults=false;recognition.continuous=false;
+recognition.onstart=()=>{if(id===session)status.textContent='سانا گوش می‌دهد…';};
+recognition.onerror=e=>{if(id!==session)return;if(e.error!=='no-speech'&&e.error!=='aborted'){stop();status.textContent='خطای تشخیص گفتار: '+e.error;}};
+recognition.onend=()=>{if(rec===recognition)rec=null;if(active&&id===session&&!busy)timer=setTimeout(listen,350);};
+recognition.onresult=async e=>{if(!active||id!==session||busy)return;busy=true;const question=e.results[0][0].transcript;input.value=question;status.textContent='سانا در حال فکر کردن…';controller=new AbortController();let url;
+try{const res=await fetch('https://sana-admin-panel.pages.dev/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history}),signal:controller.signal});const data=await res.json();if(!res.ok||!data.answer)throw Error(data.error||'پاسخ دریافت نشد');if(id!==session)return;history.push({role:'user',content:question},{role:'assistant',content:data.answer});history=history.slice(-6);answer.textContent=data.answer;status.textContent='سانا در حال صحبت…';
+const speech=await fetch('https://sana-admin-panel.pages.dev/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:data.answer,voice:'female'}),signal:controller.signal});if(!speech.ok)throw Error('سرویس صوتی در دسترس نیست');const blob=await speech.blob();if(id!==session)return;url=URL.createObjectURL(blob);audio=new Audio(url);const current=audio;await new Promise((resolve,reject)=>{current.onended=resolve;current.onerror=reject;current.onpause=resolve;current.play().catch(reject);});}
+catch(e){if(id===session){stop();status.textContent='خطا: '+e.message;}}
+finally{if(url)URL.revokeObjectURL(url);if(id===session){audio=null;busy=false;controller=null;if(active)timer=setTimeout(listen,350);}}};
+try{recognition.start()}catch(e){stop();status.textContent='شروع میکروفون ناموفق بود.';}
+}
+mic.addEventListener('click',()=>{if(active){stop();return;}if(!Recognition){status.textContent='این مرورگر از تشخیص گفتار پشتیبانی نمی‌کند.';return;}active=true;session++;history=[];mic.textContent='⏹ پایان مکالمه زنده';listen();});
+window.addEventListener('pagehide',stop);
 })();
 </script></body>
 </html>
