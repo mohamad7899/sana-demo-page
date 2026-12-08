@@ -143,8 +143,8 @@
  <section class="sana-avatar-hero" aria-label="آواتارهای Sana" style="grid-template-columns:minmax(0,1fr);justify-items:center">
   <div class="sana-avatar-stage" style="width:100%;max-width:760px" aria-label="آواتار هولوگرافیک Sana">
    <div class="sana-avatar-orbit"></div><div class="sana-avatar-orbit orbit-two"></div>
-   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana"><div class="sana-model-status" role="status">در حال بارگذاری شخصیت‌های سه‌بعدی…</div></div>
-   <div class="sana-avatar-label" style="pointer-events:auto"><button type="button" data-avatar-voice="male" style="background:transparent;color:#e8c47e;border:0;padding:8px;cursor:pointer">گفتگو با آقا</button><button type="button" data-avatar-voice="female" style="background:transparent;color:#8de5ef;border:0;padding:8px;cursor:pointer">گفتگو با خانم</button></div>
+   <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار سه‌بعدی Sana"><div class="sana-model-status" role="status">در حال بارگذاری سانا…</div></div>
+   <div class="sana-avatar-label" style="pointer-events:auto"><button type="button" data-avatar-voice="female" style="background:transparent;color:#8de5ef;border:0;padding:10px 22px;cursor:pointer">گفتگو با Sana</button></div>
   </div>
  </section>
 
@@ -1001,7 +1001,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=T.SRGBColorSpace;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,50);camera.position.set(0,2.2,10);camera.lookAt(0,2.15,0);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,50);camera.position.set(0,2.15,10);camera.lookAt(0,2.15,0);
  scene.add(new T.HemisphereLight(0xcceeff,0x3f2631,2.4));
  function light(c,p,i){const l=new T.DirectionalLight(c,i);l.position.set(...p);scene.add(l)}
  light(0xffeed9,[3,5,6],3);light(0x54dfff,[-4,3,-3],3);light(0xffc471,[5,2,-3],2);
@@ -1010,50 +1010,53 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
  const sphere=new T.SphereGeometry(1,24,18);
  function ell(g,m,x,y,z,a,b,c){const o=new T.Mesh(sphere,m);o.position.set(x,y,z);o.scale.set(a,b,c);g.add(o);return o}
  function tube(g,m,a,b,r1,r2){const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p);const o=new T.Mesh(new T.CylinderGeometry(r2,r1,v.length(),18),m);o.position.copy(p.add(q).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());g.add(o);return o}
- function make(female){
- const g=new T.Group();scene.add(g);g.position.x=female?1.1:-1.1;
- const suit=female?white:black, accent=new T.MeshStandardMaterial({color:female?0x37dce8:0xffc45b,emissive:female?0x1694aa:0xe5a031,emissiveIntensity:.7,metalness:.3,roughness:.3});
- ell(g,suit,0,2.12,0,.46,.64,.25);for(const side of [-1,1]){const plate=ell(g,suit,side*.23,2.34,.12,.25,.26,.20);plate.rotation.z=side*.18;for(let j=0;j<3;j++)ell(g,black,side*.13,1.79+j*.12,.225,.12,.045,.035);}ell(g,black,0,1.62,0,.36,.26,.24);
- ell(g,accent,0,2.29,.285,.11,.15,.045);
- tube(g,gold,[-.43,2.42,.12],[-.12,2.16,.29],.035,.035);tube(g,gold,[.43,2.42,.12],[.12,2.16,.29],.035,.035);
- const head=new T.Group();head.position.y=3.04;g.add(head);
- ell(g,skin,0,2.65,0,.16,.26,.15);
- ell(head,skin,0,0,0,.32,.43,.30);
- const hair=female?silver:darkhair;
- ell(head,hair,0,.23,-.075,.37,.29,.33);
- ell(head,hair,0,-.02,-.22,.35,female?.60:.39,.23);
+ function make(){
+ const g=new T.Group();scene.add(g);
+ const titanium=mat(0x303d50,.46,.27),edge=mat(0x9eacbd,.5,.25),carbon=mat(0x111923,.2,.48),trim=mat(0xb78a43,.65,.28);
+ const glow=new T.MeshStandardMaterial({color:0x65eaff,emissive:0x24c9ef,emissiveIntensity:2.1,roughness:.3});
+ const glass=new T.MeshPhysicalMaterial({color:0x081a2c,metalness:.30,roughness:.12,clearcoat:1});
+ function panel(parent,m,points,depth=.12,z=0){const s=new T.Shape();points.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const geo=new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3,steps:1});const o=new T.Mesh(geo,m);o.position.z=z;parent.add(o);return o}
+ function line(parent,m,pts,r=.018){const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));const o=new T.Mesh(new T.TubeGeometry(curve,32,r,8,false),m);parent.add(o);return o}
+ ell(g,carbon,0,1.63,0,.57,.72,.36);
+ panel(g,titanium,[[-.55,2.28],[-.36,2.51],[.36,2.51],[.55,2.28],[.43,1.68],[.22,1.33],[-.22,1.33],[-.43,1.68]],.44,-.25);
  for(const s of [-1,1]){
- ell(head,skin,s*.32,-.04,0,.065,.12,.075);
- ell(head,white,s*.125,.035,.27,.073,.034,.027);
- ell(head,mat(female?0x1d94ae:0x654c33),s*.125,.035,.292,.029,.033,.014);
- ell(head,black,s*.125,.035,.304,.014,.021,.007);
- const brow=ell(head,hair,s*.13,.12,.281,.09,.022,.024);brow.rotation.z=s*.12;
- for(let k=0;k<4;k++){const strand=ell(head,hair,s*(.24+k*.025),female?-.18-k*.12:.18+k*.018,-.04-k*.012,.10,female?.38:.17,.15);strand.rotation.z=s*(female?-.13:.38)}
+ panel(g,edge,[[s*.09,2.35],[s*.44,2.32],[s*.55,2.15],[s*.32,1.94],[s*.12,2.05]],.09,.22);
+ line(g,trim,[[s*.13,2.37,.34],[s*.43,2.34,.34],[s*.52,2.15,.34]],.024);
+ line(g,glow,[[s*.49,2.11,.35],[s*.32,1.94,.35],[s*.13,1.85,.35]],.017);
+ const shoulder=new T.Group();shoulder.position.set(s*.62,2.27,0);g.add(shoulder);
+ panel(shoulder,titanium,[[-.19,.14],[.19,.14],[.26,-.04],[.13,-.25],[-.19,-.20]],.32,-.16);
+ ell(shoulder,carbon,0,-.29,0,.16,.23,.16);
+ panel(shoulder,edge,[[-.12,-.34],[.12,-.34],[.15,-.71],[.04,-.84],[-.10,-.74]],.23,-.12);
+ line(shoulder,glow,[[0,-.39,.16],[0,-.69,.16]],.022);
  }
- ell(head,skin,0,-.057,.29,.045,.075,.065);const lips=ell(head,mouth,0,-.17,.276,.078,.014,.018);
- const arms=[];
+ for(let i=0;i<4;i++){const band=ell(g,carbon,0,1.35-i*.095,0,.33-i*.035,.08,.24-i*.02);band.rotation.x=.08}
+ const core=new T.Mesh(new T.TorusGeometry(.16,.036,16,48),trim);core.position.set(0,2.04,.39);g.add(core);ell(g,glow,0,2.04,.39,.12,.12,.05);
+ for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(.40+i*.15,.012,10,64),i===1?trim:glow);ring.rotation.x=Math.PI/2;ring.position.y=.88-i*.075;g.add(ring)}
+ tube(g,carbon,[0,2.42,0],[0,2.81,0],.17,.21);
+ const head=new T.Group();head.position.y=3.08;g.add(head);
+ ell(head,titanium,0,.02,-.03,.49,.58,.43);
+ panel(head,edge,[[-.35,.36],[-.19,.51],[.19,.51],[.35,.36],[.29,.16],[-.29,.16]],.11,.27);
+ panel(head,glass,[[-.38,.16],[-.31,.32],[.31,.32],[.38,.16],[.32,-.12],[.19,-.26],[-.19,-.26],[-.32,-.12]],.16,.26);
  for(const s of [-1,1]){
- const arm=new T.Group();arm.position.set(s*.47,2.43,0);g.add(arm);arms.push(arm);
- ell(arm,gold,s*.07,-.04,0,.21,.16,.22);ell(arm,suit,s*.09,-.03,.045,.17,.13,.20);ell(arm,suit,s*.13,-.32,0,.15,.31,.15);
- ell(arm,black,s*.17,-.60,0,.13,.14,.13);ell(arm,suit,s*.19,-.81,.04,.13,.25,.14);
- ell(arm,accent,s*.19,-.82,.17,.034,.16,.024);ell(arm,skin,s*.19,-1.07,.05,.10,.14,.075);
- const lx=s*.19;ell(g,suit,lx,1.27,0,.19,.43,.20);ell(g,gold,lx,.91,.075,.16,.14,.16);
- ell(g,black,lx,.51,0,.15,.41,.15);ell(g,suit,lx,.12,.09,.17,.13,.25);
- tube(g,accent,[lx,.27,.13],[lx,.74,.13],.025,.025);
+ line(head,glow,[[s*.07,.075,.45],[s*.17,.11,.46],[s*.30,.09,.43]],.027);
+ const ear=new T.Mesh(new T.CylinderGeometry(.16,.16,.095,32),trim);ear.rotation.z=Math.PI/2;ear.position.set(s*.48,.04,0);head.add(ear);
+ ell(head,carbon,s*.54,.04,0,.045,.115,.115);
+ line(head,trim,[[s*.38,.32,.35],[s*.42,.04,.37],[s*.27,-.34,.28]],.025);
  }
- const ring=new T.Mesh(new T.TorusGeometry(.75,.02,10,64),accent);ring.rotation.x=Math.PI/2;ring.position.y=-.04;g.add(ring);
- return {g,head,arms,lips};
+ const lips=new T.Group();head.add(lips);lips.position.set(0,-.155,.445);
+ for(let i=0;i<9;i++){const bar=new T.Mesh(new T.BoxGeometry(.021,.035,.017),glow);bar.position.x=(i-4)*.031;lips.add(bar)}
+ return {g,head,arms:[],lips};
  }
- const models=[make(false),make(true)];
+ const models=[make()];
  let speaking=null;window.addEventListener("sana-avatar-speech",e=>{speaking=e.detail.active?e.detail.voice:null;});
- const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(7,4.7/(2*Math.tan(Math.PI*35/360)*camera.aspect));camera.updateProjectionMatrix();renderer.render(scene,camera)};
- renderer.domElement.setAttribute('aria-label','دو شخصیت سه‌بعدی سانا');host.append(renderer.domElement);resize();host.classList.add('depth-ready');new ResizeObserver(resize).observe(host);
+ const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(5.8,2.5/(2*Math.tan(Math.PI*35/360)*camera.aspect));camera.updateProjectionMatrix();renderer.render(scene,camera)};
+ renderer.domElement.setAttribute('aria-label','شخصیت سه‌بعدی سانا');host.append(renderer.domElement);resize();host.classList.add('depth-ready');new ResizeObserver(resize).observe(host);
  let angle=0,last=null,visible=true;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  renderer.domElement.addEventListener('pointerdown',e=>{last=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
  renderer.domElement.addEventListener('pointermove',e=>{if(last!==null){angle+=(e.clientX-last)*.014;last=e.clientX}});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>last=null);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting}).observe(host);
- function frame(now){if(!host.isConnected){renderer.dispose();return}if(visible&&!document.hidden){const t=now/1000;models.forEach(({g,head,arms,lips},i)=>{lips.scale.y=speaking===(i===0?"male":"female") ? .015+.037*Math.abs(Math.sin(t*14)*Math.cos(t*5)):.014;g.rotation.y=angle+(reduced.matches?0:Math.sin(t*.65+i)*.24);head.rotation.y=reduced.matches?0:Math.sin(t*.95+i)*.13;arms.forEach((a,j)=>{a.rotation.z=(j===0?-1:1)*.12+(reduced.matches?0:Math.sin(t*1.4+j+i)*.055);a.rotation.x=reduced.matches?0:Math.sin(t*1.1+j)*.09})});renderer.render(scene,camera)}requestAnimationFrame(frame)}
+ function frame(now){if(!host.isConnected){renderer.dispose();return}if(visible&&!document.hidden){const t=now/1000;models.forEach(({g,head,arms,lips},i)=>{lips.children.forEach((bar,j)=>{bar.scale.y=speaking? .6+1.8*Math.abs(Math.sin(t*13+j*.65)):.55;});g.rotation.y=angle+(reduced.matches?0:Math.sin(t*.65+i)*.24);head.rotation.y=reduced.matches?0:Math.sin(t*.95+i)*.13;arms.forEach((a,j)=>{a.rotation.z=(j===0?-1:1)*.12+(reduced.matches?0:Math.sin(t*1.4+j+i)*.055);a.rotation.x=reduced.matches?0:Math.sin(t*1.1+j)*.09})});renderer.render(scene,camera)}requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
  }catch(e){status.textContent='نمای سه‌بعدی در این مرورگر پشتیبانی نمی‌شود.';console.warn('Sana character rendering',e)}
 })();
