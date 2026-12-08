@@ -53,7 +53,7 @@
         @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}.sd-precision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     </style>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=20261208-avatar-voice" defer></script>
     <script src="orbit-layout.js?v=20261204-orbit-fix" defer></script>
     <style>
       .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
@@ -144,7 +144,7 @@
   <div class="sana-avatar-stage" style="width:100%;max-width:760px" aria-label="آواتار هولوگرافیک Sana">
    <div class="sana-avatar-orbit"></div><div class="sana-avatar-orbit orbit-two"></div>
    <div class="sana-avatar-pair-art" id="sana-avatar-pair" role="group" aria-label="آواتار خانم و آقای Sana"><div class="sana-model-status" role="status">در حال بارگذاری شخصیت‌های سه‌بعدی…</div></div>
-   <div class="sana-avatar-label">SANA · ONLINE <small>AI COMPANION / 3D CHARACTERS</small></div>
+   <div class="sana-avatar-label" style="pointer-events:auto"><button type="button" data-avatar-voice="male" style="background:transparent;color:#e8c47e;border:0;padding:8px;cursor:pointer">گفتگو با آقا</button><button type="button" data-avatar-voice="female" style="background:transparent;color:#8de5ef;border:0;padding:8px;cursor:pointer">گفتگو با خانم</button></div>
   </div>
  </section>
 
@@ -1013,28 +1013,28 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
  function make(female){
  const g=new T.Group();scene.add(g);g.position.x=female?1.1:-1.1;
  const suit=female?white:black, accent=new T.MeshStandardMaterial({color:female?0x37dce8:0xffc45b,emissive:female?0x1694aa:0xe5a031,emissiveIntensity:.7,metalness:.3,roughness:.3});
- ell(g,suit,0,2.12,0,.51,.64,.29);ell(g,black,0,1.62,0,.36,.26,.24);
+ ell(g,suit,0,2.12,0,.46,.64,.25);for(const side of [-1,1]){const plate=ell(g,suit,side*.23,2.34,.12,.25,.26,.20);plate.rotation.z=side*.18;for(let j=0;j<3;j++)ell(g,black,side*.13,1.79+j*.12,.225,.12,.045,.035);}ell(g,black,0,1.62,0,.36,.26,.24);
  ell(g,accent,0,2.29,.285,.11,.15,.045);
  tube(g,gold,[-.43,2.42,.12],[-.12,2.16,.29],.035,.035);tube(g,gold,[.43,2.42,.12],[.12,2.16,.29],.035,.035);
  const head=new T.Group();head.position.y=3.04;g.add(head);
  ell(g,skin,0,2.65,0,.16,.26,.15);
- ell(head,skin,0,0,0,.34,.43,.31);ell(head,skin,0,-.19,.065,.26,.23,.25);
+ ell(head,skin,0,0,0,.32,.43,.30);
  const hair=female?silver:darkhair;
  ell(head,hair,0,.23,-.075,.37,.29,.33);
  ell(head,hair,0,-.02,-.22,.35,female?.60:.39,.23);
  for(const s of [-1,1]){
  ell(head,skin,s*.32,-.04,0,.065,.12,.075);
- ell(head,white,s*.13,.035,.278,.09,.047,.035);
- ell(head,mat(female?0x1d94ae:0x654c33),s*.13,.035,.307,.039,.044,.017);
- ell(head,black,s*.13,.035,.322,.019,.027,.009);
+ ell(head,white,s*.125,.035,.27,.073,.034,.027);
+ ell(head,mat(female?0x1d94ae:0x654c33),s*.125,.035,.292,.029,.033,.014);
+ ell(head,black,s*.125,.035,.304,.014,.021,.007);
  const brow=ell(head,hair,s*.13,.12,.281,.09,.022,.024);brow.rotation.z=s*.12;
  for(let k=0;k<4;k++){const strand=ell(head,hair,s*(.24+k*.025),female?-.18-k*.12:.18+k*.018,-.04-k*.012,.10,female?.38:.17,.15);strand.rotation.z=s*(female?-.13:.38)}
  }
- ell(head,skin,0,-.057,.31,.064,.09,.075);ell(head,mouth,0,-.18,.268,.10,.023,.027);
+ ell(head,skin,0,-.057,.29,.045,.075,.065);const lips=ell(head,mouth,0,-.17,.276,.078,.014,.018);
  const arms=[];
  for(const s of [-1,1]){
  const arm=new T.Group();arm.position.set(s*.47,2.43,0);g.add(arm);arms.push(arm);
- ell(arm,gold,s*.07,-.04,0,.23,.21,.23);ell(arm,suit,s*.13,-.32,0,.15,.31,.15);
+ ell(arm,gold,s*.07,-.04,0,.21,.16,.22);ell(arm,suit,s*.09,-.03,.045,.17,.13,.20);ell(arm,suit,s*.13,-.32,0,.15,.31,.15);
  ell(arm,black,s*.17,-.60,0,.13,.14,.13);ell(arm,suit,s*.19,-.81,.04,.13,.25,.14);
  ell(arm,accent,s*.19,-.82,.17,.034,.16,.024);ell(arm,skin,s*.19,-1.07,.05,.10,.14,.075);
  const lx=s*.19;ell(g,suit,lx,1.27,0,.19,.43,.20);ell(g,gold,lx,.91,.075,.16,.14,.16);
@@ -1042,9 +1042,10 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
  tube(g,accent,[lx,.27,.13],[lx,.74,.13],.025,.025);
  }
  const ring=new T.Mesh(new T.TorusGeometry(.75,.02,10,64),accent);ring.rotation.x=Math.PI/2;ring.position.y=-.04;g.add(ring);
- return {g,head,arms};
+ return {g,head,arms,lips};
  }
  const models=[make(false),make(true)];
+ let speaking=null;window.addEventListener("sana-avatar-speech",e=>{speaking=e.detail.active?e.detail.voice:null;});
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(7,4.7/(2*Math.tan(Math.PI*35/360)*camera.aspect));camera.updateProjectionMatrix();renderer.render(scene,camera)};
  renderer.domElement.setAttribute('aria-label','دو شخصیت سه‌بعدی سانا');host.append(renderer.domElement);resize();host.classList.add('depth-ready');new ResizeObserver(resize).observe(host);
  let angle=0,last=null,visible=true;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1052,9 +1053,15 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
  renderer.domElement.addEventListener('pointermove',e=>{if(last!==null){angle+=(e.clientX-last)*.014;last=e.clientX}});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>last=null);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting}).observe(host);
- function frame(now){if(!host.isConnected){renderer.dispose();return}if(visible&&!document.hidden){const t=now/1000;models.forEach(({g,head,arms},i)=>{g.rotation.y=angle+(reduced.matches?0:Math.sin(t*.65+i)*.24);head.rotation.y=reduced.matches?0:Math.sin(t*.95+i)*.13;arms.forEach((a,j)=>{a.rotation.z=(j===0?-1:1)*.12+(reduced.matches?0:Math.sin(t*1.4+j+i)*.055);a.rotation.x=reduced.matches?0:Math.sin(t*1.1+j)*.09})});renderer.render(scene,camera)}requestAnimationFrame(frame)}
+ function frame(now){if(!host.isConnected){renderer.dispose();return}if(visible&&!document.hidden){const t=now/1000;models.forEach(({g,head,arms,lips},i)=>{lips.scale.y=speaking===(i===0?"male":"female") ? .015+.037*Math.abs(Math.sin(t*14)*Math.cos(t*5)):.014;g.rotation.y=angle+(reduced.matches?0:Math.sin(t*.65+i)*.24);head.rotation.y=reduced.matches?0:Math.sin(t*.95+i)*.13;arms.forEach((a,j)=>{a.rotation.z=(j===0?-1:1)*.12+(reduced.matches?0:Math.sin(t*1.4+j+i)*.055);a.rotation.x=reduced.matches?0:Math.sin(t*1.1+j)*.09})});renderer.render(scene,camera)}requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
  }catch(e){status.textContent='نمای سه‌بعدی در این مرورگر پشتیبانی نمی‌شود.';console.warn('Sana character rendering',e)}
 })();
+</script><script>
+document.querySelectorAll('[data-avatar-voice]').forEach(button=>button.addEventListener('click',()=>{
+ window.dispatchEvent(new CustomEvent('sana-avatar-voice',{detail:button.dataset.avatarVoice}));
+ const panel=document.getElementById('sd-sana-panel');if(panel&&panel.hidden)document.getElementById('sd-sana-orb-button').click();
+ document.getElementById('sd-sana-input')?.focus();
+}));
 </script></body>
 </html>
