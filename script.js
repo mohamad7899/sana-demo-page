@@ -289,8 +289,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if(security){sanaCmsText(securityTitle,security.title);sanaCmsText(securityText,security.text);const trigger=document.getElementById("sd-threat-open");if(trigger&&security.is_visible===false)trigger.hidden=true;}
             const speed=get("home_speed_test"),speedCard=document.querySelector(".sd-speedtest-section");
             if(speed&&speedCard){sanaCmsText(speedCard.querySelector("h2"),speed.title);sanaCmsText(speedCard.querySelector(".sd-speedtest-head p"),speed.text);if(speed.is_visible===false)speedCard.hidden=true;}
-            const clock=get("home_icon_clock"),clockNode=document.querySelector(".sd-home-clock-icon");
-            if(clockNode&&clock){if(clock.label){clockNode.setAttribute("aria-label",clock.label);clockNode.title=clock.label;}if(clock.is_visible===false)clockNode.hidden=true;else if(clock.is_visible===true)clockNode.hidden=false;}
+            const clockLatest=get("home_icon_clock"),clockNodeLatest=document.querySelector(".sd-home-clock-icon");
+            if(clockNodeLatest&&clockLatest){if(clockLatest.label){clockNodeLatest.setAttribute("aria-label",clockLatest.label);clockNodeLatest.title=clockLatest.label;}if(clockLatest.is_visible===false)clockNodeLatest.hidden=true;else if(clockLatest.is_visible===true)clockNodeLatest.hidden=false;}
             const ai=get("home_ai_assistant"),aiNode=document.querySelector("#sd-sana-assistant");
             if(aiNode&&ai){if(ai.title)sanaCmsText(aiNode.querySelector("#sd-sana-title"),ai.title);if(ai.is_visible===false)aiNode.hidden=true;else if(ai.is_visible===true)aiNode.hidden=false;}
             const guide=get("home_voice_guide"),guideNode=document.querySelector(".sd-voice-guide");
@@ -465,6 +465,8 @@ document.addEventListener("DOMContentLoaded", function () {
         sanaSelectedVoice = Math.random() < 0.5 ? "female" : "male";
     }
     let sanaActiveAudio = null;
+    const avatarSpeech = (active, voice=sanaSelectedVoice) => window.dispatchEvent(new CustomEvent("sana-avatar-speech",{detail:{active,voice}}));
+    window.addEventListener("sana-avatar-voice", e=>{if(["male","female"].includes(e.detail)) sanaSelectedVoice=e.detail;});
 
     async function playSanaOnline(text) {
         if (sanaActiveAudio) {
@@ -501,8 +503,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 URL.revokeObjectURL(audioUrl);
                 if (sanaActiveAudio === audio) sanaActiveAudio = null;
             };
-            audio.onended = () => { cleanup(); resolve(true); };
-            audio.onerror = () => { cleanup(); reject(new Error("پخش فایل صوتی ناموفق بود")); };
+            audio.onplaying = () => avatarSpeech(true);
+            audio.onpause = () => avatarSpeech(false);
+            audio.onended = () => { avatarSpeech(false); cleanup(); resolve(true); };
+            audio.onerror = () => { avatarSpeech(false); cleanup(); reject(new Error("پخش فایل صوتی ناموفق بود")); };
             audio.play().catch(error => {
                 cleanup();
                 reject(error);
@@ -1717,7 +1721,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 utterance.lang = "fa-IR";
                 utterance.voice = persianVoice;
                 utterance.rate = 0.96;
-                utterance.pitch = 1.04;
+                utterance.pitch = sanaSelectedVoice === "male" ? .85 : 1.04;
+                utterance.onstart=()=>avatarSpeech(true);
+                utterance.onend=utterance.onerror=()=>avatarSpeech(false);
                 window.speechSynthesis.speak(utterance);
             }
         }
