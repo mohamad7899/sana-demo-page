@@ -53,7 +53,7 @@
         @media(max-width:600px){.sd-speedtest-section{padding:0 14px}.sd-speedtest-results{gap:9px}.sd-speedtest-metric{padding:18px 10px}.sd-speedtest-extras{gap:8px}.sd-precision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     </style>
-    <script src="script.js?v=20261208-custom-text-v2" defer></script>
+    <script src="script.js?v=20261208-lips-v3" defer></script>
     <script src="orbit-layout.js?v=20261204-orbit-fix" defer></script>
     <style>
       .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
@@ -1028,9 +1028,9 @@ const ctx=canvas.getContext('2d');let generation=0,ac;
 window.sanaAnimateAudio=function(audio){
 try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const source=ac.createMediaElementSource(audio),an=ac.createAnalyser();an.fftSize=512;source.connect(an);an.connect(ac.destination);const samples=new Uint8Array(an.fftSize);let level=0,frame=0;const id=++generation;
 function finish(){cancelAnimationFrame(frame);if(id===generation){canvas.style.display='none';img.style.opacity='';}try{source.disconnect();an.disconnect()}catch(_){}}
-function tick(){if(id!==generation||audio.ended||audio.paused){finish();return;}an.getByteTimeDomainData(samples);let rms=0;for(const x of samples)rms+=((x-128)/128)**2;rms=Math.sqrt(rms/samples.length);level=level*.65+Math.min(1,rms*8)*.35;
-const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;if(!w||!h){frame=requestAnimationFrame(tick);return;}ctx.drawImage(img,0,0);const cx=w*.52,cy=h*.38,rx=w*.064,ry=h*.029,opening=h*.012*level;
-if(opening>0.4){ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,cx-rx,cy-ry,rx*2,ry,cx-rx,cy-ry,rx*2,ry-opening*.35);ctx.drawImage(img,cx-rx,cy,rx*2,ry,cx-rx,cy+opening*.65,rx*2,ry-opening*.65);ctx.fillStyle='#542c2c';ctx.beginPath();ctx.ellipse(cx,cy+opening*.15,rx*.68,opening*.48,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+function tick(){if(id!==generation||audio.ended||audio.paused){finish();return;}an.getByteTimeDomainData(samples);let rms=0;for(const x of samples)rms+=((x-128)/128)**2;rms=Math.sqrt(rms/samples.length);level=level*.35+Math.min(1,rms*16)*.65;
+const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;if(!w||!h){frame=requestAnimationFrame(tick);return;}ctx.drawImage(img,0,0);const cx=w*.52,cy=h*.38,rx=w*.064,ry=h*.029,opening=h*.026*level;
+if(opening>0.4){ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,cx-rx,cy-ry,rx*2,ry,cx-rx,cy-ry,rx*2,ry-opening*.35);ctx.drawImage(img,cx-rx,cy,rx*2,ry,cx-rx,cy+opening*.65,rx*2,ry-opening*.65);ctx.fillStyle='#542c2c';ctx.beginPath();ctx.ellipse(cx,cy+opening*.15,rx*.78,opening*.58,0,0,Math.PI*2);ctx.fill();ctx.restore();}
 canvas.style.display='block';img.style.opacity='0';frame=requestAnimationFrame(tick);}
 audio.addEventListener('playing',()=>{ac.resume().catch(()=>{});cancelAnimationFrame(frame);tick();},{once:true});audio.addEventListener('ended',finish,{once:true});audio.addEventListener('error',finish,{once:true});audio.addEventListener('pause',finish,{once:true});ac.resume().catch(()=>{});
 }catch(e){console.warn('Sana lip animation unavailable',e);}
