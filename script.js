@@ -522,6 +522,42 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    const portrait = document.getElementById("sana-portrait");
+    if (portrait && !document.getElementById("sana-read-text")) {
+        const form = document.createElement("form");
+        form.dir = "rtl";
+        form.style.cssText = "width:min(100%,480px);display:grid;gap:10px;padding:14px;z-index:3;position:relative";
+        form.innerHTML = '<label for="sana-read-text" style="color:#e8c47e">متن دلخواه برای خواندن توسط سانا</label><textarea id="sana-read-text" required maxlength="1000" rows="3" placeholder="متن فارسی خود را وارد کنید..." style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #806c48;border-radius:12px;background:#141720;color:#fff;font:inherit;resize:vertical"></textarea><button type="submit" class="sana-avatar-primary">🔊 پخش صدا</button><small role="status" style="color:#b8b2a7"></small>';
+        portrait.insertAdjacentElement("afterend", form);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const value = form.querySelector("textarea").value.trim();
+            if (!value) return;
+            const button = form.querySelector("button"), status = form.querySelector("small");
+            button.disabled = true;
+            sanaSelectedVoice = "female";
+            status.textContent = "در حال آماده‌سازی صدا…";
+            try {
+                await playSanaOnline(value);
+                status.textContent = "پخش تمام شد.";
+            } catch (error) {
+                try {
+                    const synth = window.speechSynthesis;
+                    const voice = synth?.getVoices().find(v => /^fa([-_]|$)/i.test(v.lang || ""));
+                    if (!voice) throw error;
+                    await new Promise((resolve,reject) => {
+                        const u = new SpeechSynthesisUtterance(value);
+                        u.lang = "fa-IR"; u.voice = voice;
+                        u.onstart = () => avatarSpeech(true);
+                        u.onend = resolve; u.onerror = reject;
+                        synth.cancel(); synth.speak(u);
+                    });
+                    status.textContent = "پخش صدای دستگاه تمام شد.";
+                } catch (_) { status.textContent = "پخش صدا ناموفق بود؛ سرویس صوتی یا صدای فارسی دستگاه در دسترس نیست."; }
+            } finally { avatarSpeech(false); button.disabled = false; }
+        });
+    }
+
     function setText(id, value) {
         const element = document.getElementById(id);
         if (element) element.textContent = value;
