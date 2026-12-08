@@ -118,10 +118,10 @@
 .home-page #sana-avatar-pair{height:auto;min-height:0;padding:12px 0 48px;gap:clamp(8px,2vw,24px);align-items:center;perspective:800px;filter:none;position:relative}
 .home-page #sana-avatar-pair img{width:calc(50% - 12px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:20px;border:1px solid #60ddeb66;box-shadow:0 18px 35px #0009,0 0 24px #40cce344;animation:none;transform:rotateY(-12deg)}
 .home-page #sana-avatar-pair img+img{border-color:#e8bc7066;box-shadow:0 18px 35px #0009,0 0 24px #e8bc7044;transform:rotateY(12deg)}
-#sana-avatar-pair canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;position:absolute;inset:0 0 auto;pointer-events:none}
+#sana-avatar-pair canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;position:absolute;inset:12px 0 auto;pointer-events:none}
 #sana-avatar-pair.depth-ready img{visibility:hidden}
 .home-page .sana-avatar-label{bottom:0;right:50%;transform:translateX(50%);text-align:center;white-space:nowrap}
-@media(max-width:760px){.home-page #sana-avatar-pair{max-width:100%;padding-bottom:52px}.home-page #sana-avatar-pair img{width:calc(50% - 5px);border-radius:12px}.home-page .sana-avatar-stage{min-height:0;padding-block:18px}}
+@media(max-width:760px){.home-page #sana-avatar-pair{max-width:100%;padding-bottom:52px}.home-page #sana-avatar-pair img{width:calc(50% - 5px);border-radius:12px}.home-page .sana-avatar-stage{min-height:0;padding-block:8px}.home-page #sana-avatar-pair{margin:0;padding-bottom:48px}}
 </style>
 </head>
 
@@ -1004,9 +1004,9 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.169.0/exam
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(37,2,.1,30);
- camera.position.z=7.9;
+ camera.position.z=4.65;
  const groups=images.map((img,i)=>{
- const g=new THREE.Group(); g.position.x=i===0?1.38:-1.38;scene.add(g);
+ const g=new THREE.Group(); g.position.x=i===0?1.32:-1.32;scene.add(g);
  const geo=new THREE.PlaneGeometry(2.48,2.48,48,48);
  const pos=geo.attributes.position;
  for(let n=0;n<pos.count;n++){const x=pos.getX(n)/1.24,y=pos.getY(n)/1.24;const head=Math.exp(-((x*x)*5+((y-.32)**2)*7));const body=Math.exp(-((x*x)*2.4+((y+.55)**2)*4));pos.setZ(n,.31*head+.2*body);}
