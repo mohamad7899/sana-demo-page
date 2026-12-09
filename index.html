@@ -1918,7 +1918,7 @@ if(!form||!input||!log||!mic||!status||!gallery)return;
 const API='https://sana-admin-panel.pages.dev/api/';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let history=[],lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,busy=false,voiceActive=false,rec=null,relistenTimer=null,mediaRequest=null,mediaSeq=0,disposed=false,nativeVoice=null;
-let currentVideo=null,sceneCount=0,pendingReply=null,failedQuestion='',failedForce=null;
+let currentVideo=null,sceneCount=0,pendingReply=null,failedQuestion='',failedForce=null,lastAnswerFallback=null;
 const setStatus=s=>{status.textContent=s;if(pendingReply)pendingReply.querySelector('p').textContent=s;};
 function ui(){
   send.disabled=busy;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
@@ -2227,13 +2227,13 @@ async function nativeSpeak(text,id){
 }
 async function speakAnswer(text,id,signal){
  for(const chunk of splitSpeech(text)){
-  if(id!==activeTurn||signal.aborted)return;
+  if(id!==activeTurn||signal.aborted)return false;
   setStatus('سانا در حال صحبت است…');
   let objectURL='';
   try{
    const res=await fetch(API+'speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk,voice:'female'}),signal});
    if(!res.ok)throw Error('speech unavailable');
-   const blob=await res.blob();if(id!==activeTurn||signal.aborted)return;if(!blob.size)throw Error('empty audio');
+   const blob=await res.blob();if(id!==activeTurn||signal.aborted)return false;if(!blob.size||!blob.type.startsWith('audio/'))throw Error('invalid audio');
    objectURL=URL.createObjectURL(blob);const current=new Audio(objectURL);audio=current;
    window.sanaAnimateAudio?.(current,chunk);
    await new Promise((resolve,reject)=>{
@@ -2244,10 +2244,11 @@ async function speakAnswer(text,id,signal){
    });
    if(audio===current)audio=null;
   }catch(e){
-   if(id!==activeTurn||signal.aborted)return;
-   try{if(!await nativeSpeak(chunk,id))throw Error('no Persian voice');}catch(_){setStatus('صدای فارسی در دسترس نیست؛ متن پاسخ نمایش داده شد. برای تلاش مجدد «پخش دوباره» را بزن.');return;}
+   if(id!==activeTurn||signal.aborted)return false;
+   try{if(!await nativeSpeak(chunk,id))throw Error('no Persian voice');}catch(_){if(id===activeTurn&&!signal.aborted)setStatus('صدای فارسی در دسترس نیست؛ برای تلاش مجدد «پخش دوباره» را بزن.');return false;}
   }finally{if(objectURL)URL.revokeObjectURL(objectURL);}
  }
+ return id===activeTurn&&!signal.aborted;
 }
 function fallbackPlan(q,force){
  const scene=!!currentVideo&&/همین (?:صحنه|فیلم)|این (?:صحنه|فیلم)|صحنه فعلی|تحلیلش|توضیحش|درباره.?اش|راجع بهش/i.test(q)&&!topics.some(t=>t[0].test(q));
@@ -2283,7 +2284,7 @@ async function ask(value,force){
  const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
  if(failedQuestion&&retryText.test(q)){q=failedQuestion;force=failedForce;}
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
- abortRecognition();busy=true;ui();input.value='';message('user',q);pendingReply=message('assistant','سانا در حال فکر کردن…');pendingReply.classList.add('sana-chat-pending');setStatus('سانا در حال فکر کردن…');
+ abortRecognition();busy=true;ui();input.value='';message('user',q);setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
  const timer=setTimeout(()=>controller.abort(),90000);
  try{
@@ -2316,8 +2317,10 @@ async function ask(value,force){
    if(!answer||controller.signal.aborted)throw Error('timeout');
    pendingReply?.remove();pendingReply=null;failedQuestion='';failedForce=null;
    history.push({role:'user',content:q},{role:'assistant',content:answer});history=history.slice(-6);
-   lastAnswer=answer;message('assistant',answer);await speakAnswer(answer,id,controller.signal);
-   if(id===activeTurn&&controller.signal.aborted)setStatus('پاسخ صوتی به موقع کامل نشد؛ پخش دوباره در دسترس است.');else if(id===activeTurn&&status.textContent.startsWith('سانا در حال صحبت'))setStatus('آماده سؤال بعدی.');
+   // Normally only the avatar speaks; retain text privately for replay and history.
+   lastAnswer=answer;lastAnswerFallback=null;const spoken=await speakAnswer(answer,id,controller.signal);
+   if(!spoken&&id===activeTurn&&!controller.signal.aborted)lastAnswerFallback=message('assistant',answer);
+   if(id===activeTurn&&controller.signal.aborted)setStatus('پاسخ صوتی به موقع کامل نشد؛ پخش دوباره در دسترس است.');else if(id===activeTurn&&spoken)setStatus('');
  }catch(e){
    if(id===activeTurn){
      const problem=controller.signal.aborted?'پاسخ به‌موقع نرسید.':'فعلاً سرور پاسخ نداد، حتی بعد از تلاش دوباره.';
@@ -2332,7 +2335,7 @@ async function ask(value,force){
 form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
 mic.addEventListener('click',()=>{if(voiceActive){endVoice();return;}if(!Recognition){setStatus('این مرورگر تشخیص گفتار ندارد؛ از سؤال تایپی استفاده کن.');return;}voiceActive=true;ui();if(!busy)listen();else setStatus('پس از پاسخ سانا، میکروفون فعال می‌شود.');});
 stop.addEventListener('click',()=>{endVoice(true);cancelTurn();});
-replay.addEventListener('click',async()=>{if(busy||!lastAnswer)return;abortRecognition();busy=true;ui();const id=++activeTurn;const c=new AbortController();request=c;try{await speakAnswer(lastAnswer,id,c.signal);if(id===activeTurn&&status.textContent.startsWith('سانا در حال صحبت'))setStatus('آماده سؤال بعدی.');}finally{if(id===activeTurn){busy=false;request=null;ui();laterListen();}}});
+replay.addEventListener('click',async()=>{if(busy||!lastAnswer)return;abortRecognition();busy=true;ui();const id=++activeTurn;const c=new AbortController();request=c;const timer=setTimeout(()=>c.abort(),90000);try{const spoken=await speakAnswer(lastAnswer,id,c.signal);if(id===activeTurn){if(spoken){lastAnswerFallback?.remove();lastAnswerFallback=null;setStatus('');}else if(!c.signal.aborted&&!lastAnswerFallback?.isConnected){lastAnswerFallback=message('assistant',lastAnswer);}else if(c.signal.aborted){setStatus('پخش صدا به موقع کامل نشد؛ دوباره امتحان کن.');}}}finally{clearTimeout(timer);if(id===activeTurn){busy=false;request=null;ui();laterListen();}}});
 for(const [id,type,phrase] of [['sana-chat-image','image','عکس'],['sana-chat-video','video','فیلم']]){
  $(id)?.addEventListener('click',()=>{const topic=input.value.trim()||lastTopic;if(!topic){setStatus('ابتدا موضوع را در کادر سؤال بنویس.');input.focus();return;}
   if(type==='video'){void ask(input.value.trim()||('فیلم '+topic+' را نشان بده و توضیح بده'),type);return;}const intent=mediaIntent(topic,type);if(intent?.query)lastTopic=intent.query;void loadMedia(intent);});
