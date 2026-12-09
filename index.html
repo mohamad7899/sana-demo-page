@@ -2138,7 +2138,7 @@ function waitForFrame(v,signal){
 }
 async function fetchAnswer(question,signal,withHistory=true){
  const data=await requestJSON('assistant',{question,history:withHistory?history.slice(-6):[]},signal,17000,2);
- const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');return answer;
+ const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');form.dataset.answerModel=typeof data.model==='string'?data.model:'';return answer;
 }
 async function explainVideo(selection,q,signal){
  if(!selection)return 'فیلم قابل پخش و مرتبط پیدا نکردم. درباره صحنه‌ای که ندیده‌ام حدس نمی‌زنم.';
@@ -2214,39 +2214,74 @@ function listen(){
  r.onend=()=>{if(rec===r){rec=null;laterListen();}};
  try{r.start();}catch(_){endVoice(true);setStatus('شروع میکروفون ناموفق بود؛ سؤال را تایپ کن.');}
 }
-async function nativeSpeak(text,id){
- const synth=window.speechSynthesis;if(!synth||typeof SpeechSynthesisUtterance!=='function')return false;
+async function nativeSpeak(text,id,signal){
+ const synth=window.speechSynthesis;if(!synth||typeof SpeechSynthesisUtterance!=='function'||signal.aborted)return false;
  const voice=synth.getVoices().find(v=>/^fa([-_]|$)/i.test(v.lang));if(!voice)return false;
  const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang='fa-IR';nativeVoice=u;
  window.sanaAnimateUtterance?.(u);
- await new Promise((resolve,reject)=>{
-   let timer;const done=error=>{clearTimeout(timer);u.onend=null;u.onerror=null;error?reject(error):resolve();};
-   u.onend=()=>done();u.onerror=()=>done(Error('speech failed'));timer=setTimeout(()=>{synth.cancel();done(Error('speech timeout'));},45000);
-   try{synth.speak(u);}catch(e){done(e);}
- });if(id===activeTurn)nativeVoice=null;return true;
+ try{
+  await new Promise((resolve,reject)=>{
+    let timer,settled=false;
+    const done=error=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',halt);u.onend=null;u.onerror=null;error?reject(error):resolve();};
+    const halt=()=>{done(Error('cancelled'));synth.cancel();};
+    u.onend=()=>done();u.onerror=()=>done(Error('speech failed'));
+    timer=setTimeout(()=>{done(Error('speech timeout'));synth.cancel();},Math.max(45000,Math.min(100000,text.length*220)));
+    signal.addEventListener('abort',halt,{once:true});
+    if(signal.aborted){halt();return;}
+    try{synth.speak(u);}catch(e){done(e);}
+  });
+  return id===activeTurn&&!signal.aborted;
+ }finally{if(nativeVoice===u)nativeVoice=null;}
+}
+async function speechBlob(chunk,signal){
+ const controller=new AbortController(),abort=()=>controller.abort();
+ signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
+ const timer=setTimeout(abort,25000);
+ try{
+  const res=await fetch(API+'speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk,voice:'female'}),signal:controller.signal});
+  if(!res.ok)throw Error('speech unavailable');
+  const blob=await res.blob();if(!blob.size||!blob.type.startsWith('audio/'))throw Error('invalid audio');
+  return blob;
+ }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
+}
+async function playSpeechBlob(blob,chunk,signal){
+ const objectURL=URL.createObjectURL(blob),current=new Audio(objectURL);
+ current.preload='auto';current.hidden=true;current.setAttribute('playsinline','');current.setAttribute('aria-hidden','true');
+ document.body.append(current);audio=current;
+ try{
+  window.sanaAnimateAudio?.(current,chunk);
+  await new Promise((resolve,reject)=>{
+   let watchdog,settled=false,lastPosition=0,lastProgress=Date.now();
+   const done=err=>{if(settled)return;settled=true;clearInterval(watchdog);current.removeEventListener('ended',ended);current.removeEventListener('pause',paused);current.removeEventListener('error',failed);current.removeEventListener('timeupdate',advanced);signal.removeEventListener('abort',halt);err?reject(err):resolve();};
+   const ended=()=>done(),failed=()=>done(Error('playback failed')),halt=()=>done(Error('cancelled'));
+   const paused=()=>current.ended?ended():failed();
+   const advanced=()=>{const position=current.currentTime;if(position>lastPosition+.05){lastPosition=position;lastProgress=Date.now();}};
+   current.addEventListener('ended',ended);current.addEventListener('pause',paused);current.addEventListener('error',failed);current.addEventListener('timeupdate',advanced);signal.addEventListener('abort',halt,{once:true});
+   watchdog=setInterval(()=>{advanced();if(current.ended){ended();return;}if(Date.now()-lastProgress>18000)done(Error('audio playback stalled'));},1000);
+   if(signal.aborted){halt();return;}
+   try{current.play().catch(failed);}catch(e){done(e);}
+  });
+ }finally{
+  if(audio===current)audio=null;
+  current.pause();current.remove();URL.revokeObjectURL(objectURL);
+ }
 }
 async function speakAnswer(text,id,signal){
- for(const chunk of splitSpeech(text)){
+ const chunks=splitSpeech(text);if(!chunks.length)return false;
+ for(const chunk of chunks){
   if(id!==activeTurn||signal.aborted)return false;
-  setStatus('سانا در حال صحبت است…');
-  let objectURL='';
+  setStatus('سانا در حال آماده کردن صدا…');
   try{
-   const res=await fetch(API+'speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk,voice:'female'}),signal});
-   if(!res.ok)throw Error('speech unavailable');
-   const blob=await res.blob();if(id!==activeTurn||signal.aborted)return false;if(!blob.size||!blob.type.startsWith('audio/'))throw Error('invalid audio');
-   objectURL=URL.createObjectURL(blob);const current=new Audio(objectURL);audio=current;
-   window.sanaAnimateAudio?.(current,chunk);
-   await new Promise((resolve,reject)=>{
-      const done=err=>{current.removeEventListener('ended',ended);current.removeEventListener('pause',ended);current.removeEventListener('error',failed);signal.removeEventListener('abort',halt);err?reject(err):resolve();};
-      const ended=()=>done(),failed=()=>done(Error('playback failed')),halt=()=>{current.pause();done();};
-      current.addEventListener('ended',ended);current.addEventListener('pause',ended);current.addEventListener('error',failed);signal.addEventListener('abort',halt,{once:true});
-      current.play().catch(failed);
-   });
-   if(audio===current)audio=null;
+   const blob=await speechBlob(chunk,signal);
+   if(id!==activeTurn||signal.aborted)return false;
+   setStatus('سانا در حال صحبت است…');
+   await playSpeechBlob(blob,chunk,signal);
   }catch(e){
    if(id!==activeTurn||signal.aborted)return false;
-   try{if(!await nativeSpeak(chunk,id))throw Error('no Persian voice');}catch(_){if(id===activeTurn&&!signal.aborted)setStatus('صدای فارسی در دسترس نیست؛ برای تلاش مجدد «پخش دوباره» را بزن.');return false;}
-  }finally{if(objectURL)URL.revokeObjectURL(objectURL);}
+   setStatus('سانا در حال صحبت است…');
+   try{if(!await nativeSpeak(chunk,id,signal))throw Error('no Persian voice');}
+   catch(_){if(id===activeTurn&&!signal.aborted)setStatus('صدای فارسی در دسترس نیست؛ برای تلاش مجدد «پخش دوباره» را بزن.');return false;}
+  }
  }
  return id===activeTurn&&!signal.aborted;
 }
@@ -2286,7 +2321,7 @@ async function ask(value,force){
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
  abortRecognition();busy=true;ui();input.value='';message('user',q);setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
- const timer=setTimeout(()=>controller.abort(),90000);
+ let timer=setTimeout(()=>controller.abort(),90000);
  try{
    setStatus('سانا در حال درک سؤال است…');
    let decision=await interpretQuestion(q,force,controller.signal);
@@ -2318,8 +2353,11 @@ async function ask(value,force){
    pendingReply?.remove();pendingReply=null;failedQuestion='';failedForce=null;
    history.push({role:'user',content:q},{role:'assistant',content:answer});history=history.slice(-6);
    // Normally only the avatar speaks; retain text privately for replay and history.
-   lastAnswer=answer;lastAnswerFallback=null;const spoken=await speakAnswer(answer,id,controller.signal);
-   if(!spoken&&id===activeTurn&&!controller.signal.aborted)lastAnswerFallback=message('assistant',answer);
+   lastAnswer=answer;lastAnswerFallback=null;
+   // A response already received must not lose its playback time to the AI/media deadline.
+   clearTimeout(timer);timer=setTimeout(()=>controller.abort(),180000);
+   const spoken=await speakAnswer(answer,id,controller.signal);
+   if(!spoken&&id===activeTurn)lastAnswerFallback=message('assistant',answer);
    if(id===activeTurn&&controller.signal.aborted)setStatus('پاسخ صوتی به موقع کامل نشد؛ پخش دوباره در دسترس است.');else if(id===activeTurn&&spoken)setStatus('');
  }catch(e){
    if(id===activeTurn){
@@ -2335,7 +2373,7 @@ async function ask(value,force){
 form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
 mic.addEventListener('click',()=>{if(voiceActive){endVoice();return;}if(!Recognition){setStatus('این مرورگر تشخیص گفتار ندارد؛ از سؤال تایپی استفاده کن.');return;}voiceActive=true;ui();if(!busy)listen();else setStatus('پس از پاسخ سانا، میکروفون فعال می‌شود.');});
 stop.addEventListener('click',()=>{endVoice(true);cancelTurn();});
-replay.addEventListener('click',async()=>{if(busy||!lastAnswer)return;abortRecognition();busy=true;ui();const id=++activeTurn;const c=new AbortController();request=c;const timer=setTimeout(()=>c.abort(),90000);try{const spoken=await speakAnswer(lastAnswer,id,c.signal);if(id===activeTurn){if(spoken){lastAnswerFallback?.remove();lastAnswerFallback=null;setStatus('');}else if(!c.signal.aborted&&!lastAnswerFallback?.isConnected){lastAnswerFallback=message('assistant',lastAnswer);}else if(c.signal.aborted){setStatus('پخش صدا به موقع کامل نشد؛ دوباره امتحان کن.');}}}finally{clearTimeout(timer);if(id===activeTurn){busy=false;request=null;ui();laterListen();}}});
+replay.addEventListener('click',async()=>{if(busy||!lastAnswer)return;abortRecognition();busy=true;ui();const id=++activeTurn;const c=new AbortController();request=c;const timer=setTimeout(()=>c.abort(),180000);try{const spoken=await speakAnswer(lastAnswer,id,c.signal);if(id===activeTurn){if(spoken){lastAnswerFallback?.remove();lastAnswerFallback=null;setStatus('');}else {if(!lastAnswerFallback?.isConnected)lastAnswerFallback=message('assistant',lastAnswer);if(c.signal.aborted)setStatus('پخش صدا به موقع کامل نشد؛ دوباره امتحان کن.');}}}finally{clearTimeout(timer);if(id===activeTurn){busy=false;request=null;ui();laterListen();}}});
 for(const [id,type,phrase] of [['sana-chat-image','image','عکس'],['sana-chat-video','video','فیلم']]){
  $(id)?.addEventListener('click',()=>{const topic=input.value.trim()||lastTopic;if(!topic){setStatus('ابتدا موضوع را در کادر سؤال بنویس.');input.focus();return;}
   if(type==='video'){void ask(input.value.trim()||('فیلم '+topic+' را نشان بده و توضیح بده'),type);return;}const intent=mediaIntent(topic,type);if(intent?.query)lastTopic=intent.query;void loadMedia(intent);});
