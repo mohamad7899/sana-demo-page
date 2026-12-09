@@ -54,7 +54,12 @@
         @media(prefers-reduced-motion:reduce){.sd-speedtest-button,.sd-speedtest-progress span{transition:none}}
     
 #preview-card .sana-video-area,#preview-card .sana-video-options{grid-column:1/-1;min-width:0}
-#preview-card .sana-video-primary iframe,#preview-card .sana-video-primary video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#080c12}
+#preview-card .sana-video-primary iframe,#preview-card .sana-video-primary video{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#080c12}
+#preview-card .sana-video-slot{min-width:0;position:relative;background:#111b24}
+#preview-card .sana-video-slot img{object-fit:contain;aspect-ratio:16/9;min-height:200px}
+#preview-card .sana-video-placeholder{display:grid;place-items:center;min-height:130px;padding:16px;text-align:center;color:#b8dee3;font-size:13px}
+#preview-card .sana-video-actions{display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 8px}
+#preview-card .sana-video-actions button{flex:1;min-height:40px}
 #preview-card .sana-video-note,#preview-card .sana-scene-label{font-size:12px;line-height:1.7;color:#b8dee3;padding:8px;margin:0}
 #preview-card .sana-video-options{display:flex;gap:6px;flex-wrap:wrap}
 #preview-card .sana-video-options button,#preview-card .sana-scene-button{background:#13262d;border:1px solid #3d6670;border-radius:10px;color:#bbf2f5;font-size:12px;padding:9px 10px;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
@@ -282,7 +287,7 @@
  </form>
  <p id="sana-voice-status" class="status" role="status"></p>
  <details class="sana-privacy-disclosure"><summary aria-label="حریم خصوصی"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></summary>
- <p class="sana-chat-privacy">سؤال و تاریخچه کوتاه مکالمه برای درک هدف سؤال و پاسخ به سرویس هوشمند سانا ارسال می‌شود. در حالت صوتی مرورگر ممکن است از سرویس تشخیص گفتار خودش استفاده کند. برای جست‌وجوی رسانه فقط موضوع کوتاه به منبع رسانه ارسال می‌شود (Wikimedia، Dailymotion یا منابع رسمی YouTube). برای تحلیل صحنه فقط یک فریم کوچک از فیلم عمومی قابل‌دسترسی به سرویس سانا ارسال می‌شود. میکروفون یا دوربین برای این تحلیل استفاده نمی‌شود؛ اطلاعات شخصی وارد نکن.</p>
+ <p class="sana-chat-privacy">سؤال و تاریخچه کوتاه مکالمه برای درک هدف سؤال و پاسخ به سرویس هوشمند سانا ارسال می‌شود. در حالت صوتی مرورگر ممکن است از سرویس تشخیص گفتار خودش استفاده کند. برای جست‌وجوی رسانه فقط موضوع کوتاه به منبع رسانه ارسال می‌شود (Wikimedia، Dailymotion یا منابع رسمی YouTube). برای تحلیل صحنه حداکثر دو فریم کوچک از فیلم عمومی قابل‌دسترسی به سرویس سانا ارسال می‌شود. میکروفون یا دوربین برای این تحلیل استفاده نمی‌شود؛ اطلاعات شخصی وارد نکن.</p>
  </details>
 </section>
 <details class="sana-reader-details" hidden><summary>خواندن متن و تست حرکت آواتار (اختیاری)</summary>
@@ -2014,19 +2019,49 @@ async function requestJSON(path,payload,signal,timeout=16000,attempts=2){
  throw lastError||Error('service unavailable');
 }
 
+let youtubeAPI=null,dmAPI=null;
+function getYouTubeAPI(){
+ if(window.YT?.Player)return Promise.resolve(window.YT);
+ if(youtubeAPI)return youtubeAPI;
+ youtubeAPI=new Promise((resolve,reject)=>{
+  let timer,poll,script=document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+  const finish=(err)=>{clearTimeout(timer);clearInterval(poll);if(err)reject(err);else resolve(window.YT);};
+  if(!script){script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;document.head.append(script);}
+  poll=setInterval(()=>{if(window.YT?.Player)finish();},150);timer=setTimeout(()=>finish(Error('YouTube API not available')),8000);
+ }).catch(e=>{youtubeAPI=null;throw e;});
+ return youtubeAPI;
+}
+function getDailymotionAPI(playerID){
+ if(!/^[a-zA-Z0-9_-]{3,30}$/.test(playerID))return Promise.reject(Error('Invalid player'));
+ if(window.dailymotion?.createPlayer)return Promise.resolve(window.dailymotion);
+ if(dmAPI)return dmAPI;
+ dmAPI=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://geo.dailymotion.com/libs/player/'+playerID+'.js';script.async=true;
+  let settled=false;const timer=setTimeout(()=>finish(Error('Dailymotion SDK timeout')),6500);
+  const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve(window.dailymotion);};
+  script.onload=()=>{if(window.dailymotion?.createPlayer)finish();else finish(Error('Dailymotion SDK unavailable'));};script.onerror=()=>finish(Error('Dailymotion SDK unavailable'));
+  document.body.append(script);
+ }).catch(e=>{dmAPI=null;throw e;});
+ return dmAPI;
+}
+function disposeVideo(){
+ const old=currentVideo;currentVideo=null;
+ if(old)old.cleanup?.();
+ sceneCount=0;
+}
 async function loadMedia(intent){
  if(!intent)return null;
- const id=++mediaSeq;mediaRequest?.abort();mediaRequest=null;currentVideo?.video?.pause();currentVideo=null;sceneCount=0;
+ const id=++mediaSeq;mediaRequest?.abort();mediaRequest=null;disposeVideo();
  gallery.hidden=false;mediaItems.replaceChildren();
  mediaTitle.textContent=intent.type==='video'?'فیلم‌های مرتبط':'تصاویر مرتبط';
  if(!intent.query){mediaStatus.textContent='موضوع عمومی عکس یا فیلم را مشخص کن.';return null;}
  mediaStatus.textContent='در حال جست‌وجوی آنلاین…';
- const c=new AbortController();mediaRequest=c;const deadline=setTimeout(()=>c.abort(),38000);
+ const c=new AbortController();mediaRequest=c;const deadline=setTimeout(()=>c.abort(),45000);
  try{
   const data=await requestJSON('avatar-media',intent,c.signal,18000,2);if(id!==mediaSeq||disposed)return;
   let count=0;
   const candidates=[];
-  for(const item of (Array.isArray(data.items)?data.items:[]).slice(0,4)){
+  for(const item of (Array.isArray(data.items)?data.items:[]).slice(0,7)){
     if(item.type!==intent.type)continue;
     let source='',url='',embed='';
     if(item.mode==='embed'){
@@ -2051,7 +2086,7 @@ async function loadMedia(intent){
         if(/^(?:هدف|goal\b)|(?:ronaldo|messi).{0,35}(?:goal|scores)|(?:كريستيانو|رونالدو|ميسي).{0,35}(?:هدف|يسجل)/i.test(title))return 2;
         return 0;
       };
-      candidates.sort((a,b)=>rank(b)-rank(a)||((Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)));
+      candidates.sort((a,b)=>rank(b)-rank(a)||Number(!!a.embed)-Number(!!b.embed)||((Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)));
     }
     if(!candidates.length){
       mediaStatus.textContent=intent.recent?'ویدیوی جدید و قابل پخش تأیید نشد؛ فیلم قدیمی به جای جدید نمایش نمی‌دهم.':'ویدیوی قابل پخش پیدا نشد.';
@@ -2059,53 +2094,153 @@ async function loadMedia(intent){
     }
     const controls=document.createElement('div');controls.className='sana-video-options';
     const playerArea=document.createElement('div');playerArea.className='sana-video-area';
-    const renderVideo=item=>{
-      currentVideo?.video?.pause();playerArea.replaceChildren();currentVideo=null;sceneCount=0;
+    let renderSeq=0;
+    const buttons=[];
+    const renderVideo=(item,index)=>{
+      disposeVideo();playerArea.replaceChildren();const token=++renderSeq;
       const card=document.createElement('figure');card.className='sana-media-card sana-video-primary';
+      const slot=document.createElement('div');slot.className='sana-video-slot';card.append(slot);
       const title=String(item.title||'فیلم').slice(0,160);
-      let v=null;
-      const note=document.createElement('p');note.className='sana-video-note';note.setAttribute('role','status');
+      const note=document.createElement('p');note.className='sana-video-note';note.setAttribute('role','status');card.append(note);
+      const actions=document.createElement('div');actions.className='sana-video-actions';
+      const play=document.createElement('button');play.type='button';play.className='sana-scene-button';play.textContent='▶ شروع پخش';actions.append(play);card.append(actions);
       const sceneLabel=document.createElement('small');sceneLabel.className='sana-scene-label';
+      const cap=document.createElement('figcaption');const titleEl=document.createElement('strong');titleEl.textContent=title;cap.append(titleEl);
+      const credit=document.createElement('small');const date=item.publishedAt?new Date(item.publishedAt):null;
+      credit.textContent=[item.artist,item.license,item.provider,date&&!isNaN(+date)?'تاریخ انتشار: '+date.toLocaleDateString('fa-IR'):null].filter(Boolean).join(' · ').slice(0,350);
+      cap.append(credit,sceneLabel,externalLink(item.source,'باز کردن فیلم در منبع ↗'));
+      const explain=document.createElement('button');explain.type='button';explain.className='sana-scene-button';explain.textContent='🎙️ درباره همین فیلم نظر بده و تحلیل کن';
+      explain.addEventListener('click',()=>void ask('درباره همین فیلم و صحنه نظر بده و تحلیل کن.'));
+      cap.append(explain);card.append(cap);playerArea.append(card);
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      let v=null,iframe=null,yt=null,dm=null,timer=null,settled=false,cleaned=false,corsRetried=false,readyResolve;
+      const ready=new Promise(resolve=>{readyResolve=resolve;});
+      const selection={item,video:null,sceneLabel,ready,status:'loading',cleanup:null};
+      currentVideo=selection;
+      const active=()=>!cleaned&&!disposed&&currentVideo===selection&&token===renderSeq&&id===mediaSeq;
+      const settle=(status)=>{if(settled)return;settled=true;clearTimeout(timer);readyResolve(status);};
+      const showPoster=()=>{
+        slot.replaceChildren();
+        const poster=trustedURL(item.poster,item.provider==='YouTube'?'i.ytimg.com':'upload.wikimedia.org');
+        if(poster){const img=document.createElement('img');img.src=poster;img.alt='تصویر معرفی فیلم: '+title;img.addEventListener('error',()=>{img.remove();},{once:true});slot.append(img);}
+        const placeholder=document.createElement('div');placeholder.className='sana-video-placeholder';placeholder.textContent='این منبع اجازه پخش داخل سایت را نداد یا فیلم قابل بارگذاری نیست.';slot.append(placeholder);
+      };
+      const update=(state,label)=>{
+        if(!active())return;
+        selection.status=state;card.dataset.playback=state;note.textContent=label;
+        if(state==='playing'){
+          play.textContent='⏸ مکث فیلم';mediaStatus.textContent='فیلم در حال پخش است؛ هم‌زمان با سانا گفت‌وگو کن.';settle(state);
+        }else if(state==='blocked'){
+          play.textContent='▶ شروع پخش';mediaStatus.textContent='مرورگر پخش خودکار را محدود کرده است.';settle(state);
+        }else if(state==='failed'){
+          play.textContent='↻ تلاش دوباره برای پخش';settle(state);
+        }else if(state==='unverified'){play.textContent='▶ شروع پخش';settle(state);}
+        else if(state==='paused'||state==='ended'){play.textContent='▶ شروع پخش';}
+      };
+      const failed=reason=>{
+        if(!active())return;update('failed',reason);
+        // Only replace the player if failure was actually reported, never cover working controls.
+        if(yt){try{yt.destroy();}catch(_){}yt=null;}if(dm){try{dm.destroy();}catch(_){}dm=null;}if(v){v.pause();selection.video=null;v=null;}iframe=null;showPoster();
+      };
+      selection.cleanup=()=>{
+        if(cleaned)return;cleaned=true;settle('cancelled');
+        if(yt)try{yt.destroy();}catch(_){}if(dm)try{dm.destroy();}catch(_){}if(v){try{v.pause();v.removeAttribute('src');v.load();}catch(_){}}
+        slot.replaceChildren();
+      };
+      play.addEventListener('click',()=>{
+        if(!active())return;
+        if(selection.status==='failed'){
+          renderVideo(item,index);return;
+        }
+        if(v){if(!v.paused&&!v.ended){v.pause();return;}v.play().catch(()=>update('blocked','برای آغاز فیلم از دکمه پخش خود فیلم استفاده کن.'));return;}
+        if(yt){try{if(selection.status==='playing'){yt.pauseVideo();}else{yt.mute();yt.playVideo();}}catch(_){update('unverified','برای شروع از کنترل‌های خود پخش‌کننده استفاده کن.');}return;}
+        if(dm){try{const r=selection.status==='playing'?dm.pause():dm.play();Promise.resolve(r).catch(()=>update('blocked','برای شروع از کنترل‌های خود فیلم استفاده کن.'));}catch(_){}return;}
+        if(iframe){const p=new URL(iframe.src);if(item.provider==='YouTube'){p.searchParams.set('autoplay','1');p.searchParams.set('mute','1');}iframe.src=p.href;update('unverified','اگر پخش خودکار ممکن نبود، دکمه پخش روی فیلم را بزن.');}
+      });
+      timer=setTimeout(()=>{if(active()&&!settled)update('unverified','شروع پخش تأیید نشد؛ دکمه پخش یا فیلم جایگزین را امتحان کن.');},10000);
       if(item.embed){
         const player=new URL(item.embed);
-        if(item.provider==='YouTube'){player.searchParams.set('autoplay','1');player.searchParams.set('mute','1');player.searchParams.set('playsinline','1');}
-        else {player.searchParams.set('autoplay','true');player.searchParams.set('mute','true');}
-        const iframe=document.createElement('iframe');iframe.src=player.href;iframe.title=title;
-        iframe.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';card.append(iframe);
-        note.textContent='پخش داخل سایت از '+item.provider+'؛ اگر خودکار شروع نشد، دکمه پخشِ فیلم را بزن.';
-        sceneLabel.textContent='دسترسی به تصویر داخلی این پخش‌کننده وجود ندارد؛ توضیح سانا فقط بر اساس اطلاعات منبع است.';
+        if(item.provider==='YouTube'){
+          player.searchParams.set('autoplay','1');player.searchParams.set('mute','1');player.searchParams.set('playsinline','1');
+          player.searchParams.set('enablejsapi','1');player.searchParams.set('origin',window.location.origin);
+        }else{player.searchParams.set('mute','true');}
+        iframe=document.createElement('iframe');iframe.src=player.href;iframe.title=title;
+        iframe.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';slot.append(iframe);
+        iframe.addEventListener('error',()=>failed('بارگذاری پخش‌کننده ناموفق بود؛ منبع جایگزین بررسی می‌شود.'));
+        note.textContent='در حال راه‌اندازی پخش‌کننده رسمی '+item.provider+'…';
+        sceneLabel.textContent='تصویر داخل پخش‌کننده خارجی برای تحلیل مستقیم در دسترس نیست؛ سانا می‌تواند بر اساس منبع نظر بدهد.';
+        if(item.provider==='YouTube'){
+          getYouTubeAPI().then(YT=>{
+            if(!active()||!iframe)return;
+            yt=new YT.Player(iframe,{events:{
+              onReady:e=>{if(active())try{e.target.mute();e.target.playVideo();}catch(_){}},
+              onStateChange:e=>{if(!active())return;if(e.data===1)update('playing','در حال پخش؛ سانا هم‌زمان توضیح می‌دهد.');else if(e.data===2&&selection.status==='playing')update('paused','فیلم متوقف شده است.');else if(e.data===0)update('ended','پخش فیلم تمام شد.');},
+              onAutoplayBlocked:()=>update('blocked','پخش خودکار توسط مرورگر محدود شد؛ دکمه شروع پخش را بزن.'),
+              onError:e=>failed([101,150].includes(e.data)?'صاحب فیلم، پخش در سایت‌های دیگر را مجاز نکرده است.':e.data===153?'پخش‌کننده نتوانست هویت سایت را تأیید کند.':'این فیلم در پخش‌کننده رسمی باز نشد.')
+            }});
+          }).catch(()=>{if(active()&&selection.status==='loading')update('unverified','امکان بررسی خودکار این پخش‌کننده نیست؛ از دکمه شروع پخش یا گزینه بعدی استفاده کن.');});
+        }else if(item.provider==='Dailymotion'){
+          const playerID=player.pathname.match(/^\/player\/([a-zA-Z0-9_-]+)\.html$/)?.[1];
+          if(playerID)getDailymotionAPI(playerID).then(api=>{
+            if(!active())return;
+            const container=document.createElement('div');container.id='sana-dm-'+id+'-'+token;slot.replaceChildren(container);iframe=null;
+            return api.createPlayer(container.id,{video:item.id,player:playerID,params:{mute:true}}).then(p=>{
+              if(!active()){try{p.destroy();}catch(_){}return;}
+              dm=p;const ev=api.events||{};
+              if(ev.VIDEO_PLAYING)p.on(ev.VIDEO_PLAYING,()=>update('playing','در حال پخش؛ سانا هم‌زمان توضیح می‌دهد.'));
+              if(ev.VIDEO_PAUSE)p.on(ev.VIDEO_PAUSE,()=>{if(selection.status==='playing')update('paused','فیلم متوقف شده است.');});
+              if(ev.VIDEO_END)p.on(ev.VIDEO_END,()=>update('ended','پخش فیلم تمام شد.'));
+              if(ev.PLAYER_ERROR)p.on(ev.PLAYER_ERROR,()=>failed('این پخش‌کننده فیلم را باز نکرد؛ منبع جایگزین بررسی می‌شود.'));
+              Promise.resolve(p.play()).catch(()=>update('blocked','مرورگر شروع خودکار را محدود کرده؛ دکمه پخش را بزن.'));
+            });
+          }).catch(()=>{
+            if(!active())return;
+            if(!iframe){iframe=document.createElement('iframe');iframe.src=player.href;iframe.title=title;iframe.allow='autoplay; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';slot.replaceChildren(iframe);}
+            update('unverified','پخش‌کننده رسمی آماده است؛ شروع خودکار هنوز تأیید نشده.');
+          });
+        }
       }else{
-        v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.muted=true;v.autoplay=true;
+        v=document.createElement('video');selection.video=v;
+        v.controls=true;v.playsInline=true;v.preload='auto';v.muted=true;v.defaultMuted=true;v.autoplay=true;
+        v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
         v.crossOrigin='anonymous';const poster=trustedURL(item.poster,'upload.wikimedia.org');if(poster)v.poster=poster;
-        v.setAttribute('aria-label',title);card.append(v);
-        note.textContent='در حال آماده کردن فیلم برای پخش و بررسی فریم…';
-        sceneLabel.textContent='در صورت دسترسی به فریم، سانا همان لحظه را تحلیل می‌کند.';
-        let retried=false;
-        v.addEventListener('playing',()=>{note.textContent='در حال پخش؛ می‌توانی در همین مکالمه سؤال بپرسی.';});
+        v.setAttribute('aria-label',title);slot.append(v);
+        note.textContent='در حال آماده کردن فیلم مستقیم برای پخش…';
+        sceneLabel.textContent='سانا در صورت دسترسی به تصویر، فریم واقعی را بررسی و تحلیل می‌کند.';
+        const attempt=()=>{if(!active()||!v)return;v.play().catch(e=>{if(!active())return;if(e?.name==='NotAllowedError')update('blocked','مرورگر پخش خودکار را محدود کرد؛ دکمه شروع پخش را بزن.');});};
+        v.addEventListener('playing',()=>update('playing','در حال پخش مستقیم؛ سانا می‌تواند تصویر فیلم را تحلیل کند.'));
+        v.addEventListener('pause',()=>{if(active()&&selection.status==='playing'&&!v?.ended)update('paused','فیلم متوقف شده است.');});
+        v.addEventListener('ended',()=>update('ended','پخش فیلم تمام شد.'));
         v.addEventListener('error',()=>{
-          if(!retried){retried=true;v.removeAttribute('crossorigin');v.src=item.url;v.load();v.play().catch(()=>{note.textContent='برای پخش، دکمه شروع فیلم را بزن.';});sceneLabel.textContent='دسترسی به فریم محدود است؛ توضیح بر اساس اطلاعات منبع خواهد بود.';}
-          else{note.textContent='پخش مستقیم در این مرورگر ممکن نیست؛ لینک منبع را باز کن.';}
+          if(!active()||!v)return;
+          if(!corsRetried){corsRetried=true;v.removeAttribute('crossorigin');v.src=item.url;v.load();sceneLabel.textContent='پخش مستقیم در حالت سازگاری؛ دسترسی به تصویر ممکن است محدود باشد.';attempt();}
+          else failed('این فایل مستقیم در مرورگر قابل پخش نیست؛ منبع جایگزین بررسی می‌شود.');
         });
-        v.src=item.url;
-        v.play().catch(()=>{note.textContent='مرورگر پخش خودکار را محدود کرده؛ دکمه پخش را بزن.';});
+        v.src=item.url;attempt();
       }
-      card.append(note);
-      const cap=document.createElement('figcaption');const titleEl=document.createElement('strong');titleEl.textContent=title;cap.append(titleEl);
-      const credit=document.createElement('small');
-      const date=item.publishedAt?new Date(item.publishedAt):null;
-      credit.textContent=[item.artist,item.license,item.provider,date&&!isNaN(+date)?'تاریخ انتشار: '+date.toLocaleDateString('fa-IR'):null].filter(Boolean).join(' · ').slice(0,350);
-      cap.append(credit,sceneLabel);
-      cap.append(externalLink(item.source,'باز کردن فیلم در منبع ↗'));
-      const explain=document.createElement('button');explain.type='button';explain.className='sana-scene-button';explain.textContent='🎙️ درباره این صحنه توضیح بده';
-      explain.addEventListener('click',()=>void ask('درباره همین صحنه توضیح بده.'));
-      cap.append(explain);card.append(cap);playerArea.append(card);
-      currentVideo={item,video:v,sceneLabel};return currentVideo;
+      return selection;
     };
     mediaItems.append(playerArea);
-    candidates.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.textContent='فیلم '+(i+1)+' · '+String(item.title).slice(0,55);b.setAttribute('aria-pressed',String(i===0));b.addEventListener('click',()=>{if(busy)return;controls.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderVideo(item);});controls.append(b);});
+    candidates.forEach((item,i)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=(item.embed?'▶ ':'▣ ')+String(item.title).slice(0,65)+' · '+(item.provider||'منبع عمومی');b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>{if(busy)return;renderVideo(item,i);void ask('درباره همین فیلم نظر بده و تحلیل کن.');});buttons.push(b);controls.append(b);
+    });
     if(candidates.length>1)mediaItems.append(controls);
-    const chosen=renderVideo(candidates[0]);
-    mediaStatus.textContent=intent.recent?'جدیدترین انتشار پیدا شده؛ زمان انتشار، لزوماً زمان رخداد نیست.':'فیلم داخل سایت آماده است؛ مکالمه ادامه دارد.';
+    // Try a small number of independent candidates rather than leave a black iframe.
+    let chosen=null;
+    for(let index=0;index<Math.min(3,candidates.length);index++){
+      if(id!==mediaSeq||disposed)return null;
+      mediaStatus.textContent=index?'پخش منبع قبلی تأیید نشد؛ در حال امتحان فیلم بعدی…':'فیلم مرتبط پیدا شد؛ در حال شروع پخش…';
+      chosen=renderVideo(candidates[index],index);
+      const state=await chosen.ready;
+      if(id!==mediaSeq||disposed||state==='cancelled')return null;
+      if(state==='playing')break;
+      // A manual gesture may be sufficient; don't endlessly replace a player blocked by autoplay.
+      if(state==='blocked'&&!candidates[index+1]?.url)break;
+      // Keep a Dailymotion player visible when its iframe cannot report playback state.
+      if(state==='unverified'&&candidates[index].provider==='Dailymotion'&&!candidates[index+1]?.url)break;
+    }
+    if(chosen&&chosen.status!=='playing')mediaStatus.textContent=chosen.status==='failed'?'پخش منبع داخل سایت ناموفق بود؛ سانا با اطلاعات منبع توضیح می‌دهد.':'پخش خودکار تأیید نشده؛ دکمه پخش در دسترس است و سانا توضیح می‌دهد.';
     return chosen;
   }
   for(const item of candidates){
@@ -2125,6 +2260,15 @@ async function loadMedia(intent){
   return null;
  }finally{clearTimeout(deadline);if(id===mediaSeq)mediaRequest=null;}
 }
+function waitForNextFrame(v,signal,first){
+ return new Promise(resolve=>{
+  if(!v||signal.aborted||v.paused||v.ended){resolve(false);return;}
+  let timer;const finish=ok=>{clearTimeout(timer);v.removeEventListener('timeupdate',check);signal.removeEventListener('abort',stop);resolve(ok);};
+  const check=()=>{if(v.readyState>=2&&v.currentTime>=first+.7)finish(true);};
+  const stop=()=>finish(false);v.addEventListener('timeupdate',check);
+  signal.addEventListener('abort',stop,{once:true});timer=setTimeout(()=>finish(v.readyState>=2&&v.currentTime>first+.3),2000);check();
+ });
+}
 function waitForFrame(v,signal){
  return new Promise(resolve=>{
   if(!v||signal.aborted){resolve(false);return;}
@@ -2141,43 +2285,48 @@ async function fetchAnswer(question,signal,withHistory=true){
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');form.dataset.answerModel=typeof data.model==='string'?data.model:'';return answer;
 }
 async function explainVideo(selection,q,signal){
- if(!selection)return 'فیلم قابل پخش و مرتبط پیدا نکردم. درباره صحنه‌ای که ندیده‌ام حدس نمی‌زنم.';
+ if(!selection){
+  const context='فیلم مرتبطِ تأییدشده پیدا نشد. درباره درخواست کاربر بدون ادعای مشاهده فیلم، نظر یا توضیح عمومی مفید بده. اگر موضوع به اتفاق اخیر مربوط است، نتیجه و جزئیات آن را حدس نزن. درخواست: '+q.slice(0,350);
+  try{return 'فیلم مرتبط قابل پخش پیدا نکردم، ولی '+await fetchAnswer(context,signal,false);}
+  catch{return 'فیلم مرتبط پیدا نکردم. اگر موضوع یا منبع دیگری پیشنهاد بدهی، دوباره تلاش می‌کنم؛ درباره صحنه‌ای که ندیدم حدس نمی‌زنم.';}
+ }
  const {item,video,sceneLabel}=selection;
  if(video&&sceneCount<3&&!signal.aborted){
   setStatus('سانا در حال بررسی تصویر فیلم…');
   try{
    if(await waitForFrame(video,signal)&&!signal.aborted&&selection===currentVideo){
-    const canvas=document.createElement('canvas');const scale=Math.min(1,480/Math.max(video.videoWidth,video.videoHeight));
-    canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
-    const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    const frame=canvas.toDataURL('image/jpeg',0.62),seconds=video.currentTime;
-    if(frame.length<=150000){
+    const capture=()=>{
+     const canvas=document.createElement('canvas');const scale=Math.min(1,360/Math.max(video.videoWidth,video.videoHeight));
+     canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+     const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
+     ctx.drawImage(video,0,0,canvas.width,canvas.height);
+     let frame=canvas.toDataURL('image/jpeg',0.55);if(frame.length>85000)frame=canvas.toDataURL('image/jpeg',0.36);
+     return frame.length<=85000?{frame,seconds:video.currentTime}:null;
+    };
+    const first=capture(),frames=first?[first]:[];
+    if(first&&await waitForNextFrame(video,signal,first.seconds)&&selection===currentVideo&&!signal.aborted){
+     const second=capture();if(second&&second.seconds>first.seconds&&second.seconds-first.seconds<=5)frames.push(second);
+    }
+    if(frames.length&&selection===currentVideo&&!signal.aborted){
      sceneCount++;
-     const result=await fetch(API+'avatar-scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frame,seconds,source:item.source,title:item.title,question:q.slice(0,250)}),signal});
-     if(result.ok){const info=await result.json();if(typeof info.answer==='string'&&info.answer.trim()){
-      sceneLabel.textContent='تحلیل واقعی یک فریم در ثانیه '+seconds.toFixed(1)+' (نه کل فیلم)';
-      return 'در ثانیه '+Math.floor(seconds)+' فیلم: '+info.answer.trim();
-     }}
+     const info=await requestJSON('avatar-scene',{frames,source:item.source,title:item.title,question:q.slice(0,250)},signal,20000,1);
+     if(typeof info.answer==='string'&&info.answer.trim()){
+      const n=info.frameCount===2?2:1;
+      const times=(info.timestamps||[frames[0].seconds]).slice(0,n).map(x=>Number(x).toFixed(1)).join(' و ');
+      sceneLabel.textContent='تحلیل واقعی '+n+' فریم در ثانیه '+times+' (نه کل فیلم)';
+      return info.answer.trim();
+     }
     }
    }
   }catch(e){}
  }
  if(signal.aborted)return '';
  sceneLabel.textContent='توضیح بر پایه عنوان و توضیحات منبع؛ نه مشاهده صحنه.';
- const title=String(item.title||'فیلم').slice(0,120);
- const info=String(item.description||'').slice(0,210).replace(/[\r\n]/g,' ');
- if(/ronaldo|رونالدو|كريستيانو|کریستیانو/i.test(title)&&/goal|هدف|گل/i.test(title)){
-   const hasNassr=/النصر|al[\s-]?nassr/i.test(title),hasQad=/القادسي[ةه]|al[\s-]?qadsi(?:ah|ya)/i.test(title);
-   const score=title.match(/(?:^|\D)(\d{1,2})\s*[-–:]\s*(\d{1,2})(?:\D|$)/);
-   const who=hasNassr?'برای النصر':'';
-   const how=hasQad?' مقابل القادسیه':'';
-   const scoreText=score?' در عنوان رسمی ویدیو نتیجه '+score[1]+' به '+score[2]+' درج شده است؛ لزوماً نتیجه نهایی مسابقه نیست.':'';
-   return 'طبق عنوان رسمی این فیلم، رونالدو '+who+how+' گل زده است.'+scoreText+' خود تصویر یوتیوب برای تحلیل در دسترس من نیست؛ درباره نوع ضربه یا حرکت بازیکن حدس نمی‌زنم.';
- }
- const context='به فارسی مختصر فقط اطلاعات این منبع ویدیو را توضیح بده. خود صحنه را ندیده‌ای؛ درباره حرکت، نتیجه بازی یا کیفیت گل حدس نزن. عنوان: '+title+'؛ توضیح: '+info+'؛ پرسش: '+q.slice(0,140);
- try{return 'بر اساس اطلاعات منبع، نه مشاهده صحنه: '+await fetchAnswer(context.slice(0,690),signal,false);}
- catch{return 'فیلم مرتبط را از '+(item.provider||'منبع عمومی')+' پیدا کردم. عنوان آن '+title+' است. نمی‌توانم تصویر این صحنه را بررسی کنم، پس درباره جزئیات آن حدس نمی‌زنم.';}
+ const title=String(item.title||'فیلم').slice(0,160);
+ const info=String(item.description||'').slice(0,250).replace(/[\r\n]/g,' ');
+ const context='به فارسی، مثل یک همراه، نظر و تحلیل مفید و محتاطانه درباره موضوع فیلم و سؤال کاربر بده. تحلیل فقط از عنوان و توضیح واقعی منبع است؛ خود تصویر را ندیده‌ای. نوع حرکت، نتیجه نهایی مسابقه یا جزئیات صحنه را جعل نکن. عنوان: '+title+'؛ توضیح: '+info+'؛ پرسش: '+q.slice(0,140);
+ try{return 'بر اساس اطلاعات منبع، نه تصویر فیلم: '+await fetchAnswer(context.slice(0,690),signal,false);}
+ catch{return 'فیلم مرتبط از '+(item.provider||'منبع عمومی')+' پیدا شد. عنوان آن '+title+' است. برای نظر دقیق درباره خود صحنه باید بتوانم تصویر را بررسی کنم؛ درباره جزئیات ندیده حدس نمی‌زنم.';}
 }
 
 function splitSpeech(text){
@@ -2295,6 +2444,7 @@ const sensitiveSearch=/https?:\/\/|(?:\+?\d[\d\s().-]{8,}\d)|[\w.+-]+@[\w.-]+\.[
 async function interpretQuestion(q,force,signal,allowRetry=true){
  if(privateOrUnsafe.test(q)||sensitiveSearch.test(q))return {action:'answer',source:'privacy'};
  const local=fallbackPlan(q,force);
+ if(local.action==='scene'&&!force)return local;
  try{
   const data=await requestJSON('avatar-intent',{question:q,force:force||'',lastTopic,currentTitle:currentVideo?.item?.title||'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-4)},signal,10000,1);
   if(!['answer','image','video','scene','retry'].includes(data?.action))throw Error('invalid intent');
@@ -2321,7 +2471,7 @@ async function ask(value,force){
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
  abortRecognition();busy=true;ui();input.value='';message('user',q);setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
- let timer=setTimeout(()=>controller.abort(),90000);
+ let timer=setTimeout(()=>controller.abort(),120000);
  try{
    setStatus('سانا در حال درک سؤال است…');
    let decision=await interpretQuestion(q,force,controller.signal);
@@ -2378,11 +2528,11 @@ for(const [id,type,phrase] of [['sana-chat-image','image','عکس'],['sana-chat-
  $(id)?.addEventListener('click',()=>{const topic=input.value.trim()||lastTopic;if(!topic){setStatus('ابتدا موضوع را در کادر سؤال بنویس.');input.focus();return;}
   if(type==='video'){void ask(input.value.trim()||('فیلم '+topic+' را نشان بده و توضیح بده'),type);return;}const intent=mediaIntent(topic,type);if(intent?.query)lastTopic=intent.query;void loadMedia(intent);});
 }
-$('sana-media-close')?.addEventListener('click',()=>{++mediaSeq;mediaRequest?.abort();mediaRequest=null;currentVideo?.video?.pause();currentVideo=null;gallery.hidden=true;mediaItems.replaceChildren();});
+$('sana-media-close')?.addEventListener('click',()=>{++mediaSeq;mediaRequest?.abort();mediaRequest=null;disposeVideo();gallery.hidden=true;mediaItems.replaceChildren();});
 $('sana-conversation-open')?.addEventListener('click',()=>{input.scrollIntoView({block:'center',behavior:'smooth'});input.focus({preventScroll:true});});
 $('sana-static-reader')?.addEventListener('submit',()=>{endVoice(true);cancelTurn(true);},{capture:true});
 $('preview-silent')?.addEventListener('click',()=>{endVoice(true);cancelTurn(true);},{capture:true});
-window.addEventListener('pagehide',()=>{disposed=true;endVoice(true);cancelTurn(true);++mediaSeq;mediaRequest?.abort();mediaItems.querySelectorAll('video').forEach(v=>v.pause());});
+window.addEventListener('pagehide',()=>{disposed=true;endVoice(true);cancelTurn(true);++mediaSeq;mediaRequest?.abort();disposeVideo();});
 window.addEventListener('pageshow',()=>{disposed=false;ui();});
 ui();
 })();
