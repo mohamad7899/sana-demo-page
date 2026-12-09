@@ -2241,7 +2241,7 @@ async function loadMedia(intent){
         sceneLabel.textContent='تصویر داخل پخش‌کننده خارجی برای تحلیل مستقیم در دسترس نیست؛ سانا می‌تواند بر اساس منبع نظر بدهد.';
         if(item.mode==='post'){
           sceneLabel.textContent='پست عمومی از پخش‌کننده رسمی؛ تشخیص پخش و دسترسی به فریم‌های شبکه اجتماعی ممکن نیست.';
-          update('post','پست در سایت باز می‌شود؛ اگر ویدیو دارد، روی کنترل پخش خود پست بزن.');
+          update('post','در حال نمایش ویجت رسمی پست؛ اگر تصویر یا فیلم بارگذاری نشد، لینک پست اصلی در دسترس است.');
         }else if(item.provider==='Vimeo'){
           getVimeoAPI().then(Vimeo=>{
             if(!active()||!iframe)return;
@@ -2333,7 +2333,7 @@ async function loadMedia(intent){
       // Try an independent source even when autoplay was blocked or its state can't be confirmed.
     }
     if(chosen&&chosen.status!=='playing'){
-      mediaStatus.textContent=chosen.status==='post'?'پست عمومی باز شد؛ برای پخش از کنترل داخل پست استفاده کن.':chosen.status==='failed'?'پخش منابع امتحان‌شده ناموفق بود؛ گزینه‌های دیگر و لینک اصلی در دسترس‌اند.':'پخش خودکار تأیید نشد؛ روی کنترل پخش داخل فیلم بزن یا منبع دیگری انتخاب کن.';
+      mediaStatus.textContent=chosen.status==='post'?'نمایش ویجت پست عمومی درخواست شد؛ پخش هنوز تأیید نشده است.':chosen.status==='failed'?'پخش منابع امتحان‌شده ناموفق بود؛ گزینه‌های دیگر و لینک اصلی در دسترس‌اند.':'پخش خودکار تأیید نشد؛ روی کنترل پخش داخل فیلم بزن یا منبع دیگری انتخاب کن.';
     }
     return chosen;
   }
