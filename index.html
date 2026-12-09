@@ -279,7 +279,7 @@
   </div>
  </form>
  <p id="sana-voice-status" class="status" role="status">آماده‌ام؛ سؤالت را بنویس یا دکمه میکروفون را بزن.</p>
- <p class="sana-chat-privacy">سؤال و تاریخچه کوتاه مکالمه برای پاسخ به سرویس سانا ارسال می‌شود. در حالت صوتی مرورگر ممکن است از سرویس تشخیص گفتار خودش استفاده کند. برای جست‌وجوی رسانه فقط موضوع کوتاه به منبع رسانه ارسال می‌شود (Wikimedia، Dailymotion یا منابع رسمی YouTube). برای تحلیل صحنه فقط یک فریم کوچک از فیلم عمومی قابل‌دسترسی به سرویس سانا ارسال می‌شود. میکروفون یا دوربین برای این تحلیل استفاده نمی‌شود؛ اطلاعات شخصی وارد نکن.</p>
+ <p class="sana-chat-privacy">سؤال و تاریخچه کوتاه مکالمه برای درک هدف سؤال و پاسخ به سرویس هوشمند سانا ارسال می‌شود. در حالت صوتی مرورگر ممکن است از سرویس تشخیص گفتار خودش استفاده کند. برای جست‌وجوی رسانه فقط موضوع کوتاه به منبع رسانه ارسال می‌شود (Wikimedia، Dailymotion یا منابع رسمی YouTube). برای تحلیل صحنه فقط یک فریم کوچک از فیلم عمومی قابل‌دسترسی به سرویس سانا ارسال می‌شود. میکروفون یا دوربین برای این تحلیل استفاده نمی‌شود؛ اطلاعات شخصی وارد نکن.</p>
 </section>
 <details class="sana-reader-details"><summary>خواندن متن و تست حرکت آواتار (اختیاری)</summary>
 <form id="sana-static-reader" class="control">
@@ -2245,6 +2245,35 @@ async function speakAnswer(text,id,signal){
   }finally{if(objectURL)URL.revokeObjectURL(objectURL);}
  }
 }
+function fallbackPlan(q,force){
+ const scene=!!currentVideo&&/همین (?:صحنه|فیلم)|این (?:صحنه|فیلم)|صحنه فعلی|تحلیلش|توضیحش|درباره.?اش|راجع بهش/i.test(q)&&!topics.some(t=>t[0].test(q));
+ if(scene&&!force)return {action:'scene',source:'fallback'};
+ const intent=mediaIntent(q,force);
+ return intent?.query?{action:intent.type,query:intent.query,recent:intent.recent,source:'fallback'}:{action:'answer',source:'fallback'};
+}
+const sensitiveSearch=/https?:\/\/|(?:\+?\d[\d\s().-]{8,}\d)|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/iu;
+async function interpretQuestion(q,force,signal,allowRetry=true){
+ if(privateOrUnsafe.test(q)||sensitiveSearch.test(q))return {action:'answer',source:'privacy'};
+ const local=fallbackPlan(q,force);
+ try{
+  const data=await requestJSON('avatar-intent',{question:q,force:force||'',lastTopic,currentTitle:currentVideo?.item?.title||'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-4)},signal,10000,1);
+  if(!['answer','image','video','scene','retry'].includes(data?.action))throw Error('invalid intent');
+  if(data.action==='scene'&&!currentVideo)return local;
+  if(data.action==='retry'&&!failedQuestion)return local;
+  if(data.action==='image'||data.action==='video'){
+   if(typeof data.query!=='string'||privateOrUnsafe.test(data.query)||sensitiveSearch.test(data.query))return {action:'answer',source:'privacy'};
+   let query=cleanTopic(data.query);if(!query)return local;
+   // Normalize public-source keywords for known subjects without replacing the AI's decision.
+   if(/رونالدو/.test(query))query='Cristiano Ronaldo goal';
+   if(/مسی/.test(query))query='Lionel Messi goal';
+   return {action:force||data.action,query,recent:data.recent===true,source:'ai'};
+  }
+  // Explicit user play/show requests remain actionable if the planner misses them.
+  if(data.action==='answer'&&(force||(local.action==='image'||local.action==='video')&&mediaVerb.test(q)))return local;
+  return {action:data.action,source:'ai'};
+ }catch(e){if(signal.aborted)throw e;return local;}
+}
+
 async function ask(value,force){
  let q=String(value||'').trim();if(!q||busy||disposed)return;
  const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
@@ -2252,12 +2281,21 @@ async function ask(value,force){
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
  abortRecognition();busy=true;ui();input.value='';message('user',q);pendingReply=message('assistant','سانا در حال فکر کردن…');pendingReply.classList.add('sana-chat-pending');setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
- const refersToScene=!!currentVideo&&/همین (?:صحنه|فیلم)|این (?:صحنه|فیلم)|صحنه فعلی|تحلیلش|توضیحش|درباره.?اش|راجع بهش/i.test(q)&&!topics.some(t=>t[0].test(q));
- const intent=refersToScene?null:mediaIntent(q,force);
- if(intent?.query)lastTopic=intent.query;
- else if(!refersToScene&&!privateOrUnsafe.test(q))lastTopic=cleanTopic(q);
  const timer=setTimeout(()=>controller.abort(),90000);
  try{
+   setStatus('سانا در حال درک سؤال است…');
+   let decision=await interpretQuestion(q,force,controller.signal);
+   if(id!==activeTurn)return;
+   if(decision.action==='retry'&&failedQuestion){
+     q=failedQuestion;force=failedForce;setStatus('سانا دوباره همان سؤال قبلی را بررسی می‌کند…');
+     decision=await interpretQuestion(q,force,controller.signal,false);
+     if(id!==activeTurn)return;
+   }
+   form.dataset.intentSource=decision.source;
+   const refersToScene=decision.action==='scene'&&!!currentVideo;
+   const intent=['image','video'].includes(decision.action)?{type:decision.action,query:decision.query,recent:decision.recent}:null;
+   if(intent?.query)lastTopic=intent.query;
+   else if(!refersToScene&&!privateOrUnsafe.test(q)&&!sensitiveSearch.test(q))lastTopic=cleanTopic(q);
    let answer;
    if(refersToScene){answer=await explainVideo(currentVideo,q,controller.signal);}
    else if(intent?.type==='video'){
