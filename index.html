@@ -2178,7 +2178,7 @@ async function loadMedia(intent){
       explain.addEventListener('click',()=>void ask('درباره همین فیلم و صحنه نظر بده و تحلیل کن.'));
       cap.append(explain);card.append(cap);playerArea.append(card);
       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-      let v=null,iframe=null,yt=null,dm=null,vm=null,timer=null,ytPoll=null,ytRetry=null,settled=false,cleaned=false,corsRetried=false,readyResolve;
+      let v=null,iframe=null,yt=null,dm=null,vm=null,timer=null,ytPoll=null,ytRetry=null,settled=false,cleaned=false,corsRetried=false,relayRetried=false,readyResolve;
       const ready=new Promise(resolve=>{readyResolve=resolve;});
       const selection={item,video:null,sceneLabel,ready,status:'loading',cleanup:null};
       currentVideo=selection;
@@ -2303,12 +2303,16 @@ async function loadMedia(intent){
         note.textContent='در حال آماده کردن فیلم مستقیم برای پخش…';
         sceneLabel.textContent='سانا در صورت دسترسی به تصویر، فریم واقعی را بررسی و تحلیل می‌کند.';
         const attempt=()=>{if(!active()||!v)return;v.play().catch(e=>{if(!active())return;if(e?.name==='NotAllowedError')update('blocked','مرورگر پخش خودکار را محدود کرد؛ دکمه شروع پخش را بزن.');});};
-        v.addEventListener('playing',()=>update('playing','در حال پخش مستقیم؛ سانا می‌تواند تصویر فیلم را تحلیل کند.'));
+        v.addEventListener('playing',()=>update('playing',corsRetried?'در حال پخش مستقیم؛ دسترسی به فریم‌ها محدود است.':'در حال پخش مستقیم؛ سانا در صورت دسترسی به فریم‌ها تصویر را تحلیل می‌کند.'));
         v.addEventListener('pause',()=>{if(active()&&selection.status==='playing'&&!v?.ended)update('paused','فیلم متوقف شده است.');});
         v.addEventListener('ended',()=>update('ended','پخش فیلم تمام شد.'));
         v.addEventListener('error',()=>{
           if(!active()||!v)return;
-          if(!corsRetried){corsRetried=true;v.removeAttribute('crossorigin');v.src=item.url;v.load();sceneLabel.textContent='پخش مستقیم در حالت سازگاری؛ دسترسی به تصویر ممکن است محدود باشد.';attempt();}
+          if(item.provider==='Internet Archive'&&!relayRetried&&!corsRetried){
+            relayRetried=true;const safeRelay=new URL(API+'avatar-video');
+            safeRelay.searchParams.set('identifier',item.id);safeRelay.searchParams.set('file',decodeURIComponent(new URL(item.url).pathname.split('/').pop()));
+            v.src=safeRelay.href;v.load();sceneLabel.textContent='در حال امتحان مسیر مجازِ پخش و تحلیل فریم…';attempt();
+          }else if(!corsRetried){corsRetried=true;v.removeAttribute('crossorigin');v.src=item.url;v.load();sceneLabel.textContent='پخش مستقیم در حالت سازگاری؛ دسترسی به تصویر ممکن است محدود باشد.';attempt();}
           else failed('این فایل مستقیم در مرورگر قابل پخش نیست؛ منبع جایگزین بررسی می‌شود.');
         });
         v.src=item.url;attempt();
