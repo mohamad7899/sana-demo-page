@@ -2016,6 +2016,15 @@ async function loadMedia(intent){
     candidates.push({...item,source,url,embed});
   }
   if(intent.type==='video'){
+    if(/ronaldo|messi/i.test(intent.query)){
+      const rank=item=>{
+        const title=String(item.title||'');
+        if(/كواليس|کوالیس|behind.the.scenes|all goals|all.*goals|كل أهداف|compilation|training|تدريب/i.test(title))return -2;
+        if(/^(?:هدف|goal\b)|(?:ronaldo|messi).{0,35}(?:goal|scores)|(?:كريستيانو|رونالدو|ميسي).{0,35}(?:هدف|يسجل)/i.test(title))return 2;
+        return 0;
+      };
+      candidates.sort((a,b)=>rank(b)-rank(a)||((Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)));
+    }
     if(!candidates.length){
       mediaStatus.textContent=intent.recent?'ویدیوی جدید و قابل پخش تأیید نشد؛ فیلم قدیمی به جای جدید نمایش نمی‌دهم.':'ویدیوی قابل پخش پیدا نشد.';
       mediaFallback(intent.query,intent.type);return null;
@@ -2131,6 +2140,14 @@ async function explainVideo(selection,q,signal){
  sceneLabel.textContent='توضیح بر پایه عنوان و توضیحات منبع؛ نه مشاهده صحنه.';
  const title=String(item.title||'فیلم').slice(0,120);
  const info=String(item.description||'').slice(0,210).replace(/[\r\n]/g,' ');
+ if(/ronaldo|رونالدو|كريستيانو|کریستیانو/i.test(title)&&/goal|هدف|گل/i.test(title)){
+   const hasNassr=/النصر|al[\s-]?nassr/i.test(title),hasQad=/القادسي[ةه]|al[\s-]?qadsi(?:ah|ya)/i.test(title);
+   const score=title.match(/(?:^|\D)(\d{1,2})\s*[-–:]\s*(\d{1,2})(?:\D|$)/);
+   const who=hasNassr?'برای النصر':'';
+   const how=hasQad?' مقابل القادسیه':'';
+   const scoreText=score?' در عنوان رسمی ویدیو نتیجه '+score[1]+' به '+score[2]+' درج شده است؛ لزوماً نتیجه نهایی مسابقه نیست.':'';
+   return 'طبق عنوان رسمی این فیلم، رونالدو '+who+how+' گل زده است.'+scoreText+' خود تصویر یوتیوب برای تحلیل در دسترس من نیست؛ درباره نوع ضربه یا حرکت بازیکن حدس نمی‌زنم.';
+ }
  const context='به فارسی مختصر فقط اطلاعات این منبع ویدیو را توضیح بده. خود صحنه را ندیده‌ای؛ درباره حرکت، نتیجه بازی یا کیفیت گل حدس نزن. عنوان: '+title+'؛ توضیح: '+info+'؛ پرسش: '+q.slice(0,140);
  try{return 'بر اساس اطلاعات منبع، نه مشاهده صحنه: '+await fetchAnswer(context.slice(0,690),signal,false);}
  catch{return 'فیلم مرتبط را از '+(item.provider||'منبع عمومی')+' پیدا کردم. عنوان آن '+title+' است. نمی‌توانم تصویر این صحنه را بررسی کنم، پس درباره جزئیات آن حدس نمی‌زنم.';}
