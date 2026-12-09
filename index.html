@@ -65,7 +65,7 @@
 #preview-card .sana-video-options button,#preview-card .sana-scene-button{background:#13262d;border:1px solid #3d6670;border-radius:10px;color:#bbf2f5;font-size:12px;padding:9px 10px;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
 #preview-card .sana-video-options button[aria-pressed=true]{background:#294a50;border-color:#7fc8d5}
 </style>
-    <script src="script.js?v=20261208-lips-v4" defer></script>
+    <script src="script.js?v=20261210-sports" defer></script>
     <script src="orbit-layout.js?v=20261204-orbit-fix" defer></script>
     <style>
       .sd-speedtest-launch-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;overflow:hidden;border:1px solid rgba(0,229,255,.3);background:linear-gradient(145deg,rgba(0,210,240,.12),rgba(93,54,190,.18))}
@@ -242,6 +242,10 @@
 @media(max-width:400px){#preview-card .sana-conversation{padding:14px 12px}#preview-card .sana-chat-log{max-height:250px}#preview-card .sana-chat-message p{font-size:13px}}
 
 </style>
+<style>
+.sana-sport-symbol{font-size:clamp(34px,5vw,53px);line-height:1}
+.sana-source-links{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:8px}.sana-source-links a{color:#a7e4eb;font-size:12px;line-height:1.55;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;max-width:100%}
+</style>
 </head>
 
 <body class="home-page">
@@ -287,7 +291,7 @@
  </form>
  <p id="sana-voice-status" class="status" role="status"></p>
  <details class="sana-privacy-disclosure"><summary aria-label="حریم خصوصی"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></summary>
- <p class="sana-chat-privacy">متن گفتگو، موضوع جست‌وجو و فریم‌های فیلم برای پردازش به سرویس‌های مربوط ارسال می‌شوند. اطلاعات شخصی وارد نکن.</p>
+ <p class="sana-chat-privacy">متن گفتگو، موضوع کوتاه جست‌وجوی وب و رسانه و فریم‌های فیلم برای پردازش به سرویس‌های مربوط ارسال می‌شوند. اطلاعات شخصی وارد نکن.</p>
  </details>
 </section>
 <details class="sana-reader-details" hidden><summary>خواندن متن و تست حرکت آواتار (اختیاری)</summary>
@@ -319,13 +323,14 @@
  <section class="dashboard-section sd-home-tools" id="dashboard">
   <div class="sd-home-section-heading">
    <div><span class="sd-home-section-kicker">EXPLORE SANADEMO</span><h2>ابزارهای هوشمند، یک‌جا</h2><p>برای شروع، یکی از تجربه‌های Sana را انتخاب کن.</p></div>
-   <span class="sd-home-section-count" aria-label="هشت ابزار">08 <small>TOOLS</small></span>
+   <span class="sd-home-section-count" aria-label="نه ابزار">09 <small>TOOLS</small></span>
   </div>
 <a href="features.html" class="sd-home-all-tools" data-sana-cms="home_all_tools">همه امکانات <span>←</span></a>
   <nav class="sd-home-icon-dock dashboard-grid sd-orbit-grid" aria-label="ابزارهای SanaDemo">
    <a href="device.html" class="sd-home-icon-link dashboard-card" aria-label="اطلاعات دستگاه" title="اطلاعات دستگاه" data-label="اطلاعات دستگاه" data-sana-cms="home_icon_device"><span class="sd-3d-icon" data-model="phone" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="device" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="deviceb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><rect x="17" y="5" width="30" height="54" rx="7" fill="#d9faff" fill-opacity=".08" stroke="url(#device)" stroke-width="2.8"/><rect x="22" y="12" width="20" height="36" rx="2.5" fill="url(#device)b" fill-opacity=".18" stroke="url(#device)b" stroke-width="1.5"/><path d="M27 9h10M29 53h6" stroke="url(#device)" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="50.5" r="1.5" fill="#f3d28f"/></svg></span></a>
    <a href="speed-test.html" class="sd-home-icon-link dashboard-card" aria-label="تست اینترنت" title="تست اینترنت" data-label="تست اینترنت" data-sana-cms="home_icon_speed"><span class="sd-3d-icon" data-model="speed" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="speed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="speedb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M9 43a23 23 0 1 1 46 0" fill="#65d9e8" fill-opacity=".1" stroke="url(#speedb)" stroke-width="3.2" stroke-linecap="round"/><path d="M15 43a17 17 0 0 1 34 0" stroke="url(#speed)" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/><path d="m32 39 13-15" stroke="url(#speed)" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="5" fill="url(#speed)"/><path d="M13 49h38" stroke="url(#speed)" stroke-width="2" stroke-linecap="round"/></svg></span></a>
    <a href="music.html" class="sd-home-icon-link dashboard-card" aria-label="موزیک" title="موزیک" data-label="موزیک" data-sana-cms="home_icon_music"><span class="sd-3d-icon" data-model="music" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="music" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="musicb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M25 45V13l27-5v32" stroke="url(#music)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 22 52 17" stroke="url(#musicb)" stroke-width="2"/><ellipse cx="17" cy="48" rx="8" ry="6" fill="url(#musicb)" fill-opacity=".32" stroke="url(#musicb)" stroke-width="2.5"/><ellipse cx="44" cy="43" rx="8" ry="6" fill="url(#music)" fill-opacity=".28" stroke="url(#music)" stroke-width="2.5"/></svg></span></a>
+   <a href="sports.html" class="sd-home-icon-link dashboard-card" aria-label="ورزش" title="ورزش" data-label="ورزش" data-sana-cms="home_icon_sports"><span class="sd-3d-icon" aria-hidden="true"><span class="sana-sport-symbol">🏆</span></span></a>
    <button type="button" class="sd-home-icon-link dashboard-card" id="sd-threat-open" aria-label="آزمایشگاه امنیتی" title="آزمایشگاه امنیتی" aria-haspopup="dialog" aria-controls="sd-threat-modal" data-label="آزمایشگاه امنیتی" data-sana-cms="home_icon_security"><span class="sd-3d-icon" data-model="shield" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="shieldb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M32 6 52 14v15c0 13-8.5 22-20 29C20.5 51 12 42 12 29V14L32 6Z" fill="#e8c47d" fill-opacity=".12" stroke="url(#shield)" stroke-width="3"/><path d="m22 32 7 7 14-16" stroke="url(#shieldb)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 17 32 12l12 5" stroke="#fff0bd" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg></span></button>
    <a href="features.html" class="sd-home-icon-link dashboard-card" aria-label="اتصالات" title="اتصالات" data-label="اتصالات" data-sana-cms="home_icon_network"><span class="sd-3d-icon" data-model="network" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="network" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="networkb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><circle cx="32" cy="13" r="7" fill="#e6bd70" fill-opacity=".22" stroke="url(#network)" stroke-width="2.5"/><circle cx="13" cy="48" r="7" fill="#54c5d3" fill-opacity=".2" stroke="url(#networkb)" stroke-width="2.5"/><circle cx="51" cy="48" r="7" fill="#54c5d3" fill-opacity=".2" stroke="url(#networkb)" stroke-width="2.5"/><path d="m29 20-12 21m18-21 12 21M20 48h24" stroke="url(#network)" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="4" fill="url(#networkb)"/></svg></span></a>
    <a href="features.html" class="sd-home-icon-link dashboard-card" aria-label="وضعیت سیستم" title="وضعیت سیستم" data-label="وضعیت سیستم" data-sana-cms="home_icon_status"><span class="sd-3d-icon" data-model="pulse" aria-hidden="true"><svg class="sd-real-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="activity" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e6bd70"/><stop offset="1" stop-color="#9b7138"/></linearGradient><linearGradient id="activityb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset="1" stop-color="#39aebd"/></linearGradient></defs><path d="M7 34h10l6-18 10 34 7-22 5 6h12" stroke="url(#activityb)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 47h50" stroke="url(#activity)" stroke-opacity=".38" stroke-width="1.5"/></svg></span></a>
@@ -2110,6 +2115,9 @@ async function loadMedia(intent){
       }else if(item.provider==='Dailymotion'&&/^x[a-z0-9]{5,20}$/.test(item.id||'')){
         source=trustedURL(item.source,'www.dailymotion.com');embed=trustedURL(item.embed,'geo.dailymotion.com');
         if(embed&&(!/^\/player\/[a-zA-Z0-9_-]+\.html$/.test(new URL(embed).pathname)||new URL(embed).searchParams.get('video')!==item.id))embed='';
+      }else if(item.provider==='Aparat'&&/^[A-Za-z0-9]{4,16}$/.test(item.id||'')){
+        source=trustedURL(item.source,'www.aparat.com');embed=trustedURL(item.embed,'www.aparat.com');
+        if(source!=='https://www.aparat.com/v/'+item.id||embed!=='https://www.aparat.com/video/video/embed/videohash/'+item.id+'/vt/frame')embed='';
       }else if(item.provider==='Vimeo'&&/^\d{6,12}$/.test(item.id||'')){
         source=trustedURL(item.source,'vimeo.com');embed=trustedURL(item.embed,'player.vimeo.com');
         if(!source||new URL(source).pathname!=='/'+item.id||!embed||new URL(embed).pathname!=='/video/'+item.id)embed='';
@@ -2242,6 +2250,8 @@ async function loadMedia(intent){
         if(item.mode==='post'){
           sceneLabel.textContent='پست عمومی از پخش‌کننده رسمی؛ تشخیص پخش و دسترسی به فریم‌های شبکه اجتماعی ممکن نیست.';
           update('post','در حال نمایش ویجت رسمی پست؛ اگر تصویر یا فیلم بارگذاری نشد، لینک پست اصلی در دسترس است.');
+        }else if(item.provider==='Aparat'){
+          update('unverified','برای پخش، کنترل داخل ویدیوی آپارات را بزن.');
         }else if(item.provider==='Vimeo'){
           getVimeoAPI().then(Vimeo=>{
             if(!active()||!iframe)return;
@@ -2378,16 +2388,26 @@ function waitForFrame(v,signal){
   events.forEach(e=>v.addEventListener(e,check));signal.addEventListener('abort',stop,{once:true});timer=setTimeout(()=>finish(v.readyState>=2&&v.videoWidth>0),8500);
  });
 }
+function showSources(parent,sources){
+ if(!parent?.isConnected||!Array.isArray(sources))return;
+ const list=document.createElement('nav');list.className='sana-source-links';list.setAttribute('aria-label','منابع بررسی‌شده');
+ for(const source of sources.slice(0,5)){
+  let u;try{u=new URL(source.url);}catch{continue;}
+  if(u.protocol!=='https:'||u.username||u.password||!source.title)continue;
+  list.append(externalLink(u.href,source.title));
+ }
+ if(list.childElementCount)parent.append(list);
+}
+async function answerDetails(question,signal,{withHistory=true,lookup,context}={}){
+ const data=await requestJSON('assistant',{question,history:withHistory?history.slice(-6):[],lookup,context},signal,32000,2);
+ const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');
+ form.dataset.answerModel=typeof data.model==='string'?data.model:'';return {...data,answer};
+}
 async function fetchAnswer(question,signal,withHistory=true){
- const data=await requestJSON('assistant',{question,history:withHistory?history.slice(-6):[]},signal,17000,2);
- const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');form.dataset.answerModel=typeof data.model==='string'?data.model:'';return answer;
+ return (await answerDetails(question,signal,{withHistory,context:withHistory?undefined:'video-description'})).answer;
 }
 async function explainVideo(selection,q,signal){
- if(!selection){
-  const context='فیلم مرتبطِ تأییدشده پیدا نشد. درباره درخواست کاربر بدون ادعای مشاهده فیلم، نظر یا توضیح عمومی مفید بده. اگر موضوع به اتفاق اخیر مربوط است، نتیجه و جزئیات آن را حدس نزن. درخواست: '+q.slice(0,350);
-  try{return 'فیلم مرتبط قابل پخش پیدا نکردم، ولی '+await fetchAnswer(context,signal,false);}
-  catch{return 'فیلم مرتبط پیدا نکردم. اگر موضوع یا منبع دیگری پیشنهاد بدهی، دوباره تلاش می‌کنم؛ درباره صحنه‌ای که ندیدم حدس نمی‌زنم.';}
- }
+ if(!selection){return fetchAnswer(q,signal);}
  const {item,video,sceneLabel}=selection;
  if(video&&sceneCount<3&&!signal.aborted){
   setStatus('سانا در حال بررسی تصویر فیلم…');
@@ -2559,7 +2579,8 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
  try{
   const data=await requestJSON('avatar-intent',{question:q,force:force||'',lastTopic,currentTitle:currentVideo?.item?.title||'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-4)},signal,10000,1);
   if(!['answer','image','video','scene','retry'].includes(data?.action))throw Error('invalid intent');
-  if(data.action==='scene'&&!currentVideo)return local;
+  const checked={lookup:data.lookup||undefined,independentFacts:data.independentFacts===true};
+  if(data.action==='scene'&&!currentVideo)return {...local,...checked};
   if(data.action==='retry'&&!failedQuestion)return local;
   if(data.action==='image'||data.action==='video'){
    if(typeof data.query!=='string'||privateOrUnsafe.test(data.query)||sensitiveSearch.test(data.query))return {action:'answer',source:'privacy'};
@@ -2567,20 +2588,23 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
    // Normalize public-source keywords for known subjects without replacing the AI's decision.
    if(/رونالدو/.test(query))query='Cristiano Ronaldo goal';
    if(/مسی/.test(query))query='Lionel Messi goal';
-   return {action:force||data.action,query,recent:data.recent===true,source:'ai'};
+   return {action:force||data.action,query,recent:data.recent===true,source:'ai',...checked};
   }
   // Explicit user play/show requests remain actionable if the planner misses them.
-  if(data.action==='answer'&&(force||(local.action==='image'||local.action==='video')&&mediaVerb.test(q)))return local;
-  return {action:data.action,source:'ai'};
+  if(data.action==='answer'&&(force||(local.action==='image'||local.action==='video')&&mediaVerb.test(q)))return {...local,...checked};
+  return {action:data.action,source:'ai',...checked};
  }catch(e){if(signal.aborted)throw e;return local;}
 }
 
 async function ask(value,force){
- let q=String(value||'').trim();if(!q||busy||disposed)return;
+ const typed=String(value||'').trim();let q=typed;if(!q||busy||disposed)return;
+ const normalized=q.replace(/[‌؟?!.,،]/g,' ').replace(/\s+/g,' ').trim();
+ const lookAgain=/^(?:(?:پس|خب|داداش|لطفا) )*(?:خودت (?:ن?می ?تونی )?(?:پیدا|چک|بررسی|جستجو|جست و جو)(?:ش|شو)? (?:کن|کنی|بکن)|(?:ن?می ?تونی )خودت (?:پیدا|چک|بررسی)(?:ش)? کنی|دوباره (?:چک|بررسی|جستجو) کن)$/i;
+ if(lookAgain.test(normalized))q=failedQuestion||[...history].reverse().find(m=>m.role==='user')?.content||q;
  const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
  if(failedQuestion&&retryText.test(q)){q=failedQuestion;force=failedForce;}
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
- abortRecognition();busy=true;ui();input.value='';message('user',q);setStatus('سانا در حال فکر کردن…');
+ abortRecognition();busy=true;ui();input.value='';const userBubble=message('user',typed);setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
  let timer=setTimeout(()=>controller.abort(),120000);
  try{
@@ -2600,7 +2624,17 @@ async function ask(value,force){
    else if(!refersToScene&&!privateOrUnsafe.test(q)&&!sensitiveSearch.test(q))lastTopic=cleanTopic(q);
    let answer;
    if(refersToScene){answer=await explainVideo(currentVideo,q,controller.signal);}
-   else if(intent?.type==='video'){
+   else if(intent?.type==='video'&&(decision.independentFacts||/نتیجه|چند\s*چند|چند شد|گل[‌ ]?زن|کی گل زد|\b(?:score|result|scorers?)\b/i.test(q))){
+     setStatus('سانا در حال بررسی منابع…');
+     const facts=await answerDetails(q,controller.signal,{lookup:decision.lookup});
+     if(id!==activeTurn||controller.signal.aborted)return;
+     answer=facts.answer;showSources(userBubble,facts.sources);
+     if(facts.match?.teams?.length===2){
+       intent.match=facts.match;intent.query=facts.match.teams.join(' ')+' highlights';
+       intent.recent=Date.now()-Date.parse(facts.match.date)<30*86400000;
+     }
+     void loadMedia(intent);
+   }else if(intent?.type==='video'){
      setStatus('سانا در حال پیدا کردن فیلم…');
      const selection=await loadMedia(intent);
      if(id!==activeTurn)return;
@@ -2608,7 +2642,9 @@ async function ask(value,force){
      answer=await explainVideo(selection,q,controller.signal);
    }else {
      if(intent)void loadMedia(intent);
-     answer=await fetchAnswer(q,controller.signal);
+     const facts=await answerDetails(q,controller.signal,{lookup:decision.lookup});
+     if(id!==activeTurn||controller.signal.aborted)return;
+     answer=facts.answer;showSources(userBubble,facts.sources);
    }
    if(id!==activeTurn)return;
    if(!answer||controller.signal.aborted)throw Error('timeout');
@@ -2647,6 +2683,13 @@ $('preview-silent')?.addEventListener('click',()=>{endVoice(true);cancelTurn(tru
 window.addEventListener('pagehide',()=>{disposed=true;endVoice(true);cancelTurn(true);++mediaSeq;mediaRequest?.abort();disposeVideo();});
 window.addEventListener('pageshow',()=>{disposed=false;ui();});
 ui();
+if(location.hash==='#sports-ask'){
+ let entry=null;try{entry=JSON.parse(sessionStorage.getItem('sana-sports-question'));sessionStorage.removeItem('sana-sports-question');}catch{}
+ window.history.replaceState(window.history.state,'',location.pathname+location.search+'#sana-conversation');
+ if(entry&&typeof entry.question==='string'&&entry.question.length<=700&&Date.now()-entry.time<300000){
+  form.scrollIntoView({block:'center'});void ask(entry.question);
+ }else input.focus();
+}
 })();
 
 </script>

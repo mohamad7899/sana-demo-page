@@ -264,10 +264,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 if(all.button_url)allLink.setAttribute("href",all.button_url);
                 if(all.is_visible===false)allLink.hidden=true;
             }
-            const iconKeys=["home_icon_device","home_icon_speed","home_icon_music","home_icon_security","home_icon_network","home_icon_status","home_icon_weather"];
+            const iconKeys=["home_icon_device","home_icon_speed","home_icon_music","home_icon_sports","home_icon_security","home_icon_network","home_icon_status","home_icon_weather"];
             const icons=document.querySelectorAll(".sd-home-icon-dock .sd-home-icon-link");
             icons.forEach((node,index)=>{
-                const data=get(iconKeys[index]) || get(node.dataset.sanaCms);if(!data)return;
+                const data=get(node.dataset.sanaCms || iconKeys[index]);if(!data)return;
                 const label=data.label||data.title;
                 if(label){node.setAttribute("aria-label",label);node.setAttribute("title",label);node.dataset.label=label;}
                 if(data.button_url && node.tagName==="A")node.setAttribute("href",data.button_url);
@@ -277,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const clock=get("home_icon_clock"),clockNode=document.querySelector(".sd-home-clock-icon");
             if(clockNode){if(clock?.label){clockNode.setAttribute("aria-label",clock.label);clockNode.title=clock.label;}if(clock?.is_visible===false)clockNode.hidden=true;}
             const dock=document.querySelector(".sd-home-icon-dock");
-            const iconOrder=["home_icon_device","home_icon_speed","home_icon_music","home_icon_security","home_icon_network","home_icon_status","home_icon_weather","home_icon_clock"];
+            const iconOrder=["home_icon_device","home_icon_speed","home_icon_music","home_icon_sports","home_icon_security","home_icon_network","home_icon_status","home_icon_weather","home_icon_clock"];
             if(dock)iconOrder.forEach(key=>{const data=get(key);const node=dock.querySelector('[data-sana-cms="'+key+'"]');if(data&&node&&Number.isFinite(Number(data.sort_order)))node.style.order=String(data.sort_order);});
             const consent=get("home_consent");
             if(consent){const accept=document.getElementById("sd-access-accept"),decline=document.getElementById("sd-access-decline");if(accept&&consent.button_text)accept.textContent=consent.button_text;if(decline&&consent.label)decline.textContent=consent.label;}
