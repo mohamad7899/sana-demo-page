@@ -1914,8 +1914,8 @@ if(!form||!input||!log||!mic||!status||!gallery)return;
 const API='https://sana-admin-panel.pages.dev/api/';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let history=[],lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,busy=false,voiceActive=false,rec=null,relistenTimer=null,mediaRequest=null,mediaSeq=0,disposed=false,nativeVoice=null;
-let currentVideo=null,sceneCount=0;
-const setStatus=s=>{status.textContent=s;};
+let currentVideo=null,sceneCount=0,pendingReply=null,failedQuestion='',failedForce=null;
+const setStatus=s=>{status.textContent=s;if(pendingReply)pendingReply.querySelector('p').textContent=s;};
 function ui(){
   send.disabled=busy;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
   form.setAttribute('aria-busy',String(busy));
@@ -1952,19 +1952,21 @@ const topics=[
 ];
 const visualCue=/چطور|چگونه|نحوه|ساختار|توضیح|شرح|کار می.?کن|مراحل|how |explain|diagram/i;
 const imageWord=/عکس|تصوی(?:ر|رها|رات)|photo|picture|image/i,videoWord=/فیلم|وید[یئ]و|ویدئو|کلیپ|video|clip/i;
-const mediaVerb=/نشون|نشان|بده|بیار|ببین|نمایش|پیدا|می.?خوام|لینک|show|find|display|see|give|watch/i;
+const mediaVerb=/نشون|نشان|بده|بیار|ببین|نمایش|پیدا|پخش|اجرا کن|می.?خوام|لینک|show|find|display|see|give|watch|play/i;
 function mediaIntent(question,force){
-  const img=imageWord.test(question),vid=videoWord.test(question)||(/گل|صحنه|هایلایت|خلاصه بازی|goal|highlight/i.test(question)&&mediaVerb.test(question)),explicit=!!force||((img||vid)&&(mediaVerb.test(question)||question.length<35));
+  question=String(question).normalize('NFKC').replace(/[\u200c\u200d]/g,' ');
   const recent=/آخرین|جدیدترین|تازه|امروز|دیشب|دیروز|latest|recent|today|yesterday/i.test(question);
   const known=topics.find(t=>t[0].test(question));
+  const asksRecentGoal=!!known&&known[2]==='video'&&recent&&/گل|goal/i.test(question)&&/رونالدو|مسی|ronaldo|messi|cr7/i.test(question);
+  const img=imageWord.test(question),vid=videoWord.test(question)||asksRecentGoal||(/گل|صحنه|هایلایت|خلاصه بازی|goal|highlight/i.test(question)&&mediaVerb.test(question)),explicit=!!force||asksRecentGoal||((img||vid)&&(mediaVerb.test(question)||question.length<35));
   if(!explicit&&!(known&&visualCue.test(question)))return null;
   const type=force||(vid?'video':img?'image':known?.[2]||'image');
   // Use known public subjects automatically; only explicit requests may use a typed media topic.
-  let raw=question.replace(/(?:عکس|تصاویر|تصویر|فیلم|ویدیو|ویدئو|ویدیوها|کلیپ)(?:ش|ها)?/gi,' ')
-    .replace(/(?:به من|برام|برای من|لطفا|لطفاً|یه دونه|یک دونه|می.?خوام|نشون بده|نشان بده|نمایش بده|پیدا کن|بیار|بده|نشون|نشان|لینک|ببینم|ازش|در مورد|درباره|show me|show|find|please|picture|photo|image|video|clip|watch)/gi,' ')
+  let raw=question.replace(/(?:عکس|تصاویر|تصویر|فیلم|ویدیو|ویدئو|ویدیوها|کلیپ)(?:هاش|شون|شم|ش|ها|م)?/gi,' ')
+    .replace(/(?:به من|برام|برای من|لطفا|لطفاً|یه دونه|یک دونه|می.?خوام|نشون بده|نشان بده|نمایش بده|پیدا کن|پخش کن|پخش بکن|پخش|بیار|بده|نشون|نشان|لینک|ببینم|ازش|در مورد|درباره|show me|show|find|please|picture|photo|image|video|clip|watch|play)/gi,' ')
     .replace(/(^|\s)(?:از|رو|را|یک|یه|این|اون|آن|ش|of|a|the)(?=\s|$)/gi,' ');
   raw=cleanTopic(raw);
-  if(raw.length<3||/^(?:همین|اون|آن|این|قبلی|موضوع قبلی|ش)$/.test(raw))raw=lastTopic;
+  if(raw.length<3||/^(?:همین|اون|آن|این|قبلی|موضوع قبلی|ش|شم|کن|م)$/.test(raw))raw=lastTopic;
   const match=known||topics.find(t=>t[0].test(raw));
   const query=match?match[1]:explicit?cleanTopic(raw):'';
   if(!query||privateOrUnsafe.test(query)||privateOrUnsafe.test(question))return {type,query:'',recent};
@@ -1984,6 +1986,30 @@ function mediaFallback(query,type){
  if(type==='video'){const y=new URL('https://www.youtube.com/results');y.searchParams.set('search_query',query);row.append(externalLink(y.href,'جست‌وجوی ویدیو در YouTube ↗'));}
  mediaItems.append(row);
 }
+async function requestJSON(path,payload,signal,timeout=16000,attempts=2){
+ let lastError;
+ for(let n=0;n<attempts;n++){
+  if(signal?.aborted)throw Error('cancelled');
+  const controller=new AbortController(),abort=()=>controller.abort();
+  signal?.addEventListener('abort',abort,{once:true});
+  const timer=setTimeout(abort,timeout);
+  let retryable=true;
+  try{
+   const response=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+   if(!response.ok){
+    retryable=[500,502,503,504].includes(response.status);
+    const error=Error('service '+response.status);error.status=response.status;throw error;
+   }
+   const data=await response.json();
+   if(path==='assistant'&&!(typeof data?.answer==='string'&&data.answer.trim()))throw Error('empty answer');
+   return data;
+  }catch(e){lastError=e;if(signal?.aborted||!retryable||n===attempts-1)throw e;}
+  finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+  if(path==='assistant')setStatus('در حال تلاش دوباره برای دریافت پاسخ…');
+ }
+ throw lastError||Error('service unavailable');
+}
+
 async function loadMedia(intent){
  if(!intent)return null;
  const id=++mediaSeq;mediaRequest?.abort();mediaRequest=null;currentVideo?.video?.pause();currentVideo=null;sceneCount=0;
@@ -1991,11 +2017,9 @@ async function loadMedia(intent){
  mediaTitle.textContent=intent.type==='video'?'فیلم‌های مرتبط':'تصاویر مرتبط';
  if(!intent.query){mediaStatus.textContent='موضوع عمومی عکس یا فیلم را مشخص کن.';return null;}
  mediaStatus.textContent='در حال جست‌وجوی آنلاین…';
- const c=new AbortController();mediaRequest=c;const deadline=setTimeout(()=>c.abort(),25000);
+ const c=new AbortController();mediaRequest=c;const deadline=setTimeout(()=>c.abort(),38000);
  try{
-  const res=await fetch(API+'avatar-media',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(intent),signal:c.signal});
-  if(!res.ok)throw Error('media unavailable');
-  const data=await res.json();if(id!==mediaSeq||disposed)return;
+  const data=await requestJSON('avatar-media',intent,c.signal,18000,2);if(id!==mediaSeq||disposed)return;
   let count=0;
   const candidates=[];
   for(const item of (Array.isArray(data.items)?data.items:[]).slice(0,4)){
@@ -2109,8 +2133,7 @@ function waitForFrame(v,signal){
  });
 }
 async function fetchAnswer(question,signal,withHistory=true){
- const response=await fetch(API+'assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history:withHistory?history.slice(-6):[]}),signal});
- if(!response.ok)throw Error('assistant unavailable');const data=await response.json();
+ const data=await requestJSON('assistant',{question,history:withHistory?history.slice(-6):[]},signal,17000,2);
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');return answer;
 }
 async function explainVideo(selection,q,signal){
@@ -2167,7 +2190,7 @@ function abortRecognition(){
  clearTimeout(relistenTimer);relistenTimer=null;if(rec){const current=rec;rec=null;try{current.abort()}catch(_){}}
 }
 function cancelTurn(quiet=false){
- ++activeTurn;request?.abort();request=null;const current=audio;audio=null;if(current)current.pause();
+ ++activeTurn;request?.abort();request=null;pendingReply?.remove();pendingReply=null;const current=audio;audio=null;if(current)current.pause();
  if(nativeVoice){nativeVoice=null;window.speechSynthesis?.cancel();}
  busy=false;ui();if(!quiet)setStatus('پاسخ متوقف شد.');
 }
@@ -2223,9 +2246,11 @@ async function speakAnswer(text,id,signal){
  }
 }
 async function ask(value,force){
- const q=String(value||'').trim();if(!q||busy||disposed)return;
+ let q=String(value||'').trim();if(!q||busy||disposed)return;
+ const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
+ if(failedQuestion&&retryText.test(q)){q=failedQuestion;force=failedForce;}
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
- abortRecognition();busy=true;ui();input.value='';message('user',q);setStatus('سانا در حال فکر کردن…');
+ abortRecognition();busy=true;ui();input.value='';message('user',q);pendingReply=message('assistant','سانا در حال فکر کردن…');pendingReply.classList.add('sana-chat-pending');setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
  const refersToScene=!!currentVideo&&/همین (?:صحنه|فیلم)|این (?:صحنه|فیلم)|صحنه فعلی|تحلیلش|توضیحش|درباره.?اش|راجع بهش/i.test(q)&&!topics.some(t=>t[0].test(q));
  const intent=refersToScene?null:mediaIntent(q,force);
@@ -2238,18 +2263,28 @@ async function ask(value,force){
    else if(intent?.type==='video'){
      setStatus('سانا در حال پیدا کردن فیلم…');
      const selection=await loadMedia(intent);
-     if(id!==activeTurn||controller.signal.aborted)return;
+     if(id!==activeTurn)return;
+     if(controller.signal.aborted)throw Error('timeout');
      answer=await explainVideo(selection,q,controller.signal);
    }else {
      if(intent)void loadMedia(intent);
      answer=await fetchAnswer(q,controller.signal);
    }
-   if(id!==activeTurn||!answer||controller.signal.aborted)return;
+   if(id!==activeTurn)return;
+   if(!answer||controller.signal.aborted)throw Error('timeout');
+   pendingReply?.remove();pendingReply=null;failedQuestion='';failedForce=null;
    history.push({role:'user',content:q},{role:'assistant',content:answer});history=history.slice(-6);
    lastAnswer=answer;message('assistant',answer);await speakAnswer(answer,id,controller.signal);
    if(id===activeTurn&&controller.signal.aborted)setStatus('پاسخ صوتی به موقع کامل نشد؛ پخش دوباره در دسترس است.');else if(id===activeTurn&&status.textContent.startsWith('سانا در حال صحبت'))setStatus('آماده سؤال بعدی.');
  }catch(e){
-   if(id===activeTurn){setStatus(controller.signal.aborted?'پاسخ به موقع دریافت نشد؛ دوباره امتحان کن.':'سرویس پاسخ‌گویی در دسترس نیست؛ دوباره امتحان کن.');}
+   if(id===activeTurn){
+     const problem=controller.signal.aborted?'پاسخ به‌موقع نرسید.':'فعلاً سرور پاسخ نداد، حتی بعد از تلاش دوباره.';
+     failedQuestion=q;failedForce=force;pendingReply?.remove();pendingReply=null;
+     const card=message('assistant',problem+' می‌توانی همان سؤال را دوباره بفرستی.');
+     const retry=document.createElement('button');retry.type='button';retry.className='sana-scene-button';retry.textContent='↻ تلاش دوباره برای همین سؤال';
+     retry.addEventListener('click',()=>{if(busy)return;retry.disabled=true;void ask(q,force);});card.append(retry);
+     setStatus(problem);
+   }
  }finally{clearTimeout(timer);if(id===activeTurn){busy=false;request=null;ui();laterListen();}}
 }
 form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
