@@ -2217,7 +2217,7 @@ async function loadMedia(intent){
         if(!active())return;
         if(item.mode==='post'){window.open(item.source,'_blank','noopener,noreferrer');return;}
         if(selection.status==='failed'){
-          renderVideo(item,index);return;
+          const retry=renderVideo(item,index);return;
         }
         if(v){if(!v.paused&&!v.ended){v.pause();return;}v.play().catch(()=>update('blocked','برای آغاز فیلم از دکمه پخش خود فیلم استفاده کن.'));return;}
         if(yt){try{if(selection.status==='playing'){yt.pauseVideo();}else{yt.mute();yt.playVideo();}}catch(_){update('unverified','برای شروع از کنترل‌های خود پخش‌کننده استفاده کن.');}return;}
@@ -2264,12 +2264,12 @@ async function loadMedia(intent){
                 // Also observe player state when a webview drops an onStateChange notification.
                 ytPoll=setInterval(()=>{if(!active())return;try{
                   const state=e.target.getPlayerState();
-                  if(state===1&&selection.status!=='playing')update('playing','در حال پخش؛ سانا هم‌زمان توضیح می‌دهد.');
+                  if(state===1&&e.target.getCurrentTime()>0.25&&selection.status!=='playing')update('playing','در حال پخش؛ سانا هم‌زمان توضیح می‌دهد.');
                   else if(state===0&&selection.status==='playing')update('ended','پخش فیلم تمام شد.');
                   else if(state===2&&selection.status==='playing')update('paused','فیلم متوقف شده است.');
                 }catch(_){}},500);
               },
-              onStateChange:e=>{if(!active())return;if(e.data===1)update('playing','در حال پخش؛ سانا هم‌زمان توضیح می‌دهد.');else if(e.data===2&&selection.status==='playing')update('paused','فیلم متوقف شده است.');else if(e.data===0)update('ended','پخش فیلم تمام شد.');},
+              onStateChange:e=>{if(!active())return;if(e.data===1){/* Confirm actual progress through the polling loop. */}else if(e.data===2&&selection.status==='playing')update('paused','فیلم متوقف شده است.');else if(e.data===0)update('ended','پخش فیلم تمام شد.');},
               onAutoplayBlocked:()=>update('blocked','پخش خودکار توسط مرورگر محدود شد؛ دکمه شروع پخش را بزن.'),
               onError:e=>failed([101,150].includes(e.data)?'صاحب فیلم، پخش در سایت‌های دیگر را مجاز نکرده است.':e.data===153?'پخش‌کننده نتوانست هویت سایت را تأیید کند.':'این فیلم در پخش‌کننده رسمی باز نشد.')
             }});
@@ -2333,7 +2333,7 @@ async function loadMedia(intent){
       chosen=renderVideo(automaticCandidates[index],candidates.indexOf(automaticCandidates[index]));
       const state=await chosen.ready;
       if(id!==mediaSeq||disposed||state==='cancelled')return null;
-      if(state==='playing'||state==='post')break;
+      if(state==='playing'||state==='post'||state==='blocked')break;
       // Try an independent source even when autoplay was blocked or its state can't be confirmed.
     }
     if(chosen&&chosen.status!=='playing'){
