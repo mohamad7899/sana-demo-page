@@ -8,13 +8,15 @@ form.addEventListener('change',()=>{
  document.getElementById('question-label').textContent='از سانا دربارهٔ '+sport+' بپرس';
  field.placeholder=examples[sport]||'اسم تیم، ورزشکار یا مسابقه را بنویس.';
 });
-form.addEventListener('submit',event=>{
- event.preventDefault();const text=field.value.trim();if(!text){field.focus();return;}
- const question=form.elements.sport.value+'؛ '+text;
- try{sessionStorage.setItem('sana-sports-question',JSON.stringify({question,time:Date.now()}));}
- catch{document.getElementById('sport-status').textContent='مرورگر اجازهٔ انتقال سؤال را نداد. می‌توانی از صفحهٔ خانه به سانا پیام بدهی.';return;}
- location.assign('index.html#sports-ask');
-});
+const histories=new Map();
+const panel=document.createElement('section');panel.className='entry';panel.hidden=true;
+const avatar=document.createElement('div'),log=document.createElement('div'),voice=document.createElement('button');voice.type='button';voice.textContent='پخش پاسخ';panel.append(avatar,log,voice);form.append(panel);
+const icons={'فوتبال':'⚽','والیبال':'🏐','فوتسال':'🥅','کشتی':'🤼'};
+function render(){const sport=form.elements.sport.value;panel.hidden=false;avatar.textContent=(icons[sport]||'🏅')+' متخصص '+sport;avatar.style.cssText='font-size:2rem;padding:16px;background:#102e32;border-radius:12px';log.replaceChildren();for(const item of histories.get(sport)||[]){const p=document.createElement('p');p.textContent=(item.role==='user'?'شما: ':'متخصص: ')+item.content;log.append(p);}}
+form.addEventListener('change',render);render();
+function speak(t){if(!t||!window.speechSynthesis)return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fa-IR';speechSynthesis.speak(u);}
+voice.onclick=()=>speak((histories.get(form.elements.sport.value)||[]).filter(x=>x.role==='assistant').at(-1)?.content);
+form.addEventListener('submit',async event=>{event.preventDefault();const q=field.value.trim();if(!q)return;const sport=form.elements.sport.value;const h=histories.get(sport)||[];histories.set(sport,h);const history=h.slice(-6);h.push({role:'user',content:q});field.value='';render();const status=document.getElementById('sport-status');status.textContent='در حال بررسی منابع...';const btn=form.querySelector('button[type=submit]');btn.disabled=true;try{const res=await fetch('https://sana-admin-panel.pages.dev/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:'در نقش متخصص '+sport+' پاسخ بده: '+q,history})});const data=await res.json();if(!res.ok||!data.answer)throw Error();h.push({role:'assistant',content:data.answer});if(form.elements.sport.value===sport){render();for(const source of data.sources||[]){try{const url=new URL(source.url);if(url.protocol!=='https:')continue;const a=document.createElement('a');a.href=url.href;a.textContent=source.title||url.hostname;a.target='_blank';a.rel='noopener noreferrer';log.append(a,document.createElement('p'));}catch{}}speak(data.answer);}status.textContent='';}catch{status.textContent='ارتباط با متخصص برقرار نشد؛ دوباره تلاش کن.';}finally{btn.disabled=false;}});
 function publicURL(value){if(typeof value!=='string'||!value.trim())return '';try{const u=new URL(value,location.href);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 async function loadExtraSports(){
  const api='https://qtuhpiybzgaepdndjlvf.supabase.co/rest/v1/page_sections';
