@@ -2065,11 +2065,11 @@ function getYouTubeAPI(){
  return youtubeAPI;
 }
 function getDailymotionAPI(playerID){
- if(!/^[a-zA-Z0-9_-]{3,30}$/.test(playerID))return Promise.reject(Error('Invalid player'));
+ if(playerID&&!/^[a-zA-Z0-9_-]{3,30}$/.test(playerID))return Promise.reject(Error('Invalid player'));
  if(window.dailymotion?.createPlayer)return Promise.resolve(window.dailymotion);
  if(dmAPI)return dmAPI;
  dmAPI=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='https://geo.dailymotion.com/libs/player/'+playerID+'.js';script.async=true;
+  const script=document.createElement('script');script.src='https://geo.dailymotion.com/libs/player'+(playerID?'/'+playerID:'')+'.js';script.async=true;
   let settled=false;const timer=setTimeout(()=>finish(Error('Dailymotion SDK timeout')),6500);
   const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve(window.dailymotion);};
   script.onload=()=>{if(window.dailymotion?.createPlayer)finish();else finish(Error('Dailymotion SDK unavailable'));};script.onerror=()=>finish(Error('Dailymotion SDK unavailable'));
@@ -2114,7 +2114,7 @@ async function loadMedia(intent){
         if(embed&&new URL(embed).pathname!=='/embed/'+item.id)embed='';
       }else if(item.provider==='Dailymotion'&&/^x[a-z0-9]{5,20}$/.test(item.id||'')){
         source=trustedURL(item.source,'www.dailymotion.com');embed=trustedURL(item.embed,'geo.dailymotion.com');
-        if(embed&&(!/^\/player\/[a-zA-Z0-9_-]+\.html$/.test(new URL(embed).pathname)||new URL(embed).searchParams.get('video')!==item.id))embed='';
+        if(embed&&(!/^\/player(?:\/[a-zA-Z0-9_-]+)?\.html$/.test(new URL(embed).pathname)||new URL(embed).searchParams.get('video')!==item.id))embed='';
       }else if(item.provider==='Aparat'&&/^[A-Za-z0-9]{4,16}$/.test(item.id||'')){
         source=trustedURL(item.source,'www.aparat.com');embed=trustedURL(item.embed,'www.aparat.com');
         if(source!=='https://www.aparat.com/v/'+item.id||embed!=='https://www.aparat.com/video/video/embed/videohash/'+item.id+'/vt/frame')embed='';
@@ -2133,6 +2133,9 @@ async function loadMedia(intent){
       if(item.provider==='Internet Archive'&&intent.type==='video'&&/^[A-Za-z0-9_.-]{1,100}$/.test(item.id||'')){
         url=trustedURL(item.url,'archive.org');source=trustedURL(item.source,'archive.org');
         if(!source||!url||new URL(source).pathname!=='/details/'+item.id||!new URL(url).pathname.startsWith('/download/'+item.id+'/')||!/\.mp4$/i.test(new URL(url).pathname))continue;
+      }else if(item.provider==='فوتبالی'&&intent.type==='video'&&/^\d{1,12}$/.test(item.id||'')){
+        source=trustedURL(item.source,'footballi.net');url=trustedURL(item.url,'vod.cdnboks.com');
+        if(!source||!url||!new URL(source).pathname.startsWith('/video/'+item.id+'/')||!/^\/foot\/upload\/videos\/\d{4}\/\d{2}\/\d{2}\/[A-Za-z0-9_-]+\.mp4$/.test(new URL(url).pathname))continue;
       }else if(item.provider==='NASA'&&intent.type==='video'){
         url=trustedURL(item.url,'images-assets.nasa.gov');source=trustedURL(item.source,'images.nasa.gov');
         if(!source||!url||!new URL(source).pathname.startsWith('/details/')||!new URL(url).pathname.startsWith('/video/')||!/\.mp4$/i.test(new URL(url).pathname))continue;
@@ -2167,7 +2170,7 @@ async function loadMedia(intent){
     }
     const controls=document.createElement('div');controls.className='sana-video-options';
     const playerArea=document.createElement('div');playerArea.className='sana-video-area';
-    let renderSeq=0;
+    let renderSeq=0,manualSelection=null;
     const buttons=[];
     const renderVideo=(item,index)=>{
       disposeVideo();playerArea.replaceChildren();const token=++renderSeq;
@@ -2286,10 +2289,10 @@ async function loadMedia(intent){
           }).catch(()=>{if(active()&&selection.status==='loading')update('unverified','امکان بررسی خودکار این پخش‌کننده نیست؛ از دکمه شروع پخش یا گزینه بعدی استفاده کن.');});
         }else if(item.provider==='Dailymotion'){
           const playerID=player.pathname.match(/^\/player\/([a-zA-Z0-9_-]+)\.html$/)?.[1];
-          if(playerID)getDailymotionAPI(playerID).then(api=>{
+          getDailymotionAPI(playerID).then(api=>{
             if(!active())return;
             const container=document.createElement('div');container.id='sana-dm-'+id+'-'+token;slot.replaceChildren(container);iframe=null;
-            return api.createPlayer(container.id,{video:item.id,player:playerID,params:{mute:true}}).then(p=>{
+            return api.createPlayer(container.id,{video:item.id,...(playerID?{player:playerID}:{}),params:{mute:true}}).then(p=>{
               if(!active()){try{p.destroy();}catch(_){}return;}
               dm=p;const ev=api.events||{};
               if(ev.VIDEO_PLAYING)p.on(ev.VIDEO_PLAYING,()=>update('playing','در حال پخش؛ سانا هم‌زمان توضیح می‌دهد.'));
@@ -2332,7 +2335,7 @@ async function loadMedia(intent){
     mediaItems.append(playerArea);
     candidates.forEach((item,i)=>{
       const b=document.createElement('button');b.type='button';b.textContent=(item.embed?'▶ ':'▣ ')+String(item.title).slice(0,65)+' · '+(item.provider||'منبع عمومی');b.setAttribute('aria-pressed','false');
-      b.addEventListener('click',()=>{if(busy)return;renderVideo(item,i);void ask('درباره همین فیلم نظر بده و تحلیل کن.');});buttons.push(b);controls.append(b);
+      b.addEventListener('click',()=>{if(disposed||id!==mediaSeq)return;manualSelection=renderVideo(item,i);if(!busy)void ask('درباره همین فیلم نظر بده و تحلیل کن.');});buttons.push(b);controls.append(b);
     });
     if(candidates.length>1)mediaItems.append(controls);
     // Try a small number of independent candidates rather than leave a black iframe.
@@ -2342,7 +2345,9 @@ async function loadMedia(intent){
       mediaStatus.textContent=index?'پخش منبع قبلی تأیید نشد؛ در حال امتحان فیلم بعدی…':'فیلم مرتبط پیدا شد؛ در حال شروع پخش…';
       chosen=renderVideo(automaticCandidates[index],candidates.indexOf(automaticCandidates[index]));
       const state=await chosen.ready;
-      if(id!==mediaSeq||disposed||state==='cancelled')return null;
+      if(id!==mediaSeq||disposed)return null;
+      if(manualSelection)return manualSelection;
+      if(state==='cancelled')return null;
       if(state==='playing'||state==='post'||state==='blocked')break;
       // Try an independent source even when autoplay was blocked or its state can't be confirmed.
     }
