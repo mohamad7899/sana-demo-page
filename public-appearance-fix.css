@@ -149,3 +149,20 @@
  .home-page #dashboard .sd-orbit-grid>.dashboard-card{transition:none!important}
  .home-page .sd-home-footer-links a{transition:none!important}
 }
+
+/* Homepage refinement: preserve all existing functionality and artwork. */
+body.home-page{background:radial-gradient(ellipse at 80% 12%,#17332f 0%,transparent 38%),linear-gradient(145deg,#090e13,#111c20 55%,#090e13)!important}
+body.home-page .sd-home-nav{background:#101a20e8;border-color:#a98b513d;box-shadow:0 8px 30px #0003}
+body.home-page #preview-card.sana-advanced-home{max-width:1180px!important;margin:24px auto 28px!important;padding:clamp(14px,2.5vw,30px)!important;border:1px solid #b99b5c55!important;border-radius:26px!important;background:radial-gradient(ellipse at 80% 45%,#23403a55,transparent 60%),#111b20!important;box-shadow:0 20px 60px #0004!important;gap:clamp(14px,2vw,28px)!important}
+body.home-page #preview-card .stage{border-radius:20px!important;border:1px solid #9ebdb12b!important;background:radial-gradient(ellipse at center,#27433e,#0c151a 75%)!important;overflow:hidden}
+body.home-page #sana-conversation{border-radius:18px!important;background:#0c151bd9!important;border:1px solid #a98b5140!important;padding:clamp(12px,2vw,22px)!important;min-width:0}
+body.home-page #sana-chat-question{background:#080f14!important;border:1px solid #52645f!important;border-radius:12px!important;color:#f4f1e8!important}
+body.home-page #sana-chat-send{background:linear-gradient(115deg,#f0d6a0,#c39a55)!important;color:#151510!important;border-radius:12px!important}
+body.home-page #sana-conversation button.secondary{border:1px solid #607b7355!important;background:#1a292d!important;color:#e2e9e5!important;border-radius:10px!important}
+body.home-page #dashboard.sd-home-tools{max-width:1180px!important;padding:clamp(12px,2vw,24px)!important;background:#111b20!important;border-color:#a98b5138!important}
+body.home-page #dashboard .dashboard-grid.sd-orbit-grid{background:none!important;border:0!important;padding:0!important;grid-auto-rows:minmax(120px,auto)!important;gap:12px!important}
+body.home-page #dashboard .sd-orbit-grid>.dashboard-card{min-height:120px!important;border-radius:15px!important;background:linear-gradient(145deg,#1b2b30,#10191f)!important;box-shadow:0 5px 16px #0003!important}
+body.home-page #dashboard .sd-orbit-grid>.dashboard-card .sd-3d-icon{width:clamp(48px,5vw,72px)!important;height:clamp(48px,5vw,72px)!important}
+body.home-page #dashboard .sd-orbit-grid>.dashboard-card:focus-visible{outline:2px solid #e8c780!important;outline-offset:3px}
+@media(max-width:760px){body.home-page #preview-card.sana-advanced-home{margin:14px auto 20px!important;padding:12px!important;gap:12px!important}body.home-page #dashboard .sd-orbit-grid>.dashboard-card{min-height:108px!important}}
+@media(min-width:1600px){body.home-page #preview-card.sana-advanced-home,body.home-page #dashboard.sd-home-tools{max-width:1440px!important}}
