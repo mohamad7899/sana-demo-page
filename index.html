@@ -2654,6 +2654,11 @@ async function ask(value,force){
      if(id!==activeTurn)return;
    }
    if(decision.source==='public-link')q=q.replace(/https:\/\/\S+/gi,decision.url);
+   if(!force && /نتیجه|چند\s*چند|چند\s*شد|دقیقه|گل.*(?:زد|زده)|گلزن|score|scorer/i.test(q) && !/فیلم|وید[یئ]و|کلیپ|هایلایت|پخش|نشون|نشان|watch|video|highlight/i.test(q)){
+     decision={...decision,action:'answer',lookup:{mode:'current',query:q.slice(0,160)}};
+     disposeVideo();
+     const panel=document.querySelector('#sana-chat-media');if(panel)panel.hidden=true;
+   }
    form.dataset.intentSource=decision.source;
    const refersToScene=decision.action==='scene'&&!!currentVideo;
    const intent=['image','video'].includes(decision.action)?{type:decision.action,query:decision.query,recent:decision.recent,...(decision.url?{url:decision.url}:{})}:null;
