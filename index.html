@@ -2487,8 +2487,8 @@ async function explainVideo(selection,q,signal){
  if(signal.aborted)return '';
  if(selection!==currentVideo&&(!matchReport||currentVideo?.matchReport!==matchReport))return 'فیلم انتخابی عوض شد. حالا می‌توانی دربارهٔ فیلمی که باز است بپرسی.';
  if(matchReport){
-  sceneLabel.textContent='توضیح بر اساس گزارش همین مسابقه در ESPN';
-  return 'طبق گزارش بازی در ای‌اس‌پی‌ان، '+matchReport.answer+(matchReport.insight?' '+matchReport.insight:'');
+  sceneLabel.textContent='توضیح بر اساس گزارش همین مسابقه';
+  return matchReport.answer+(matchReport.insight?' '+matchReport.insight:'');
  }
  sceneLabel.textContent='توضیح بر اساس اطلاعات منتشرشده با فیلم';
  const title=String(item.title||'فیلم').slice(0,160);
