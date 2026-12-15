@@ -1956,9 +1956,10 @@ const API='https://sana-admin-panel.pages.dev/api/';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let history=[],lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,busy=false,voiceActive=false,rec=null,relistenTimer=null,mediaRequest=null,mediaSeq=0,disposed=false,nativeVoice=null;
 let currentVideo=null,sceneCount=0,pendingReply=null,failedQuestion='',failedForce=null,lastAnswerFallback=null;
+let readingReply=false;
 const setStatus=s=>{status.textContent=s;if(pendingReply)pendingReply.querySelector('p').textContent=s;};
 function ui(){
-  send.disabled=busy;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
+  send.disabled=busy&&!readingReply;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
   form.setAttribute('aria-busy',String(busy));
   mic.setAttribute('aria-pressed',String(voiceActive));
   mic.textContent=voiceActive?'■ پایان مکالمه صوتی':'🎙️ مکالمه صوتی';
@@ -2447,7 +2448,7 @@ function showSources(parent,sources){
  if(list.childElementCount)parent.append(list);
 }
 async function answerDetails(question,signal,{lookup}={}){
- const data=await requestJSON('assistant',{question,history:history.slice(-6),lookup},signal,32000,2);
+ const data=await requestJSON('assistant',{question,history:history.slice(-10),lookup},signal,36000,2);
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');
  form.dataset.answerModel=typeof data.model==='string'?data.model:'';return {...data,answer};
 }
@@ -2511,7 +2512,7 @@ function abortRecognition(){
 function cancelTurn(quiet=false){
  ++activeTurn;request?.abort();request=null;pendingReply?.remove();pendingReply=null;const current=audio;audio=null;if(current)current.pause();
  if(nativeVoice){nativeVoice=null;window.speechSynthesis?.cancel();}
- busy=false;ui();if(!quiet)setStatus('پاسخ متوقف شد.');
+ readingReply=false;busy=false;ui();if(!quiet)setStatus('پاسخ متوقف شد.');
 }
 function endVoice(quiet=false){
  voiceActive=false;abortRecognition();ui();if(!quiet)setStatus('مکالمه صوتی پایان یافت.');
@@ -2583,6 +2584,7 @@ async function playSpeechBlob(blob,chunk,signal){
 }
 async function speakAnswer(text,id,signal){
  const chunks=splitSpeech(text);if(!chunks.length)return false;
+ readingReply=true;ui();
  for(const chunk of chunks){
   if(id!==activeTurn||signal.aborted)return false;
   setStatus('سانا در حال آماده کردن صدا…');
@@ -2613,6 +2615,17 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
  if(privateOrUnsafe.test(q)||sensitiveSearch.test(q))return {action:'answer',source:'privacy'};
  const local=fallbackPlan(q,force);
  if(local.action==='scene'&&!force)return local;
+ // Let the answer service interpret ordinary questions once. Only consult the media
+ // planner for visual requests and references to an open clip.
+ const show=/نشون|نشان بده|ببینم|نمایش بده|پخش|هایلایت|خلاصه (?:بازی|دیدار)|عکس|تصویر|فیلم|کلیپ|وید[یئ]و|ویدئو|\b(?:show|watch|highlights?|image|video|photo|clip)\b/i.test(q);
+ const sceneReference=currentVideo&&/صحنه|همین|این یکی|تحلیل|نظر|توضیحش|ادام[هش]|دقیق[هش]|ببین|\b(?:scene|frame|describe)\b/i.test(q);
+ if(!force&&!show&&!sceneReference&&!failedQuestion){
+   if(local.action==='image'&&topics.some(t=>t[2]==='image'&&t[0].test(q))&&visualCue.test(q))return local;
+   return {action:'answer',source:'conversation'};
+ }
+ if(!force&&show&&local.action==='video'&&/نتیجه|چند\s*چند|گل[‌ ]?ها|\b(?:score|goals?)\b/i.test(q)){
+   return {...local,independentFacts:true};
+ }
  try{
   const data=await requestJSON('avatar-intent',{question:q,force:force||'',lastTopic,currentTitle:currentVideo?.item?.title||'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-4)},signal,10000,1);
   if(!['answer','image','video','scene','retry'].includes(data?.action))throw Error('invalid intent');
@@ -2634,13 +2647,15 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
 }
 
 async function ask(value,force){
- const typed=String(value||'').trim();let q=typed;if(!q||busy||disposed)return;
+ const typed=String(value||'').trim();let q=typed;if(!q||disposed||busy&&!readingReply)return;
  const normalized=q.replace(/[‌؟?!.,،]/g,' ').replace(/\s+/g,' ').trim();
  const lookAgain=/^(?:(?:پس|خب|داداش|لطفا) )*(?:خودت (?:ن?می ?تونی )?(?:پیدا|چک|بررسی|جستجو|جست و جو)(?:ش|شو)? (?:کن|کنی|بکن)|(?:ن?می ?تونی )خودت (?:پیدا|چک|بررسی)(?:ش)? کنی|دوباره (?:چک|بررسی|جستجو) کن)$/i;
  if(lookAgain.test(normalized))q=failedQuestion||[...history].reverse().find(m=>m.role==='user')?.content||q;
  const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
  if(failedQuestion&&retryText.test(q)){q=failedQuestion;force=failedForce;}
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
+ if(busy)cancelTurn(true);
+ readingReply=false;
  abortRecognition();busy=true;ui();input.value='';const userBubble=message('user',typed);setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
  let timer=setTimeout(()=>controller.abort(),120000);
@@ -2654,11 +2669,6 @@ async function ask(value,force){
      if(id!==activeTurn)return;
    }
    if(decision.source==='public-link')q=q.replace(/https:\/\/\S+/gi,decision.url);
-   if(!force && /نتیجه|چند\s*چند|چند\s*شد|دقیقه|گل.*(?:زد|زده)|گلزن|score|scorer/i.test(q) && !/فیلم|وید[یئ]و|کلیپ|هایلایت|پخش|نشون|نشان|watch|video|highlight/i.test(q)){
-     decision={...decision,action:'answer',lookup:{mode:'current',query:q.slice(0,160)}};
-     disposeVideo();
-     const panel=document.querySelector('#sana-chat-media');if(panel)panel.hidden=true;
-   }
    form.dataset.intentSource=decision.source;
    const refersToScene=decision.action==='scene'&&!!currentVideo;
    const intent=['image','video'].includes(decision.action)?{type:decision.action,query:decision.query,recent:decision.recent,...(decision.url?{url:decision.url}:{})}:null;
@@ -2697,7 +2707,7 @@ async function ask(value,force){
    if(id!==activeTurn)return;
    if(!answer||controller.signal.aborted)throw Error('timeout');
    pendingReply?.remove();pendingReply=null;failedQuestion='';failedForce=null;
-   history.push({role:'user',content:q},{role:'assistant',content:answer});history=history.slice(-6);
+   history.push({role:'user',content:q},{role:'assistant',content:answer});history=history.slice(-10);
    // Normally only the avatar speaks; retain text privately for replay and history.
    lastAnswer=answer;lastAnswerFallback=null;
    // A response already received must not lose its playback time to the AI/media deadline.
@@ -2714,12 +2724,30 @@ async function ask(value,force){
      retry.addEventListener('click',()=>{if(busy)return;retry.disabled=true;void ask(q,force);});card.append(retry);
      setStatus(problem);
    }
- }finally{clearTimeout(timer);if(id===activeTurn){busy=false;request=null;ui();laterListen();}}
+ }finally{clearTimeout(timer);if(id===activeTurn){readingReply=false;busy=false;request=null;ui();laterListen();}}
 }
 form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
 mic.addEventListener('click',()=>{if(voiceActive){endVoice();return;}if(!Recognition){setStatus('این مرورگر تشخیص گفتار ندارد؛ از سؤال تایپی استفاده کن.');return;}voiceActive=true;ui();if(!busy)listen();else setStatus('پس از پاسخ سانا، میکروفون فعال می‌شود.');});
 stop.addEventListener('click',()=>{endVoice(true);cancelTurn();});
-replay.addEventListener('click',async()=>{if(busy||!lastAnswer)return;abortRecognition();busy=true;ui();const id=++activeTurn;const c=new AbortController();request=c;const timer=setTimeout(()=>c.abort(),180000);try{const spoken=await speakAnswer(lastAnswer,id,c.signal);if(id===activeTurn){if(spoken){lastAnswerFallback?.remove();lastAnswerFallback=null;setStatus('');}else {if(!lastAnswerFallback?.isConnected)lastAnswerFallback=message('assistant',lastAnswer);if(c.signal.aborted)setStatus('پخش صدا به موقع کامل نشد؛ دوباره امتحان کن.');}}}finally{clearTimeout(timer);if(id===activeTurn){busy=false;request=null;ui();laterListen();}}});
+replay.addEventListener('click',async()=>{
+ if(busy||!lastAnswer)return;
+ abortRecognition();busy=true;ui();
+ const id=++activeTurn,c=new AbortController();request=c;
+ const timer=setTimeout(()=>c.abort(),180000);
+ try{
+  const spoken=await speakAnswer(lastAnswer,id,c.signal);
+  if(id!==activeTurn)return;
+  if(spoken){
+   lastAnswerFallback?.remove();lastAnswerFallback=null;setStatus('');
+  }else{
+   if(!lastAnswerFallback?.isConnected)lastAnswerFallback=message('assistant',lastAnswer);
+   if(c.signal.aborted)setStatus('پخش صدا به موقع کامل نشد. دوباره امتحان کن.');
+  }
+ }finally{
+  clearTimeout(timer);
+  if(id===activeTurn){readingReply=false;busy=false;request=null;ui();laterListen();}
+ }
+});
 for(const [id,type,phrase] of [['sana-chat-image','image','عکس'],['sana-chat-video','video','فیلم']]){
  $(id)?.addEventListener('click',()=>{const topic=input.value.trim()||lastTopic;if(!topic){setStatus('ابتدا موضوع را در کادر سؤال بنویس.');input.focus();return;}
   if(type==='video'){void ask(input.value.trim()||('فیلم '+topic+' را نشان بده و توضیح بده'),type);return;}const intent=mediaIntent(topic,type);if(intent?.query)lastTopic=intent.query;void loadMedia(intent);});
