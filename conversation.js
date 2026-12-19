@@ -306,6 +306,9 @@ async function loadMedia(intent,matchReport=null){
       }else if(item.provider==='فوتبالی'&&intent.type==='video'&&/^\d{1,12}$/.test(item.id||'')){
         source=trustedURL(item.source,'footballi.net');url=trustedURL(item.url,'vod.cdnboks.com');
         if(!source||!url||!new URL(source).pathname.startsWith('/video/'+item.id+'/')||!/^\/foot\/upload\/videos\/\d{4}\/\d{2}\/\d{2}\/[A-Za-z0-9_-]+\.mp4$/.test(new URL(url).pathname))continue;
+      }else if(item.provider==='NASA'&&intent.type==='image'){
+        url=trustedURL(item.url,'images-assets.nasa.gov');source=trustedURL(item.source,'images.nasa.gov');
+        if(!source||!url||!new URL(source).pathname.startsWith('/details/')||!new URL(url).pathname.startsWith('/image/')||!/\.(?:jpg|jpeg|png|webp)$/i.test(new URL(url).pathname))continue;
       }else if(item.provider==='NASA'&&intent.type==='video'){
         url=trustedURL(item.url,'images-assets.nasa.gov');source=trustedURL(item.source,'images.nasa.gov');
         if(!source||!url||!new URL(source).pathname.startsWith('/details/')||!new URL(url).pathname.startsWith('/video/')||!/\.mp4$/i.test(new URL(url).pathname))continue;
@@ -542,7 +545,7 @@ async function loadMedia(intent,matchReport=null){
     });
     img.src=item.url;
     const caption=document.createElement('figcaption');const t=document.createElement('strong');t.textContent=title;caption.append(t);
-    const credit=document.createElement('small');credit.textContent=[item.artist,item.license,'Wikimedia Commons'].filter(Boolean).join(' · ').slice(0,300);caption.append(credit);
+    const credit=document.createElement('small');credit.textContent=[item.artist,item.license,item.provider==='NASA'?'NASA':'Wikimedia Commons'].filter(Boolean).join(' · ').slice(0,300);caption.append(credit);
     const index=photos.length;
     const explain=document.createElement('button');explain.type='button';explain.className='sana-scene-button';
     explain.textContent='توضیح این عکس';
