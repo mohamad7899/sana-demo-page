@@ -2447,8 +2447,9 @@ function showSources(parent,sources){
  }
  if(list.childElementCount)parent.append(list);
 }
-async function answerDetails(question,signal,{lookup}={}){
- const data=await requestJSON('assistant',{question,history:history.slice(-10),lookup},signal,36000,2);
+async function answerDetails(question,signal,{lookup,continueAnswer=false}={}){
+ const context=history.slice(-10).map(m=>m.role==='assistant'?{...m,content:m.content.slice(-4800)}:m);
+ const data=await requestJSON('assistant',{question,history:context,lookup,continueAnswer},signal,40000,2);
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');
  form.dataset.answerModel=typeof data.model==='string'?data.model:'';return {...data,answer};
 }
@@ -2572,7 +2573,7 @@ async function nativeSpeak(text,id,signal){
 async function speechBlob(chunk,signal){
  const controller=new AbortController(),abort=()=>controller.abort();
  signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
- const timer=setTimeout(abort,25000);
+ const timer=setTimeout(abort,45000);
  try{
   const res=await fetch(API+'speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk,voice:'female'}),signal:controller.signal});
   if(!res.ok)throw Error('speech unavailable');
@@ -2706,7 +2707,7 @@ async function ask(value,force){
    const intent=['image','video'].includes(decision.action)?{type:decision.action,query:decision.query,recent:decision.recent,...(decision.url?{url:decision.url}:{})}:null;
    if(intent?.query)lastTopic=intent.query;
    else if(!refersToScene&&!privateOrUnsafe.test(q)&&!sensitiveSearch.test(q))lastTopic=cleanTopic(q);
-   let answer;
+   let answer,more=false;
    if(refersToScene){
      const selection=currentVideo;
      answer=await explainVideo(selection,q,controller.signal);
@@ -2716,7 +2717,7 @@ async function ask(value,force){
      setStatus('سانا در حال بررسی منابع…');
      const facts=await answerDetails(q,controller.signal,{lookup:decision.lookup});
      if(id!==activeTurn||controller.signal.aborted)return;
-     answer=facts.answer;showSources(userBubble,facts.sources);
+     answer=facts.answer;more=facts.hasMore===true;showSources(userBubble,facts.sources);
      let matchReport=null;
      if(facts.match?.teams?.length===2){
        intent.match={teams:facts.match.teams,date:facts.match.date};intent.query=facts.match.teams.join(' ')+' highlights';
@@ -2734,7 +2735,7 @@ async function ask(value,force){
      if(intent)void loadMedia(intent);
      const facts=await answerDetails(q,controller.signal,{lookup:decision.lookup});
      if(id!==activeTurn||controller.signal.aborted)return;
-     answer=facts.answer;showSources(userBubble,facts.sources);
+     answer=facts.answer;more=facts.hasMore===true;showSources(userBubble,facts.sources);
    }
    if(id!==activeTurn)return;
    if(!answer||controller.signal.aborted)throw Error('timeout');
@@ -2744,9 +2745,29 @@ async function ask(value,force){
    lastAnswer=answer;lastAnswerFallback=null;
    // A response already received must not lose its playback time to the AI/media deadline.
    clearTimeout(timer);
-   const spoken=await speakAnswer(answer,id,controller.signal);
-   if(!spoken&&id===activeTurn)lastAnswerFallback=message('assistant',answer);
-   if(id===activeTurn&&spoken)setStatus('');
+   let part=answer;
+   while(id===activeTurn&&!controller.signal.aborted){
+     // Only request another part when the provider explicitly reports a length stop.
+     // Fetch during speech so a long answer does not need another user turn.
+     const next=more?answerDetails(q,controller.signal,{lookup:decision.lookup,continueAnswer:true}).catch(()=>null):null;
+     const spoken=await speakAnswer(part,id,controller.signal);
+     if(id!==activeTurn||controller.signal.aborted)return;
+     if(!spoken){
+       lastAnswerFallback=message('assistant',lastAnswer);
+       controller.abort();
+       break;
+     }
+     if(!next){setStatus('');break;}
+     setStatus('سانا در حال آماده کردن ادامهٔ پاسخ…');
+     const data=await next;
+     if(id!==activeTurn||controller.signal.aborted)return;
+     if(!data||!data.answer||lastAnswer.includes(data.answer)||data.model==='source-list'||data.model==='public-search'){
+       setStatus('ادامهٔ پاسخ آماده نشد. برای تلاش دوباره بگو «ادامه بده».');
+       break;
+     }
+     part=data.answer;more=data.hasMore===true;
+     lastAnswer+=' '+part;history[history.length-1].content=lastAnswer;
+   }
  }catch(e){
    if(id===activeTurn){
      const problem=controller.signal.aborted?'پاسخ به‌موقع نرسید.':'فعلاً سرور پاسخ نداد، حتی بعد از تلاش دوباره.';
