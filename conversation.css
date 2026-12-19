@@ -1,0 +1,78 @@
+#preview-card .sana-video-area,#preview-card .sana-video-options{grid-column:1/-1;min-width:0}
+#preview-card .sana-video-primary iframe,#preview-card .sana-video-primary video{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#080c12}
+#preview-card .sana-video-slot{min-width:0;position:relative;background:#111b24}
+#preview-card .sana-video-slot img{object-fit:contain;aspect-ratio:16/9;min-height:200px}
+#preview-card .sana-video-placeholder{display:grid;place-items:center;min-height:130px;padding:16px;text-align:center;color:#b8dee3;font-size:13px}
+#preview-card .sana-video-actions{display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 8px}
+#preview-card .sana-video-actions button{flex:1;min-height:40px}
+#preview-card .sana-video-note,#preview-card .sana-scene-label{font-size:12px;line-height:1.7;color:#b8dee3;padding:8px;margin:0}
+#preview-card .sana-video-options{display:flex;gap:6px;flex-wrap:wrap}
+#preview-card .sana-video-options button,#preview-card .sana-scene-button{background:#13262d;border:1px solid #3d6670;border-radius:10px;color:#bbf2f5;font-size:12px;padding:9px 10px;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+#preview-card .sana-video-options button[aria-pressed=true]{background:#294a50;border-color:#7fc8d5}
+#preview-card .sana-goals{grid-column:1/-1;min-width:0;padding:10px 14px;border:1px solid #365862;border-radius:12px;text-align:start}
+#preview-card .sana-goals summary{cursor:pointer;color:#b8e9ec}
+#preview-card .sana-goals ul{list-style:none;margin:8px 0 0;padding:0}
+#preview-card .sana-goals li{display:flex;align-items:baseline;flex-wrap:wrap;gap:.6em;padding:5px 0;font-size:.9rem}
+#preview-card .sana-goals li bdi:first-child{min-width:3em;color:#efcf86;font-variant-numeric:tabular-nums}
+#preview-card .sana-reader-details[hidden],#preview-card .gpu-check[hidden]{display:none!important}
+#preview-card .sana-privacy-disclosure{width:max-content;max-width:100%;color:#a4afb8;font-size:11px;text-align:right}
+#preview-card .sana-privacy-disclosure[open]{width:100%}
+#preview-card .sana-privacy-disclosure summary{cursor:pointer;color:#a4afb8;display:grid;place-items:center;width:34px;height:34px;list-style:none;border:1px solid #37454c;border-radius:10px}
+#preview-card .sana-privacy-disclosure summary::-webkit-details-marker{display:none}
+#preview-card .sana-privacy-disclosure summary:focus-visible{outline:2px solid #9be1ec;outline-offset:3px}
+#preview-card .sana-chat-log:empty{display:none}
+#preview-card .sana-privacy-disclosure .sana-chat-privacy{margin-top:6px}
+
+/* Shared avatar and sports conversations. */
+#preview-card .sana-conversation{max-width:580px;width:100%;padding:16px 19px 20px;margin:0 auto;color:#eee9e2;display:grid;gap:12px}
+#preview-card .sana-conversation h2{font-size:clamp(17px,4vw,21px);line-height:1.5;color:#efcf8e;margin:0}
+#preview-card .sana-conversation .sana-conversation-sub{font-size:12px;line-height:1.8;margin:0;color:#adbcc3}
+#preview-card .sana-chat-log{display:grid;gap:9px;max-height:330px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#52656b transparent;padding:4px 2px}
+#preview-card .sana-chat-message{margin:0;min-width:0;max-width:92%;border-radius:15px;padding:11px 13px;border:1px solid #3e5860;background:#16272f;justify-self:start}
+#preview-card .sana-chat-message.user{background:#29241e;border-color:#66583b;justify-self:end}
+#preview-card .sana-chat-message strong{color:#92dce7;font-size:12px;display:block;margin-bottom:4px}
+#preview-card .sana-chat-message.user strong{color:#e7c581}
+#preview-card .sana-chat-message p{margin:0;font-size:14px;line-height:1.9;color:#eee;white-space:pre-wrap;overflow-wrap:anywhere}
+#preview-card .sana-chat-compose{display:grid;gap:9px;margin:0;width:100%}
+#preview-card .sana-chat-compose textarea{min-height:75px;resize:vertical;line-height:1.8}
+#preview-card .sana-chat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#preview-card .sana-chat-actions button{min-width:0;text-align:center;font-size:13px;overflow-wrap:anywhere;padding:10px 8px}
+#preview-card .sana-chat-actions .secondary[aria-pressed=true]{border-color:#e0b974;background:#41331e;color:#ffdf9e}
+#preview-card .sana-chat-toolbar{display:flex;flex-wrap:wrap;gap:8px}
+#preview-card .sana-chat-toolbar button{min-height:38px;padding:7px 12px;font-size:12px}
+#preview-card .sana-chat-privacy{font-size:11px;line-height:1.75;color:#a7adb7;margin:0}
+#preview-card .sana-chat-media{border:1px solid #405a64;border-radius:17px;background:#101a22;padding:12px;display:grid;gap:10px;min-width:0}
+#preview-card .sana-chat-media[hidden]{display:none!important}
+#preview-card .sana-media-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#preview-card .sana-media-head strong{font-size:14px;color:#a8e8f0}
+#preview-card .sana-media-head button{font-size:12px;min-height:36px;padding:5px 10px}
+#preview-card .sana-media-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#preview-card .sana-media-card{min-width:0;margin:0;overflow:hidden;border:1px solid #35424b;border-radius:12px;background:#151c25}
+#preview-card .sana-media-card img,#preview-card .sana-media-card video{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#080c12}
+#preview-card .sana-media-card img[hidden],#preview-card .sana-media-card video[hidden]{display:none}
+#preview-card .sana-media-card:has(video){grid-column:1/-1}
+#preview-card .sana-media-card figcaption{padding:8px;display:grid;gap:4px;overflow-wrap:anywhere;line-height:1.6}
+#preview-card .sana-media-card figcaption strong{font-size:11px;color:#d8e2e6;unicode-bidi:plaintext}
+#preview-card .sana-media-card figcaption small{font-size:10px;color:#a3b3bc;unicode-bidi:plaintext}
+#preview-card .sana-media-card figcaption a,#preview-card .sana-media-links a{font-size:12px;color:#9be1ec;text-decoration:underline;text-underline-offset:3px}
+#preview-card .sana-media-links{grid-column:1/-1;display:grid;gap:8px}
+#preview-card .sana-reader-details{max-width:calc(100% - 38px);width:540px;margin:0 auto 12px;border:1px solid #514b3c;border-radius:15px;background:#111720;color:#d9c491}
+#preview-card .sana-reader-details summary{padding:13px;cursor:pointer;font-size:13px}
+#preview-card .sana-reader-details .control{padding:8px 12px 14px}
+@media(max-width:400px){#preview-card .sana-conversation{padding:14px 12px}#preview-card .sana-chat-log{max-height:250px}#preview-card .sana-chat-message p{font-size:13px}}
+
+.sana-source-links{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:8px}.sana-source-links a{color:#a7e4eb;font-size:12px;line-height:1.55;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;max-width:100%}
+#preview-card .sana-chat-log{grid-template-columns:minmax(0,1fr)}
+#preview-card .sana-chat-message.assistant{max-width:100%;box-sizing:border-box}
+#preview-card .sana-equation{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;white-space:pre;overflow-x:auto;background:#0a171e;color:#b9f4e3;border:1px solid #375657;border-radius:10px;font:500 clamp(16px,2.1vw,20px)/1.8 ui-monospace,monospace;padding:8px 12px;margin:6px 0;user-select:all;max-width:100%;box-sizing:border-box}
+#preview-card .sana-symbols{display:block;unicode-bidi:plaintext}
+#preview-card .sana-media-card.selected{border-color:#85d8cf}
+#preview-card .sana-media-card:not(.sana-video-primary) img{cursor:pointer}
+#preview-card .sana-media-card figcaption button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#preview-card .sana-chat-media{max-height:min(65vh,520px);overflow:auto;overscroll-behavior:contain}
+#preview-card[data-specialist] .sana-conversation{max-width:none;padding:0}
+#preview-card[data-specialist] button{margin:0}
+#preview-card[data-specialist] button:disabled{opacity:.55;cursor:default}
+#preview-card[data-specialist] button.secondary,#preview-card[data-specialist] .stop{background:#112025;color:#d9ebe7;border:1px solid #49635e}
+#preview-card[data-specialist] .status{font-size:14px;color:#b2e3dc;margin:0}
+#preview-card[data-specialist] .status:empty{display:none}
