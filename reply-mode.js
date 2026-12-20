@@ -6,7 +6,7 @@ export function normalize(value) {
     .replace(/[\u200c\u200d،؛؟?!.,:«»"()[\]]/g,' ')
     .replace(/(توضیحات|عکسش?|فیلمش?|متنش?|فرمولش?)(رو|را)(?=\s|$)/g,'$1 $2')
     .replace(/(فرمول|متن|فیلم|عکس|تصویر|ویدیو|ویدئو|توضیح)(بده|بگو|بفرست|بنویس)(?=\s|$)/g,'$1 $2')
-    .replace(/متنشک(?=\s|$)/g,'متنش').replace(/\s+/g,' ').trim();
+    .replace(/دیفرانسل(?=\s|$)/g,'دیفرانسیل').replace(/متنشک(?=\s|$)/g,'متنش').replace(/\s+/g,' ').trim();
 }
 
 const picture=/(?:^| )(?:عکس(?:ها|ی|ش|ا|اش|شو|شم|اشو|هاش|هاشو)?|تصویر(?:ش|شو|شم|ی|ها)?|تصاویر(?:ش|شو)?|فوتو|images?|photos?|pictures?)(?= |$)/;
@@ -20,7 +20,8 @@ const justExplain=/^(?:(?:سانا|حالا|خب|لطفا|پس|داداش|باب
 
 export function readRequest(value,force='') {
   const s=normalize(value);
-  const formula=/(?:^| )(?:فرمول(?:ها|ش|شو|شم|شون|و|ی)?|فرمل|فورمول|معادله(?:ش|شو)?|formula|equation)(?= |$)/.test(s)
+  const calculation=/(?:مشتق|دیفرانسیل) (?:تابع |عبارت )?.*(?:\bx\b|ایکس|[xyf][=²0-9^]|[= ]\s*x)/.test(s)&&!/مفهوم|چرا|تعریف|فرق|تفاوت|یعنی/.test(s);
+  const formula=(calculation||/(?:^| )(?:فرمول(?:ها|های|ش|شو|شم|شون|و|ی)?|فرمل|فورمول|معادله(?:ش|شو)?|formula|equation)(?= |$)/.test(s))
     && !/فرمول (?:یک|۱|1|وان)(?: مسابقه| ماشین| خودرو| گرند| راننده|$)|فرمول (?:یعنی چی|چیست|چیه)$|بدون فرمول|فرمول (?:نمی ?خوام|نویسی)/.test(s);
   const refers=reference.test(s);
   const explanation=explain.test(s) || /(?:^| )(?:توضیح|توضیحات|شرح|تحلیل)(?: |$)/.test(s) && /بده|بگو|بنویس|کن/.test(s);
@@ -50,13 +51,18 @@ export function readRequest(value,force='') {
     /(?:عکس|تصویر|فیلم|کلیپ|وید[یئ]و)(?:ش|شو|شم)?(?: رو| را)? (?:هم )?بده/.test(s);
   const current=!force && !show && !aboutText && (visualWords || !!kind && explanation
     || /^(?:اولی|دومی|سومی|چهارمی)/.test(s));
-  const follow=!kind && !aboutText && !formula && !previous && (justExplain.test(s) && (explanation||spoken) || /^(?:اینو|اونو|این|این یکی) (?:چیه|چی هست|چی میگه)|^(?:چی می ?بینی|نظرت چیه|چی نوشته|توضیح بده|تحلیلش کن)$/.test(s));
+  const elaboration=/^(?:(?:خب|حالا|لطفا|اینو|همینو|همین رو|اون رو|این رو|برام|یه|یک|با|عددی|ساده|ساده تر|ساده ترش|کوتاه|خلاصه|کامل|بیشتر|مفصل|دقیق|دقیق تر|مرحله به مرحله|جزئیات|مثال|دیگه|هم|و|متنش|متن|رو|را|توضیح|بده|بگو|بزن|بیار|کن|بنویس)(?: |$))+$/.test(s)&&/مثال|ساده تر|خلاصه|مرحله به مرحله|بیشتر|مفصل|توضیح|جزئیات/.test(s);
+  const follow=!kind && !aboutText && !formula && !previous && (elaboration||justExplain.test(s) && (explanation||spoken) || /^(?:اینو|اونو|این|این یکی) (?:چیه|چی هست|چی میگه)|^(?:چی می ?بینی|نظرت چیه|چی نوشته|توضیح بده|تحلیلش کن)$/.test(s));
   const factual=/نتیجه|چند چند|چند شد|گل ?زن|کی گل زد|چه کسی|چرا |چطور |چطوری|چیست|کیه|چی هست|بهم بگو|scorers?|score/.test(s);
   const mediaQuestion=factual||/چیه|چگونه|معنی|فرق|چی میشه|فیلم برداری|چی می ?دونی|تعریف|چطور|نقد |چی می ?دانی|تفاوت|یعنی/.test(s);
   const requestMedia=!!kind&&!current&&(show||send.test(s)||/هایلایت|خلاصه (?:بازی|دیدار)/.test(s)||(!mediaQuestion&&s.length<65));
-  const ordinal=['اول','دوم','سوم','چهارم'].findIndex(n=>new RegExp('(?:^| )'+n+'ی?(?: |$)').test(s));
+  const ordinal=['اول','دوم','سوم','چهارم','پنجم'].findIndex((n,i)=>new RegExp('(?:^| )'+n+'ی?(?:ش|شو|و)?(?: |$)|(?:شماره|فرمول|عکس|مورد) ['+(i+1)+'۱۲۳۴۵'.charAt(i)+'](?: |$)').test(s));
+  const drawing=!force&&!movie.test(s)&&!/عکس واقعی|تصویر واقعی|عکس از|رسم نکن|نکش|بدون نمودار|به شکل (?:متن|کتبی|صوتی|نوشتاری)/.test(s)&&
+    (/(?:نمودار|شکل|دیاگرام|طرح)(?:ش|شو|شم|و)?(?: |$)/.test(s)&&/(?:بکش|رسم|نشون|بده|بیار|بفرست|نمایش|می ?خوام|^نمودار(?:ش|شو)?$|^نمودار (?:تابع |[xy]))/.test(s)&&!explanation||
+      /(?:عکس|تصویر) (?:خود |همین |این )?(?:فرمول|معادله|نمودار)/.test(s)&&show);
+  const aboutDrawing=/(?:این |همین |اون |^)(?:نمودار|شکل|دیاگرام)(?:ش|شو|و)?(?: |$)/.test(s)&&!drawing&&(explanation||/چیه|چی میگه|چرا|یعنی/.test(s));
   return {kind,current,follow,requestMedia,previous,formula:formulaOutput,aboutText,formulaRef,
-    text,voice,explanation,ordinal,factual,spoken,writing,
+    text,voice,explanation,ordinal,factual,spoken,writing,drawing,aboutDrawing,
     mediaOnly:!!force||(!explanation&&!spoken&&!writing&&!formulaOutput&&!factual),
     ambiguous:!!kind&&!requestMedia&&!current || /(?:نشون|پخش کن|نمایش بده|ببینم|تصویری|ویدیو|صحنه|مکتوب|نوشتار|تایپ|رابطه ریاضی|نوشته شده|یادداشت کن|دستور محاسبه)/.test(s)};
 }

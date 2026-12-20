@@ -76,3 +76,14 @@
 #preview-card[data-specialist] button.secondary,#preview-card[data-specialist] .stop{background:#112025;color:#d9ebe7;border:1px solid #49635e}
 #preview-card[data-specialist] .status{font-size:14px;color:#b2e3dc;margin:0}
 #preview-card[data-specialist] .status:empty{display:none}
+
+#preview-card .sana-formula-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#preview-card .sana-chat-message .sana-section-title{color:#f5d399;font-weight:650;margin-top:6px;display:block}
+#preview-card .sana-plot{grid-column:1/-1;min-width:0;margin:0;padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border:1px solid #33555d;border-radius:14px;background:#0a1a24}
+#preview-card .sana-plot svg{display:block;width:100%;height:auto;max-height:250px;direction:ltr}
+#preview-card .sana-plot output,#preview-card .sana-plot bdi{font:500 14px/1.6 ui-monospace,monospace;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;color:#adebdc}
+#preview-card .sana-plot output{background:#142c34;border-radius:8px;padding:6px;color:#ffe1a5;font-size:13px}
+#preview-card .sana-plot label{display:grid;font-size:12px;color:#cfe8e8;gap:2px}
+#preview-card .sana-plot input[type=range]{width:100%;height:28px;display:block;min-width:0;margin:0;padding:0;accent-color:#7fe7d2;direction:ltr;cursor:pointer}
+#preview-card .sana-plot figcaption{font-size:13px;line-height:1.75;color:#c1d9dd}
+#preview-card .sana-plot a{font-size:11px;color:#9be1ec;text-decoration:underline}

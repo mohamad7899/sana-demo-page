@@ -1,4 +1,5 @@
-import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261220-2';
+import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-1';
+import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
 (() => {
 'use strict';
@@ -14,6 +15,7 @@ let history=[],lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,b
 const sport=$('preview-card')?.hasAttribute('data-specialist') ? (new URLSearchParams(location.search).get('sport')||'فوتبال').slice(0,80) : '';
 let currentVideo=null,sceneCount=0,photos=[],currentPhoto=null,focus='',failedQuestion='',failedForce=null;
 let lastReply=null,lastFormula='',lastWritten='',playing=null,awaiting='';
+let subjectParts=[],chosenPart=null,activePlot=null;
 let readingReply=false,listenErrors=0;
 const setStatus=s=>{status.textContent=s;};
 function ui(){
@@ -37,7 +39,7 @@ function cleanTopic(text){
 const privateOrUnsafe=/\b(?:password|address|phone number|email|passport|credit card|porn|nude|gore)\b|شماره تلفن|شماره ملی|کد ملی|شماره کارت|آدرس منزل|رمز عبور|ایمیل|برهنه|جنسی|پورن|سکس|خودکشی/iu;
 const topics=[
  [/رونالدو|cristiano ronaldo|cr7/i,'Cristiano Ronaldo goal','video'],
- [/مسی|lionel messi/i,'Lionel Messi goal','video'],
+ [/(?:^|\s)مسی(?:\s|$)|lionel messi/i,'Lionel Messi goal','video'],
  [/برج ایفل|eiffel tower/i,'Eiffel Tower','image'],
  [/منظومه.?شمسی|solar system/i,'solar system planets','image'],
  [/چرخه.?آب|water cycle/i,'water cycle diagram','image'],
@@ -60,12 +62,28 @@ function renderAnswer(card,reply) {
     if(!value)continue;
     const equation=/^[^آ-ی]*[=≈≃↔→⇒∝≠≤≥<>]|^[A-Za-z0-9ΔΣπμλθρΩαβγ√∫][^آ-ی]*$/.test(value);
     const el=document.createElement(equation?'code':'span');
-    el.className=equation?'sana-equation':'sana-symbols';
+    const heading=reply.parts?.some(part=>part.title===value);
+    el.className=equation?'sana-equation':heading?'sana-section-title':'sana-symbols';
     el.dir=equation?'ltr':'auto';
     el.textContent=value;
     fragments.push(el);
   }
   body.replaceChildren(...fragments);
+  if(reply.parts?.some(canPlot)&&!card.querySelector('.sana-formula-actions')){
+    const actions=document.createElement('div');actions.className='sana-formula-actions';
+    for(const part of reply.parts.filter(canPlot)){
+      const button=document.createElement('button');button.type='button';button.className='sana-scene-button';
+      button.textContent=part.kind==='curve'?'رسم نمودار تابع':part.kind==='orbit'?'نمایش مدار':'نمایش شکل '+part.title;
+      button.addEventListener('click',()=>{
+        if(busy&&!readingReply)return;
+        if(busy)cancelTurn(true);
+        subjectParts=reply.parts;lastFormula=reply.content;
+        showDiagram(part,button.textContent);ui();laterListen();
+      });
+      actions.append(button);
+    }
+    card.append(actions);
+  }
 }
 function display(reply,{reveal=false}={}) {
   const existing=reply.card?.isConnected;
@@ -222,8 +240,27 @@ function clearMedia(){
   mediaRequest?.abort();mediaRequest=null;
   disposeVideo();
   photos=[];currentPhoto=null;
-  if(focus==='image'||focus==='video')focus='';
+  activePlot=null;
+  if(focus==='image'||focus==='video'||focus==='diagram')focus='';
   gallery.hidden=true;mediaItems.replaceChildren();
+}
+function showDiagram(part,q){
+  const plot=diagram(part);
+  if(!plot)return false;
+  clearMedia();
+  chosenPart=part;activePlot=plot;focus='diagram';
+  gallery.hidden=false;mediaTitle.textContent=part.kind==='orbit'?'مدار دایره‌ای دور زمین':part.title;
+  mediaStatus.textContent='';mediaStatus.hidden=true;
+  mediaItems.append(plot.el);
+  const explain=document.createElement('button');
+  explain.type='button';explain.className='sana-scene-button';
+  explain.textContent='این شکل رو توضیح بده';
+  explain.addEventListener('click',()=>void ask(explain.textContent));
+  plot.el.append(explain);
+  gallery.scrollTop=0;setStatus('');
+  remember(q,'شکل تعاملی '+part.title+'\n'+part.equation);
+  gallery.scrollIntoView({block:'nearest'});
+  return true;
 }
 async function explainPhoto(photo,q,signal){
   if(!photo)return 'عکسی برای توضیح انتخاب نشده.';
@@ -298,7 +335,7 @@ async function wikiPhoto(query,signal){
 async function loadMedia(intent,matchReport=null){
  if(!intent)return null;
  clearMedia();const id=mediaSeq;
- gallery.hidden=false;gallery.scrollTop=0;
+ gallery.hidden=false;gallery.scrollTop=0;mediaStatus.hidden=false;
  const timeline=goalList(matchReport?.goals);
  if(timeline)mediaItems.append(timeline);
  mediaTitle.textContent=intent.type==='video'?'فیلم‌های مرتبط':'تصاویر مرتبط';
@@ -821,6 +858,46 @@ async function speakAnswer(text,id,signal){
  }finally{cancel();signal.removeEventListener('abort',cancel);}
 }
 const sensitiveSearch=/https?:\/\/|(?:\+?\d[\d\s().-]{8,}\d)|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/iu;
+function partText(part){return [part.title,part.equation,part.note].filter(Boolean).join('\n');}
+function scienceTurn(q,mode,plan,visualFocus){
+  const s=normalize(q);
+  const ordinal=mode.ordinal>=0&&/(?:^| )(?:(?:فرمول|رابطه|مورد|شماره|نمودار) (?:اول|دوم|سوم|چهارم|پنجم|[1-5۱-۵])ی?|اولی|دومی|سومی|چهارمی|پنجمی)(?:شو|ش|و)?(?: |$)/.test(s);
+  const named=subjectParts.find(p=>s.includes(p.title)||
+    p.kind==='orbit'&&/مدار/.test(s)||p.kind==='curve'&&/(?:نمودار تابع|مشتق|دیفرانسیل)/.test(s));
+  const newDrawing=/[=^]|[xy][²³0-9]|تابع [0-9۰-۹xy]|ایکس|به توان/.test(s);
+  const subject=ordinal?subjectParts[mode.ordinal]:named||chosenPart||(subjectParts.length===1?subjectParts[0]:null);
+  if(activePlot&&!newDrawing&&focus==='diagram'&&(mode.aboutDrawing||mode.follow)){
+    return plan('answer',{reference:activePlot.reference(),plot:true});
+  }
+  if(mode.drawing){
+    if(newDrawing||!subjectParts.length||!named&&!ordinal&&/(?:شکل|دیاگرام|نمودار) (?:مدار|دایره|مساحت|محیط|سرعت|تندی|تابع)/.test(s))return plan('draw-new');
+    const available=subjectParts.filter(canPlot);
+    const part=subject||(!ordinal&&available.length===1?available[0]:null);
+    if(part&&canPlot(part))return plan('draw',{part});
+    return plan('choose',{choices:available});
+  }
+  if(!subjectParts.length||visualFocus&&mode.kind)return null;
+  if(ordinal&&(!visualFocus||/فرمول|رابطه/.test(s))&&!mode.kind){
+    if(!subject)return plan('choose',{choices:subjectParts,select:true});
+    if(mode.explanation||mode.follow||/چرا|مثال|یعنی/.test(s)){
+      mode.formula=false;
+      if(!mode.writing&&!/بدون صدا|حرف نزن|فقط متن/.test(s)){mode.text=false;mode.voice=true;}
+      return plan('answer',{reference:partText(subject),part:subject});
+    }
+    return plan('show-part',{part:subject});
+  }
+  const photoOnly=/^(?:واقعی|حقیقی)$/.test(mediaTerms(q));
+  if(!visualFocus&&mode.requestMedia&&mode.kind==='image'&&(!mediaTerms(q)||photoOnly)){
+    const target=subject||subjectParts.find(p=>p.kind==='orbit');
+    if(target?.kind==='orbit')return plan('image',{query:'satellite',part:target});
+    if(photoOnly)return plan('clarify',{wanted:'image'});
+    if(!target)return plan('choose',{choices:subjectParts});
+    if(canPlot(target))return plan('draw',{part:target});
+    return plan('clarify',{wanted:'image'});
+  }
+  if(!visualFocus&&(mode.follow||mode.formulaRef)&&chosenPart)return plan('answer',{reference:partText(chosenPart),part:chosenPart});
+  return null;
+}
 async function interpretQuestion(q,force,signal,allowRetry=true){
   const mode=readRequest(q,force);
   const plan=(action,fields={})=>({action,mode,source:'conversation',...fields});
@@ -829,6 +906,8 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
   if(privateOrUnsafe.test(q)||sensitiveSearch.test(q))return plan('answer',{source:'privacy'});
   const visual=currentPhoto||currentVideo;
   const visualFocus=focus==='image'||focus==='video';
+  const related=scienceTurn(q,mode,plan,visualFocus);
+  if(related)return related;
   if(!force){
     if(mode.formula&&!mediaTerms(q)&&!lastTopic&&!history.length)return plan('clarify',{wanted:'formula'});
     if(mode.previous&&lastReply&&!visualFocus)return plan('repeat');
@@ -850,7 +929,7 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
   // Reuse a resolved public media topic across "عکسش" → "فیلمش".
   if(mode.requestMedia&&!mediaTerms(q)&&lastTopic&&/^[a-z0-9 -]+$/i.test(lastTopic))return local;
   try{
-    const data=await requestJSON('avatar-intent',{question:q,force:mode.requestMedia?type:'',lastTopic,currentTitle:visual?.item?.title||'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-4).map(m=>({role:m.role,content:m.content.slice(0,250)}))},signal,8000,1);
+    const data=await requestJSON('avatar-intent',{question:q,force:mode.requestMedia?type:'',lastTopic,currentTitle:visualFocus?visual?.item?.title||'':'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,350)}))},signal,8000,1);
     const extra={source:'ai',lookup:data.lookup||undefined,independentFacts:data.independentFacts===true};
     if(data.action==='retry'&&allowRetry&&failedQuestion&&!mode.requestMedia)return plan('retry');
     if(!mode.requestMedia){
@@ -887,12 +966,20 @@ async function playPart(reply,part,id,signal){
 }
 async function deliver(q,first,mode,options,id,signal){
   const entry=remember(q,first.answer);
-  const reply=lastReply={content:first.answer,formula:mode.formula,text:mode.text,voice:mode.voice,card:null};
+  const parts=Array.isArray(first.parts)?first.parts.slice(0,5).filter(p=>p&&typeof p.title==='string'&&typeof p.equation==='string'):[];
+  if(activePlot&&!options.plot&&!options.reference&&!mode.follow)clearMedia();
+  if(parts.length&&!options.selected){
+    subjectParts=parts;
+    chosenPart=parts.length===1?parts[0]:null;
+  }else if(!parts.length&&!options.reference&&!mode.follow&&!options.keepTopic){
+    subjectParts=[];chosenPart=null;
+  }
+  const reply=lastReply={content:first.answer,formula:mode.formula,text:mode.text,voice:mode.voice,card:null,parts};
   lastAnswer=reply.content;
-  focus=reply.formula?'formula':'answer';
+  focus=options.plot?'diagram':reply.formula?'formula':'answer';
   let data=first,soundFailed=false;
   while(id===activeTurn&&!signal.aborted){
-    if(reply.formula)lastFormula=reply.content;
+    if(reply.formula&&!options.selected)lastFormula=reply.content;
     if(reply.text)display(reply);
     if(data.sources?.length&&!reply.hasSources){
       showSources(reply.card||options.parent,data.sources);
@@ -939,13 +1026,47 @@ async function respond(decision,q,parent,id,controller,timer){
     done();setStatus('');
     message('assistant','این مورد باز نیست. اول عکس یا فیلم موردنظرت را انتخاب کن.');return;
   }
+  if(action==='choose'){
+    done();setStatus('');
+    const choices=decision.choices;
+    const card=message('assistant',choices.length?'کدوم مورد رو می‌خوای؟':'برای این رابطه شکل دقیق ندارم. می‌تونی تابع چندجمله‌ای یا موضوع عکس رو مشخص کنی.');
+    const row=document.createElement('div');row.className='sana-formula-actions';
+    for(const part of choices){
+      const b=document.createElement('button');b.type='button';b.className='sana-scene-button';b.textContent=part.title;
+      b.addEventListener('click',()=>{
+        if(busy)return;
+        if(decision.select&&subjectParts.includes(part))void ask('مورد '+(subjectParts.indexOf(part)+1)+(mode.explanation?' رو توضیح بده':' رو بنویس'));
+        else if(canPlot(part))showDiagram(part,b.textContent);
+        else void ask('فرمول '+part.title+' رو بنویس');
+      });row.append(b);
+    }
+    card.append(row);log.scrollTop=log.scrollHeight;return;
+  }
+  if(action==='draw'){done();showDiagram(decision.part,q);return;}
+  if(action==='draw-new'){
+    setStatus('در حال محاسبه و رسم…');
+    const result=await answerDetails(q,signal,{presentation:'diagram'});
+    if(!live())return;
+    done();setStatus('');
+    const part=result.parts?.find(canPlot);
+    if(!part){message('assistant',result.answer);return;}
+    subjectParts=result.parts;lastFormula=result.answer;lastTopic=cleanTopic(mediaTerms(q));
+    showDiagram(part,q);return;
+  }
+  if(action==='show-part'){
+    done();chosenPart=decision.part;
+    const item={answer:partText(chosenPart),parts:[chosenPart]};
+    return deliver(q,item,{...mode,formula:true,text:true,voice:mode.spoken},{parent,selected:true},id,signal);
+  }
   const visual=action==='image'||action==='video';
   const intent=visual?{type:action,query:decision.query,recent:!!decision.recent,...(decision.url?{url:decision.url}:{})}:null;
   const presentation=mode.formula?(mode.voice?'formula-explained':'formula'):mode.text?(mode.voice?'both':'text'):'voice';
-  const options={parent,presentation,lookup:decision.lookup,reference:decision.reference};
+  const options={parent,presentation,lookup:decision.lookup,reference:decision.reference,plot:decision.plot,keepTopic:action==='scene'};
+  if(decision.part)chosenPart=decision.part;
   form.dataset.replyMode=visual&&mode.mediaOnly?action:presentation;
   let data,selection;
   if(visual){
+    if(!decision.part){subjectParts=[];chosenPart=null;}
     if(intent.query)lastTopic=intent.query;
     const matchSearch=action==='video'&&/نتیجه|چند\s*چند|چند شد|گل[‌ ]?زن|کی گل زد|(?:خلاصه|هایلایت)\s+(?:بازی|دیدار|مسابقه)|\b(?:score|result|scorers?)\b/i.test(q);
     let report=null;
@@ -973,12 +1094,17 @@ async function respond(decision,q,parent,id,controller,timer){
   }else if(action==='scene'){
     selection=currentPhoto?(mode.ordinal<0?currentPhoto:selectPhoto(mode.ordinal)):currentVideo;
   }else{
+    if(decision.source==='privacy')lastTopic='';
     if(!decision.reference&&!mode.follow&&decision.source!=='privacy'){
       const topic=cleanTopic(mediaTerms(q));
       if(topic.length>1&&!/^(?:سلام|ممنون|مرسی|باشه|خب|خوبی|بله|ادامه|ادامه بده|چی|چرا)$/.test(topic))lastTopic=topic;
     }
     setStatus(mode.formula?'در حال نوشتن فرمول…':mode.text?'در حال نوشتن پاسخ…':'سانا در حال فکر کردن…');
     data=await answerDetails(q,signal,options);
+    if(data?.needsClarification&&live()){
+      if(mode.formula)awaiting='formula';
+      mode.text=true;mode.formula=false;
+    }
   }
   if(!data&&selection){
     readingReply=false;ui();
