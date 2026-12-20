@@ -1,4 +1,4 @@
-import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261220-1';
+import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261220-2';
 
 (() => {
 'use strict';
@@ -229,7 +229,7 @@ async function explainPhoto(photo,q,signal){
   if(!photo)return 'عکسی برای توضیح انتخاب نشده.';
   const {item,img}=photo;
   setStatus('سانا در حال بررسی همین عکس…');
-  let timer;
+  let timer,frame='';
   try{
     await Promise.race([img.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('image timeout')),7000);})]);
     if(signal.aborted||currentPhoto!==photo)return '';
@@ -238,20 +238,24 @@ async function explainPhoto(photo,q,signal){
     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
     canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    let frame=canvas.toDataURL('image/jpeg',.74);
+    frame=canvas.toDataURL('image/jpeg',.74);
     if(frame.length>148000)frame=canvas.toDataURL('image/jpeg',.42);
-    if(frame.length<=148000){
-      const response=await requestJSON('avatar-scene',{type:'image',frames:[{frame,seconds:0}],source:item.source,title:item.title,question:q.slice(0,250)},signal,24000,1);
+  }catch{frame='';}finally{clearTimeout(timer);}
+  if(signal.aborted||currentPhoto!==photo)return '';
+  const still=frame&&frame.length<=148000?{frames:[{frame,seconds:0}]}:item.provider==='NASA'?{publicStill:true}:null;
+  if(still){
+    try{
+      const response=await requestJSON('avatar-scene',{type:'image',...still,source:item.source,title:item.title,question:q.slice(0,250)},signal,29000,1);
       if(!signal.aborted&&currentPhoto===photo&&typeof response.answer==='string'&&response.answer.trim())return response.answer.trim();
-    }
-  }catch{}finally{clearTimeout(timer);}
+    }catch{ /* The source caption is still useful if vision is unavailable. */ }
+  }
   if(signal.aborted||currentPhoto!==photo)return '';
   return describeFromSource(item,q,signal,'عکس');
 }
 async function describeFromSource(item,q,signal,kind){
   const title=String(item.title||kind).slice(0,160);
   const description=String(item.description||'').replace(/https?:\/\/\S+|<[^>]*>/gi,' ').slice(0,300);
-  const notice='به تصویر '+kind+' دسترسی نداشتم. ';
+  const notice=kind==='عکس'?'به خود عکس برای بررسی مستقیم دسترسی نداشتم. ':'به فریم‌های فیلم دسترسی نداشتم. ';
   if(description){
     try{
       const data=await answerDetails(q,signal,{reference:'عنوان و توضیح ناشر '+kind+'، بدون دسترسی به خود تصویر. فقط محتوای توضیح ناشر در دسترس است. '+title+'\n'+description});
@@ -259,6 +263,36 @@ async function describeFromSource(item,q,signal,kind){
     }catch{}
   }
   return notice+'عنوانی که ناشر ثبت کرده «'+title+'» است.';
+}
+
+// When the service could not resolve a public photo, use the same short
+// public term in the Wikimedia API. Never forward the conversation or cookies.
+async function wikiPhoto(query,signal){
+ if(typeof query!=='string'||query.length<2||query.length>100||privateOrUnsafe.test(query)||sensitiveSearch.test(query)||cleanTopic(query)!==query)return [];
+ const title=query[0].toUpperCase()+query.slice(1);
+ const base=/[\u0600-\u06ff]/.test(title)?'https://fa.wikipedia.org':'https://en.wikipedia.org';
+ const api=new URL(base+'/w/api.php');
+ api.search=new URLSearchParams({action:'query',prop:'pageimages',titles:title,redirects:'1',pilicense:'free',piprop:'thumbnail',pithumbsize:'500',format:'json',formatversion:'2',origin:'*'});
+ const summary=base+'/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'));
+ const controller=new AbortController(),cancel=()=>controller.abort();
+ const timer=setTimeout(cancel,5200);
+ signal.addEventListener('abort',cancel,{once:true});
+ try{
+  const image=await Promise.any([api,summary].map(async url=>{
+   const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
+   if(!response.ok)throw Error('article unavailable');
+   const data=await response.json();
+   const page=data.query?.pages?.[0]||(data.type==='standard'?data:null);
+   const src=trustedURL(page?.thumbnail?.source,'upload.wikimedia.org');
+   const path=src&&new URL(src).pathname;
+   if(!path||!path.startsWith('/wikipedia/commons/'))throw Error('not a Commons photo');
+   const file=path.split('/').at(path.startsWith('/wikipedia/commons/thumb/')?-2:-1);
+   if(!file||!/\.(?:jpg|jpeg|png|webp|gif)$/i.test(file)||privateOrUnsafe.test(decodeURIComponent(file)))throw Error('unsupported image');
+   return {type:'image',title:String(page.title||title).slice(0,140),url:src,source:'https://commons.wikimedia.org/wiki/File:'+file,provider:'Wikimedia Commons'};
+  }));
+  return [image];
+ }catch{return [];}
+ finally{cancel();clearTimeout(timer);signal.removeEventListener('abort',cancel);}
 }
 
 async function loadMedia(intent,matchReport=null){
@@ -273,6 +307,10 @@ async function loadMedia(intent,matchReport=null){
  const c=new AbortController();mediaRequest=c;const deadline=setTimeout(()=>c.abort(),45000);
  try{
   const data=await requestJSON('avatar-media',intent,c.signal,20000,2);if(id!==mediaSeq||disposed)return;
+  if(intent.type==='image'&&data.ok&&data.publicQuery&&!data.items?.length&&!c.signal.aborted){
+    data.items=await wikiPhoto(data.publicQuery,c.signal);
+    if(id!==mediaSeq||disposed||c.signal.aborted)return;
+  }
   let count=0;
   const candidates=[];
   for(const item of (Array.isArray(data.items)?data.items:[]).slice(0,12)){

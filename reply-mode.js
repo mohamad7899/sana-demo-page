@@ -33,7 +33,9 @@ export function readRequest(value,force='') {
     || /^(?:(?:فقط|هم|خب|حالا|بابا|لطفا) )*(?:متن|متنش|متنشو|تکست|text)$/.test(s));
   const spoken=readAloud.test(s);
   const previous=(writing||spoken) && (transcription.test(s)||/^(?:بابا )?بنویس (?:همش|هی|چرا) /.test(s)||/^(?:همون|هر) چی گفتی (?:رو )?بنویس/.test(s));
-  const formulaRef=formula && (refers || /^(?:حالا )?(?:فرمول|معادله)(?: رو| را)? (?:توضیح|شرح|تشریح|تحلیل)/.test(s)) && explanation;
+  const formulaRef=formula && explanation && (refers ||
+    /(?:^| )(?:فرمول|معادله)(?:ش|شو|و)?(?: رو| را)? (?:توضیح|شرح|تشریح|تحلیل)/.test(s) ||
+    /(?:توضیح بده|توضیح می ?دی|شرح بده|تحلیل کن) (?:فرمول|معادله)(?:ش|شو|و)?(?: رو| را)?$/.test(s));
   // “Explain this text/formula” names the input, not a request for more text.
   const formulaOutput=formula&&!formulaRef;
   const text=!noText && (writing || formulaOutput || noVoice);
