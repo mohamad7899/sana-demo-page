@@ -1674,6 +1674,21 @@ let renderer=null,context=null,audio=null,url=null,controller=null,aligned=null,
 let demoStart=0,demoDuration=0,demoFrames=null,utterance=null;
 let externalAudio=null,externalCleanup=null,nativeSpeaking=false;
 let expression=0,question=0,open=0,spread=0,smileAmount=0,last=0;
+// Blend a short reaction into the existing portrait. Lip opening and
+// phoneme timing still come exclusively from the voice track.
+const expressions={
+  warm:{smile:1.35,tilt:.017,brow:.75,nod:.003},
+  playful:{smile:2.05,tilt:-.034,brow:1.5,nod:.005},
+  gentle:{smile:.12,tilt:.018,brow:.35,nod:.0025}
+};
+let reaction=null,reactionStart=0,releaseAt=0,lean=0;
+function react(tone){
+  const next=Object.hasOwn(expressions,tone)?expressions[tone]:null;
+  const now=performance.now();
+  if(!next||reaction!==next||now>releaseAt)reactionStart=now;
+  reaction=next;releaseAt=now+1950;
+}
+window.sanaReactToReply=react;
 let nextBlink=performance.now()+2400,blinkStart=-1,blinkLength=160;
 let gazeStart=performance.now(),nextGaze=gazeStart+1900,gazeX=0,gazeY=0,targetX=0,targetY=0;
 let frame=0,visible=!document.hidden,active=true;
@@ -1721,11 +1736,15 @@ function tick(now){
   if(speaking&&playingAudio&&aligned){const duration=playingAudio.duration;const adjusted=externalAudio&&aligned.approximate&&Number.isFinite(duration)&&duration>0?playingAudio.currentTime*aligned.frames.length*STEP/duration:playingAudio.currentTime;pose=poseAt(aligned.frames||aligned,adjusted);progress.value=duration?clamp(playingAudio.currentTime/duration):0;}
   else if(speaking&&demoFrames){const elapsed=(now-demoStart)/1000;pose=poseAt(demoFrames,elapsed);progress.value=clamp(elapsed/demoDuration);if(elapsed>=demoDuration&&!nativeSpeaking){finish('پیش‌نمایش حرکت تمام شد.');}}
   const natural=motionToggle.checked;
-  const smile=speaking?expression*.025*(.35+.65*pose.level):0;
+  const age=(now-reactionStart)/1000;
+  const strength=natural&&reaction?smooth(age/.36)*smooth((releaseAt-now)/650):0;
+  const warmth=strength*(reaction?.smile||0);
+  const baseSmile=speaking?expression*(.35+.65*pose.level):0;
+  const smile=Math.max(baseSmile*.025,warmth*.024);
   // Time-based attack/release rather than frame-based twitching.
   open+=(pose.opening-open)*(1-Math.exp(-dt/(pose.opening>open?.038:.05)));
   spread+=(pose.spread+smile-spread)*(1-Math.exp(-dt/.065));
-  smileAmount+=(speaking?expression*(.35+.65*pose.level)-smileAmount:-smileAmount)*(1-Math.exp(-dt/.16));
+  smileAmount+=(Math.max(baseSmile,warmth*(1-pose.level*.22))-smileAmount)*(1-Math.exp(-dt/.16));
   origRender(open,spread,smileAmount);
   let blink=0;
   if(natural){
@@ -1735,11 +1754,13 @@ function tick(now){
     if(now>=nextGaze){gazeStart=now;targetX=(Math.random()-.5)*3.1;targetY=(Math.random()-.5)*1.5;nextGaze=now+1900+Math.random()*2600;}
     gazeX+=(targetX-gazeX)*(1-Math.exp(-dt/.15));gazeY+=(targetY-gazeY)*(1-Math.exp(-dt/.15));
   }else{gazeX=0;gazeY=0;}
-  const brow=natural&&speaking?(question*.9+expression*.45)*pose.level:0;
-  renderEyes(blink,gazeX,gazeY,brow);
-  const tilt=natural?(Math.sin(t*.72)*.007+(speaking?Math.sin(t*1.1)*.008*pose.level:0)):0;
+  const brow=(natural&&speaking?(question*.9+expression*.45)*pose.level:0)+strength*(reaction?.brow||0)*Math.exp(-age*.95);
+  renderEyes(Math.max(blink,warmth*.046),gazeX,gazeY,brow);
+  lean+=(strength*(reaction?.tilt||0)-lean)*(1-Math.exp(-dt/.19));
+  const tilt=natural?(lean+Math.sin(t*.72)*.007+(speaking?Math.sin(t*1.1)*.008*pose.level:0)):0;
   const sx=natural?Math.sin(t*.52)*.0035:0;
-  const sy=natural?(Math.cos(t*.68)*.0015-(speaking?pose.level*.002:0)):0;
+  const nod=strength*(reaction?.nod||0)*Math.sin(age*5.2)*Math.exp(-age*.9);
+  const sy=natural?(nod+Math.cos(t*.68)*.0015-(speaking?pose.level*.002:0)):0;
   const breath=natural?(Math.sin(t*1.35)+1)/2:0;
   if(renderer?.lost)useCanvas('ارتباط با WebGL قطع شد؛ موتور Canvas 2D بدون توقف گفتار جایگزین شد.');
   if(renderer&&!renderer.lost){
@@ -1755,6 +1776,7 @@ function tick(now){
   frame=requestAnimationFrame(tick);
 }
 function finish(message,quiet=false){
+ if(reaction&&speaking)releaseAt=Math.min(releaseAt,performance.now()+800);
  speaking=false;demoFrames=null;aligned=null;
  if(externalCleanup){externalCleanup();externalCleanup=null;}
  if(externalAudio){const previous=externalAudio;externalAudio=null;previous.pause();}
@@ -1767,9 +1789,10 @@ function finish(message,quiet=false){
  if(!quiet){status.textContent=message||'آماده‌ام دوباره صحبت کنم.';progress.value=0;}
  document.getElementById('preview-card').classList.remove('speaking');
 }
-function begin(text){
+function begin(text,tone=''){
  session++;finish('',true);
- expression=/خوش|سلام|ممنون|عالی|شاد|دوست|مرسی|تبریک/.test(text)?1:.15;
+ react(tone);
+ expression=tone?(reaction?.smile||0)*.62:/خوش|سلام|ممنون|عالی|شاد|دوست|مرسی|تبریک/.test(text)?1:.15;
  question=/[؟?]|چطور|چرا|چگونه/.test(text)?1:0;
  play.disabled=true;demo.disabled=true;stopButton.disabled=false;progress.value=0;
  return session;
@@ -1781,16 +1804,17 @@ function estimatedFrames(text){
  return frames.length?frames:[{tag:'pause',level:0}];
 }
 function markSpeaking(message){
+ if(reaction)releaseAt=Infinity;
  speaking=true;status.textContent=message;document.getElementById('preview-card').classList.add('speaking');
 }
 // Existing chat / microphone audio uses the same face engine without a second TTS request.
 // Only a locally generated blob URL is decoded; remote media are never fetched here.
-window.sanaAnimateAudio=(element,text='')=>{
+window.sanaAnimateAudio=(element,text='',tone='')=>{
  let id=0,closed=false;
  const release=()=>{element.removeEventListener('playing',start);element.removeEventListener('ended',end);element.removeEventListener('pause',end);element.removeEventListener('error',end);closed=true;};
  const end=()=>{if(!id||id!==session){release();return;}externalAudio=null;finish('پخش تمام شد.');};
  const start=()=>{
-   if(closed||id)return;id=begin(text);externalAudio=element;externalCleanup=release;
+   if(closed||id)return;id=begin(text,tone);externalAudio=element;externalCleanup=release;
    aligned={frames:estimatedFrames(text),approximate:true};
    markSpeaking('سانا در حال گفتگو است…');
    const src=element.currentSrc||element.src;
@@ -1809,10 +1833,10 @@ window.sanaAnimateAudio=(element,text='')=>{
  element.addEventListener('ended',end);element.addEventListener('pause',end);element.addEventListener('error',end);
  if(!element.paused&&!element.ended)start();
 };
-window.sanaAnimateUtterance=u=>{
+window.sanaAnimateUtterance=(u,tone='')=>{
  let id=0;
  u.addEventListener('start',()=>{
-   id=begin(u.text);utterance=u;nativeSpeaking=true;demoFrames=estimatedFrames(u.text);
+   id=begin(u.text,tone);utterance=u;nativeSpeaking=true;demoFrames=estimatedFrames(u.text);
    demoDuration=demoFrames.length*STEP;demoStart=performance.now();
    markSpeaking('سانا در حال صحبت است؛ زمان‌بندی تخمینی مرورگر');
  },{once:true});
@@ -1878,7 +1902,7 @@ if(img.complete&&img.naturalWidth)init();else img.addEventListener('load',init,{
 
 
 </script>
-<script type="module" src="conversation.js?v=20261221-2"></script>
+<script type="module" src="conversation.js?v=20261221-3"></script>
 <style id="sana-home-hide-specialist">#sana-public-ai-toggle,#sd-sana-orb-button{display:none!important}</style>
 <script>
 (function(){function hide(){const el=document.getElementById('sana-public-ai-toggle');if(el){el.hidden=true;el.style.setProperty('display','none','important');}for(const b of document.querySelectorAll('button,a,[role="button"]')){const t=b.textContent.replace(/[\s\u200c\u200d✦✨]/g,'');if(t==='گفتوگوبامتخصص'||t==='گفتگوبامتخصص'){b.hidden=true;b.style.setProperty('display','none','important');}}}hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});})();
