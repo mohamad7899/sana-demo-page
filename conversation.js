@@ -233,6 +233,7 @@ function selectPhoto(index) {
   if(!photos[index])return null;
   currentPhoto=photos[index];focus='image';
   photos.forEach(photo=>photo.card.classList.toggle('selected',photo===currentPhoto));
+  mediaStatus.textContent='عکس '+(index+1).toLocaleString('fa-IR')+' از '+photos.length.toLocaleString('fa-IR')+(currentPhoto.analysis?' · '+currentPhoto.analysis:'');
   return currentPhoto;
 }
 function clearMedia(){
@@ -265,6 +266,11 @@ function showDiagram(part,q){
 async function explainPhoto(photo,q,signal){
   if(!photo)return 'عکسی برای توضیح انتخاب نشده.';
   const {item,img}=photo;
+  const label=text=>{
+    if(signal.aborted||currentPhoto!==photo)return;
+    photo.analysis=text;
+    selectPhoto(photos.indexOf(photo));
+  };
   setStatus('سانا در حال بررسی همین عکس…');
   let timer,frame='';
   try{
@@ -280,13 +286,22 @@ async function explainPhoto(photo,q,signal){
   }catch{frame='';}finally{clearTimeout(timer);}
   if(signal.aborted||currentPhoto!==photo)return '';
   const still=frame&&frame.length<=148000?{frames:[{frame,seconds:0}]}:item.provider==='NASA'?{publicStill:true}:null;
+  let reason='فقط توضیح ناشر، فایل عکس در دسترس نبود';
   if(still){
     try{
       const response=await requestJSON('avatar-scene',{type:'image',...still,source:item.source,title:item.title,question:q.slice(0,250)},signal,29000,1);
-      if(!signal.aborted&&currentPhoto===photo&&typeof response.answer==='string'&&response.answer.trim())return response.answer.trim();
-    }catch{ /* The source caption is still useful if vision is unavailable. */ }
+      if(!signal.aborted&&currentPhoto===photo&&typeof response.answer==='string'&&response.answer.trim()){
+        label('تحلیل خود عکس');
+        return response.answer.trim();
+      }
+    }catch(error){
+      if(error.status===502||error.status===503)reason='فقط توضیح ناشر، تحلیل تصویر در دسترس نبود';
+      else if(error.status===400||error.status===413)reason='فقط توضیح ناشر، قالب عکس پشتیبانی نشد';
+      else if(error.status!==422)reason='فقط توضیح ناشر، ارتباط با سرویس تصویر قطع شد';
+    }
   }
   if(signal.aborted||currentPhoto!==photo)return '';
+  label(reason);
   return describeFromSource(item,q,signal,'عکس');
 }
 async function describeFromSource(item,q,signal,kind){
@@ -295,8 +310,10 @@ async function describeFromSource(item,q,signal,kind){
   const notice=kind==='عکس'?'به خود عکس برای بررسی مستقیم دسترسی نداشتم. ':'به فریم‌های فیلم دسترسی نداشتم. ';
   if(description){
     try{
-      const data=await answerDetails(q,signal,{reference:'عنوان و توضیح ناشر '+kind+'، بدون دسترسی به خود تصویر. فقط محتوای توضیح ناشر در دسترس است. '+title+'\n'+description});
-      return notice+'طبق توضیحات ناشر، '+data.answer;
+      const data=await answerDetails('فقط متن ناشر را در یک جمله به فارسی روان خلاصه کن. هیچ جزئیاتی از خودت اضافه نکن.',signal,{noHistory:true,reference:'عنوان و توضیح ناشر '+kind+'، بدون دسترسی به خود تصویر. فقط محتوای توضیح ناشر در دسترس است. '+title+'\n'+description});
+      if(data.answer.length<420&&!/می[‌ ]?(?:بین|توان دید)|دیده می|پس[‌ ]?زمینه|سمت (?:راست|چپ)|قابل مشاهده/.test(data.answer)){
+        return notice+'طبق توضیحات ناشر، '+data.answer.replace(/^(?:(?:طبق|بر ?اساس) توضیح(?:ات)? ناشر[،,: ]*)+/,'');
+      }
     }catch{}
   }
   return notice+'عنوانی که ناشر ثبت کرده «'+title+'» است.';
@@ -671,8 +688,8 @@ function showSources(parent,sources){
  }
  if(list.childElementCount)parent.append(list);
 }
-async function answerDetails(question,signal,{lookup,continueAnswer=false,presentation='voice',reference}={}){
- const context=history.slice(-10).map(m=>m.role==='assistant'?{...m,content:m.content.slice(-4800)}:m);
+async function answerDetails(question,signal,{lookup,continueAnswer=false,presentation='voice',reference,noHistory=false}={}){
+ const context=noHistory?[]:history.slice(-10).map(m=>m.role==='assistant'?{...m,content:m.content.slice(-4800)}:m);
  const data=await requestJSON('assistant',{question,history:context,lookup,continueAnswer,presentation,sport,reference:reference?.slice(0,4800)},signal,40000,2);
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');
  form.dataset.answerModel=typeof data.model==='string'?data.model:'';return {...data,answer};
