@@ -374,7 +374,10 @@ async function loadMedia(intent,matchReport=null){
     for(const c of automaticCandidates){
       if(providers.has(c.provider))duplicates.push(c);else{primary.push(c);providers.add(c.provider);}
     }
-    automaticCandidates=[...primary,...duplicates].sort((a,b)=>Number(a.mode==='post')-Number(b.mode==='post'));
+    // Keep alternative embeds selectable, but don't cycle through several
+    // players from the same unavailable service. Prefer native playback.
+    const priority=item=>item.mode==='direct'?0:item.mode==='post'?3:item.provider==='Dailymotion'?2:1;
+    automaticCandidates=[...primary,...duplicates.filter(item=>item.mode==='direct')].sort((a,b)=>priority(a)-priority(b));
     if(!candidates.length){
       if(timeline)timeline.open=true;
       mediaStatus.textContent=intent.recent?'ویدیوی جدید و قابل پخش تأیید نشد؛ فیلم قدیمی به جای جدید نمایش نمی‌دهم.':'ویدیوی قابل پخش پیدا نشد.';
@@ -517,7 +520,7 @@ async function loadMedia(intent,matchReport=null){
           }).catch(()=>{
             if(!active())return;
             if(!iframe){iframe=document.createElement('iframe');iframe.src=player.href;iframe.title=title;iframe.allow='autoplay; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';slot.replaceChildren(iframe);}
-            update('unverified','پخش‌کننده رسمی آماده است؛ شروع خودکار هنوز تأیید نشده.');
+            update('unverified','شروع پخش در این منبع تأیید نشد. می‌توانی فیلم را در سایت اصلی باز کنی.');
           });
         }
       }else{
@@ -561,8 +564,8 @@ async function loadMedia(intent,matchReport=null){
       if(id!==mediaSeq||disposed)return null;
       if(manualSelection)return manualSelection;
       if(state==='cancelled')return null;
-      if(state==='playing'||state==='post'||state==='blocked')break;
-      // Try an independent source even when autoplay was blocked or its state can't be confirmed.
+      if(state==='playing'||state==='post'||state==='blocked'||(state==='unverified'&&chosen.item.provider==='Aparat'))break;
+      // Aparat uses its own manual controls. Leave it visible for the viewer.
     }
     if(chosen&&chosen.status!=='playing'){
       if(timeline)timeline.open=true;
