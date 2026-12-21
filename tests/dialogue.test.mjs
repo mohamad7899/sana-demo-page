@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {Dialogue,recall,listItems} from '../dialogue.js';
+import {readRequest,mediaTerms} from '../reply-mode.js';
+
+function storage(){
+  const map=new Map();
+  return {getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+}
+const ask=(d,q)=>recall(d.turns,q,readRequest(q));
+const a={kind:'velocity',title:'سرعت متوسط',equation:'v = Δx / Δt'};
+const b={kind:'curve',title:'دیفرانسیل تابع',equation:'dy = 2x dx',coefficients:[0,0,1]};
+
+test('a public discussion and each specialist are independent across refresh and reset',()=>{
+  const store=storage(),home=new Dialogue('',store),sport=new Dialogue('فوتبال',store);
+  home.add('سؤال اصلی','پاسخ اصلی',{written:true});
+  sport.add('آفساید','پاسخ ورزشی');
+  assert.equal(new Dialogue('',store).last.content,'پاسخ اصلی');
+  assert.equal(new Dialogue('والیبال',store).last,undefined);
+  home.reset();
+  assert.equal(new Dialogue('',store).last,undefined);
+  assert.equal(new Dialogue('فوتبال',store).last.q,'آفساید');
+});
+
+test('specific formula survives switching topics, social replies, media and a reload',()=>{
+  const store=storage(),d=new Dialogue('',store);
+  d.add('سرعت و دیفرانسیل','هر دو',{kind:'formula',formula:true,parts:[a,b]});
+  d.add('فیلمش رو بده','عنوان فیلم',{kind:'video'});
+  d.add('سلام','درود',{kind:'chat'});
+  d.add('مساحت دایره','A=πr²',{kind:'formula',formula:true});
+  const restored=new Dialogue('',store);
+  assert.equal(ask(restored,'برگرد به همون فرمول اول').target.part.kind,'velocity');
+  assert.deepEqual(ask(restored,'دومین فرمول رو توضیح بده').target.part,b);
+  assert.equal(ask(restored,'فرمول شماره ۳ رو بنویس').target.content,'A=πr²');
+  assert.ok(ask(restored,'برگرد به فرمول چهارم').ask);
+  assert.equal(ask(restored,'فرمول ۱ مسابقه داره؟'),null);
+  assert.equal(mediaTerms('یه فیلم آموزشی ازش نشون بده'),'');
+  assert.equal(mediaTerms('یه فیلم آموزشی از مریخ بفرست'),'آموزشی مریخ');
+});
+
+test('ordinal recall returns the actual user words, never a rewritten intent or an unrelated position',()=>{
+  const d=new Dialogue('',storage());
+  d.add('فرمول شتاب','الف',{asked:'نه منظورم شتاب بود'});
+  d.add('سؤال بعد','ب');
+  assert.equal(ask(d,'اولین سوالم چی بود؟').quote,'نه منظورم شتاب بود');
+  assert.equal(ask(d,'سؤال دوم من چی بود؟').quote,'سؤال بعد');
+  assert.equal(ask(d,'برگرد به جواب اول').target.content,'الف');
+  for(let i=0;i<65;i++)d.add('سؤال '+i,'جواب '+i);
+  assert.equal(d.turns.length,60);
+  assert.ok(ask(d,'اولین سوالم چی بود؟').ask);
+  assert.equal(ask(d,'آخرین سوالم چی بود؟')?.quote,d.last.q);
+});
+
+test('remembered statements and corrections are retrieved with relevant history outside the recent window',()=>{
+  const d=new Dialogue('',storage());
+  d.add('یادت باشه اسم پروژه آسمانه','باشه');
+  d.add('اشتباه گفتم، اسم پروژه بارانه','باران');
+  for(let i=0;i<16;i++)d.add('تمرین '+i,'پاسخ '+i);
+  const {history,earlier}=d.context('گفته بودم اسم پروژه چی بود؟');
+  assert.equal(history.length,12);
+  assert.equal(history[0].content,'تمرین 10');
+  assert.equal(history.at(-1).content,'پاسخ 15');
+  assert.equal(earlier[0].answer,'باشه');
+  assert.equal(earlier[1].answer,'باران');
+  assert.ok(earlier.length<=6);
+});
+
+test('long responses retain both opening and closing without flooding the next request',()=>{
+  const d=new Dialogue('',storage());
+  for(let i=0;i<22;i++)d.add('زمین '+i,'شروع'+'الف'.repeat(8000)+'پایان');
+  const {history,earlier}=d.context('زمین');
+  for(const s of [history.at(-1).content,history[1].content,earlier[0].answer]){
+    assert.match(s,/^شروع.*پایان$/);
+    assert.ok(s.length<=4800);
+  }
+  assert.ok(earlier[0].answer.length<=460);
+});
+
+test('personal and sensitive content never supplies media search context or a stored credential',()=>{
+  const store=storage(),d=new Dialogue('',store);
+  d.add('یادت باشه اسم تیم من آذر هست','حتماً');
+  d.add('شماره تلفن ۰۹۱۲۱۲۳۴۵۶۷','خصوصی');
+  d.add('موضوع خصوصی','خصوصی',{private:true});
+  d.add('موضوع عمومی','الف');
+  assert.deepEqual(d.mediaHistory().map(m=>m.content),['موضوع عمومی','الف']);
+  const saved=new Dialogue('',store);
+  assert.equal(saved.turns.length,2);
+  assert.equal(ask(saved,'سؤال دوم من چی بود؟').quote,undefined);
+  assert.equal(ask(saved,'سؤال چهارم چی بود؟').quote,'موضوع عمومی');
+});
+
+test('broken storage and corrupted transcripts do not break a conversation',()=>{
+  const store=storage(),d=new Dialogue('',store);
+  for(const data of ['{}','oops','[null,{"kind":"formula","q":5}]']){
+    store.setItem(d.key,data);
+    assert.deepEqual(new Dialogue('',store).turns,[]);
+  }
+  const blocked=new Dialogue('',{getItem(){throw Error()},setItem(){throw Error()}});
+  blocked.add('الف','ب');
+  assert.equal(blocked.last.content,'ب');
+  blocked.reset();assert.equal(blocked.last,undefined);
+});
+
+test('explicit preferences can be revised without a one-turn request changing them',()=>{
+  const d=new Dialogue('',storage());
+  d.add('فقط متن بده','باشه');assert.equal(d.preference(),'');
+  d.add('از این به بعد فقط متنی جواب بده','باشه');assert.equal(d.preference(),'text');
+  d.add('فقط بگو','الف');assert.equal(d.preference(),'text');
+  d.add('از حالا به بعد هم بنویس هم بگو','ب');assert.equal(d.preference(),'both');
+  d.add('از این به بعد مثل قبل','ج');assert.equal(d.preference(),'');
+});
+
+test('a list maintains distinct items across Persian, Arabic and Latin numbering',()=>{
+  assert.deepEqual(listItems('رنگ‌ها\n۱. آبی\n۲) طلایی\n٣- سبز\nشرح سبز\n4. سفید'),['آبی','طلایی','سبز\nشرح سبز','سفید']);
+  assert.deepEqual(listItems('متن معمولی\nبا دو بند'),[]);
+});

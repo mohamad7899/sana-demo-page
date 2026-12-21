@@ -1,4 +1,5 @@
-import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-1';
+import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
+import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-5';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
 (() => {
@@ -11,12 +12,14 @@ const form=$('sana-conversation-form'), input=$('sana-chat-question'), log=$('sa
 if(!form||!input||!log||!mic||!status||!gallery)return;
 const API='https://sana-admin-panel.pages.dev/api/';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let history=[],lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,busy=false,voiceActive=false,rec=null,relistenTimer=null,mediaRequest=null,mediaSeq=0,disposed=false,nativeVoice=null;
+let lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,busy=false,voiceActive=false,rec=null,relistenTimer=null,mediaRequest=null,mediaSeq=0,disposed=false,nativeVoice=null;
 const sport=$('preview-card')?.hasAttribute('data-specialist') ? (new URLSearchParams(location.search).get('sport')||'فوتبال').slice(0,80) : '';
+const thread=new Dialogue(sport);
 let currentVideo=null,sceneCount=0,photos=[],currentPhoto=null,focus='',failedQuestion='',failedForce=null;
 let lastReply=null,lastFormula='',lastWritten='',playing=null,awaiting='';
 let subjectParts=[],chosenPart=null,activePlot=null;
 let readingReply=false,listenErrors=0;
+let typedQuestion='';
 const setStatus=s=>{status.textContent=s;};
 function ui(){
   send.disabled=busy&&!readingReply;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
@@ -28,7 +31,7 @@ function message(role,text){
   const item=document.createElement('article');item.className='sana-chat-message '+role;
   const label=document.createElement('strong');label.textContent=role==='user'?'شما':sport?'متخصص '+sport:'سانا';
   const body=document.createElement('p');body.textContent=text;item.append(label,body);
-  log.append(item);while(log.children.length>24)log.firstElementChild.remove();
+  log.append(item);while(log.children.length>120)log.firstElementChild.remove();
   log.scrollTop=log.scrollHeight;return item;
 }
 function cleanTopic(text){
@@ -90,16 +93,47 @@ function display(reply,{reveal=false}={}) {
   if(!existing)reply.card=message('assistant','');
   renderAnswer(reply.card,reply);
   lastWritten=reply.content;
+  if(reply.entry&&!reply.entry.written){reply.entry.written=true;thread.save();}
   // A long reply should start at its beginning. Do not steal the scroll
   // position from somebody reading earlier lines during a continuation.
   if(!existing||reveal){
     log.scrollTop+=reply.card.getBoundingClientRect().top-log.getBoundingClientRect().top-6;
   }
 }
-function remember(q,answer){
-  history.push({role:'user',content:q},{role:'assistant',content:answer});
-  history=history.slice(-10);
-  return history.at(-1);
+function remember(q,content,meta={}){
+  return thread.add(q,content,{topic:lastTopic,...(busy&&typedQuestion!==q?{asked:typedQuestion}:{}),...meta});
+}
+function restoreThread(){
+  // Recreate text nodes and calculated plots' controls only. No requests,
+  // media loads or automatic speech on reload.
+  for(const entry of thread.turns){
+    message('user',entry.asked||entry.q);
+    lastTopic=entry.topic;
+    if(['image','video','diagram'].includes(entry.kind)){
+      if(entry.kind==='diagram'&&entry.parts?.length){
+        subjectParts=entry.parts;chosenPart=subjectParts[entry.selected]||subjectParts[0];
+        lastFormula=subjectParts.map(partText).join('\n\n');
+      }else{subjectParts=[];chosenPart=null;}
+      continue;
+    }
+    const parts=entry.parts||[],formula=entry.formula===true;
+    if(formula)lastFormula=entry.content;
+    if(!['chat','clarify'].includes(entry.kind)){
+      subjectParts=parts;chosenPart=parts[entry.selected]||null;focus=formula?'formula':'answer';
+    }
+    lastAnswer=entry.content;
+    lastReply={content:entry.content,formula,parts,card:null,conversational:entry.kind==='chat',entry};
+    if(entry.written)display(lastReply);
+  }
+  awaiting=thread.last?.awaiting||'';
+  log.scrollTop=log.scrollHeight;
+}
+function resetThread(){
+  endVoice(true);cancelTurn(true);clearMedia();
+  thread.reset();log.replaceChildren();
+  lastReply=null;lastAnswer=lastWritten=lastFormula=lastTopic=focus=failedQuestion=awaiting='';
+  subjectParts=[];chosenPart=failedForce=playing=null;
+  input.value='';setStatus('گفت‌وگوی تازه شروع شد.');ui();input.focus({preventScroll:true});
 }
 function mediaTopic(q,type){
   const words=mediaTerms(q);
@@ -259,7 +293,8 @@ function showDiagram(part,q){
   explain.addEventListener('click',()=>void ask(explain.textContent));
   plot.el.append(explain);
   gallery.scrollTop=0;setStatus('');
-  remember(q,'شکل تعاملی '+part.title+'\n'+part.equation);
+  lastTopic=part.title;
+  remember(q,'شکل تعاملی '+part.title+'\n'+part.equation,{kind:'diagram',parts:subjectParts,selected:subjectParts.indexOf(part)});
   gallery.scrollIntoView({block:'nearest'});
   return true;
 }
@@ -689,8 +724,8 @@ function showSources(parent,sources){
  if(list.childElementCount)parent.append(list);
 }
 async function answerDetails(question,signal,{lookup,continueAnswer=false,presentation='voice',reference,noHistory=false}={}){
- const context=noHistory?[]:history.slice(-10).map(m=>m.role==='assistant'?{...m,content:m.content.slice(-4800)}:m);
- const data=await requestJSON('assistant',{question,history:context,lookup,continueAnswer,presentation,sport,reference:reference?.slice(0,4800)},signal,40000,2);
+ const context=noHistory?{history:[]}:thread.context(question);
+ const data=await requestJSON('assistant',{question,...context,lookup,continueAnswer,presentation,sport,reference:reference?.slice(0,4800)},signal,40000,2);
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');
  form.dataset.answerModel=typeof data.model==='string'?data.model:'';return {...data,answer};
 }
@@ -922,6 +957,68 @@ function scienceTurn(q,mode,plan,visualFocus){
   if(!visualFocus&&(mode.follow||mode.formulaRef)&&chosenPart)return plan('answer',{reference:partText(chosenPart),part:chosenPart});
   return null;
 }
+function memoryTurn(q,mode,plan,visualFocus){
+  const s=normalize(q);
+  // Keep the complete set for comparisons, even if the message names
+  // a specific item first. Resolve "the next one" only inside a known list.
+  if(!mode.kind&&!visualFocus&&/مقایسه|فرق|تفاوت|کدوم|کدام/.test(s)&&
+    (mode.ordinal>=0||/این دو|هردو|هر دو|بینشون/.test(s))){
+    const prev=thread.subject;
+    const reference=subjectParts.length>1?subjectParts.map(partText).join('\n\n'):prev?.content;
+    if(reference)return plan('answer',{reference});
+  }
+  const relative=/^(?:(?:حالا|خب|لطفا|بریم|برو|سراغ|مورد|گزینه|فرمول) )*(بعدی|قبلی)(?:ش|شو|و)?(?: |$)/.exec(s);
+  if(relative&&!mode.kind&&!visualFocus&&!mode.previous){
+    const direction=relative[1]==='بعدی'?1:-1;
+    if(subjectParts.length>1){
+      const index=chosenPart?subjectParts.indexOf(chosenPart)+direction:direction>0?0:subjectParts.length-1;
+      const part=subjectParts[index];
+      if(!part)return plan('prompt',{prompt:'به انتهای این فهرست رسیدیم. کدوم مورد رو می‌خوای؟'});
+      if(mode.drawing&&canPlot(part))return plan('draw',{part});
+      if(mode.explanation)return plan('answer',{reference:partText(part),part});
+      return plan('show-part',{part});
+    }
+  }
+  const ref=recall(thread.turns,q,mode);
+  if(ref?.ask)return plan('prompt',{prompt:ref.ask});
+  if(ref?.quote)return plan('recall',{target:{content:'گفتی «'+ref.quote+'»'}});
+  if(ref?.target){
+    const t=ref.target;
+    const target=t.part||t.parts?.[t.selected];
+    if(mode.drawing&&canPlot(target))return plan('draw',{part:target,group:t.parts});
+    if(mode.requestMedia&&t.topic){
+      const query=mediaTopic(t.topic,mode.kind);
+      if(query)return plan(mode.kind,{query});
+    }
+    if(mode.explanation||/مثال|ساده تر|دلیل|چرا|خلاصه کن|ادامه بده|مقایسه|دوباره (?:حل|حساب)|جواب بده|پاسخ بده|بررسی کن/.test(s)){
+      mode.formula=false;
+      if(!mode.writing&&!/فقط متن|بدون صدا|حرف نزن|فقط بنویس/.test(s)){
+        mode.text=thread.preference()==='text'||thread.preference()==='both';mode.voice=mode.spoken||thread.preference()!=='text';
+      }
+      return plan('answer',{reference:t.formula?t.content:t.q+'\n'+t.content,part:target,group:t.parts,topic:t.topic});
+    }
+    return plan('recall',{target:t});
+  }
+  const listed=mode.ordinal>=0&&/(?:^| )(?:اولی|دومی|سومی|چهارمی|پنجمی|مورد |گزینه |شماره )/.test(s);
+  if((listed||relative)&&!mode.kind&&!visualFocus&&!subjectParts.length){
+    const prev=thread.subject;
+    const source=prev?.listId?thread.turns.find(t=>t.seq===prev.listId):prev;
+    const items=listItems(source?.content||'');
+    if(items.length){
+      let index=mode.ordinal;
+      if(relative)index=relative[1]==='بعدی'?(prev.index??-1)+1:(prev.index??items.length)-1;
+      const item=items[index];
+      if(!item)return plan('prompt',{prompt:'تو این فهرست '+items.length.toLocaleString('fa-IR')+' مورد داریم. کدوم رو می‌خوای؟'});
+      const list={listId:source.seq,index};
+      if((!mode.explanation&&!/چرا|چطور|مثال|مقایسه|خلاصه|تحلیل|ساده تر/.test(s))&&
+        /فقط|تکرار کن|نشون بده|بگو|بنویس|^(?:اولی|دومی|سومی|چهارمی|پنجمی|بعدی|قبلی)$/.test(s))
+        return plan('recall',{target:{content:item},list});
+      return plan('answer',{reference:source.q+'\n'+item,list});
+    }
+    if(!prev)return plan('prompt',{prompt:'منظورت کدوم فهرسته؟ موضوعش رو بگو.'});
+  }
+  return null;
+}
 async function interpretQuestion(q,force,signal,allowRetry=true){
   const mode=readRequest(q,force);
   const plan=(action,fields={})=>({action,mode,source:'conversation',...fields});
@@ -930,17 +1027,27 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
   if(privateOrUnsafe.test(q)||sensitiveSearch.test(q))return plan('answer',{source:'privacy'});
   const visual=currentPhoto||currentVideo;
   const visualFocus=focus==='image'||focus==='video';
+  const s=normalize(q);
+  if(!force){
+    const preference=thread.preference();
+    if(preference&&!mode.spoken&&!mode.text&&!mode.requestMedia&&!mode.drawing&&!/ننویس|بدون متن|متن نده|فقط صدا/.test(s)){
+      mode.text=preference!=='voice';mode.voice=preference!=='text';
+    }
+    const recallPlan=memoryTurn(q,mode,plan,visualFocus);
+    if(recallPlan)return recallPlan;
+  }
   const related=scienceTurn(q,mode,plan,visualFocus);
   if(related)return related;
   if(!force){
-    if(mode.formula&&!mediaTerms(q)&&!lastTopic&&!history.length)return plan('clarify',{wanted:'formula'});
+    if(mode.formula&&!mediaTerms(q)&&!lastTopic&&!thread.last)return plan('clarify',{wanted:'formula'});
     if(mode.previous&&lastReply&&(!visualFocus||lastReply.conversational))return plan('repeat');
-    if(mode.current || (mode.follow&&visualFocus) || (visualFocus&&mode.previous&&mode.writing)){
+    if(mode.current&&(mode.kind||visualFocus) || (mode.follow&&visualFocus) || (visualFocus&&mode.previous&&mode.writing)){
       if(mode.ordinal>=0&&currentPhoto&&mode.ordinal>=photos.length)return plan('missing');
       return visual&&(!mode.kind||mode.kind===visual.item.type)?plan('scene'):plan('missing');
     }
     if(mode.aboutText||mode.formulaRef||mode.follow&&!visualFocus){
-      const reference=mode.formulaRef?lastFormula:mode.aboutText?lastWritten:lastReply?.content;
+      const reference=mode.formulaRef?lastFormula:mode.aboutText?lastWritten:thread.subject?.content||lastReply?.content;
+      if(!reference)return plan('prompt',{prompt:mode.formulaRef?'کدوم فرمول رو توضیح بدم؟':'کدوم موضوع یا نوشته رو می‌خوای توضیح بدم؟'});
       return plan('answer',{reference});
     }
     if(!mode.requestMedia&&!mode.ambiguous&&!failedQuestion)return plan('answer');
@@ -953,7 +1060,7 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
   // Reuse a resolved public media topic across "عکسش" → "فیلمش".
   if(mode.requestMedia&&!mediaTerms(q)&&lastTopic&&/^[a-z0-9 -]+$/i.test(lastTopic))return local;
   try{
-    const data=await requestJSON('avatar-intent',{question:q,force:mode.requestMedia?type:'',lastTopic,currentTitle:visualFocus?visual?.item?.title||'':'',failedQuestion:allowRetry?failedQuestion:'',history:history.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,350)}))},signal,8000,1);
+    const data=await requestJSON('avatar-intent',{question:q,force:mode.requestMedia?type:'',lastTopic,currentTitle:visualFocus?visual?.item?.title||'':'',failedQuestion:allowRetry?failedQuestion:'',history:thread.mediaHistory()},signal,8000,1);
     const extra={source:'ai',lookup:data.lookup||undefined,independentFacts:data.independentFacts===true};
     if(data.action==='retry'&&allowRetry&&failedQuestion&&!mode.requestMedia)return plan('retry');
     if(!mode.requestMedia){
@@ -989,7 +1096,6 @@ async function playPart(reply,part,id,signal){
   }
 }
 async function deliver(q,first,mode,options,id,signal){
-  const entry=remember(q,first.answer);
   const conversational=first.conversational===true;
   const shy=!sport&&conversational&&first.expression==='shy'&&['warm','playful'].includes(first.tone);
   const tone=shy?'shy':typeof first.tone==='string'&&Object.hasOwn(deliveryStyles,first.tone)?first.tone:'';
@@ -1001,7 +1107,10 @@ async function deliver(q,first,mode,options,id,signal){
   }else if(!conversational&&!parts.length&&!options.reference&&!mode.follow&&!options.keepTopic){
     subjectParts=[];chosenPart=null;
   }
-  const reply=lastReply={content:first.answer,formula:mode.formula,text:mode.text,voice:mode.voice,card:null,parts,tone,conversational};
+  const kind=first.needsClarification?'clarify':options.recall||options.selected?'recall':conversational?'chat':mode.formula?'formula':'answer';
+  const entry=remember(q,first.answer,{kind,formula:mode.formula,written:mode.text,awaiting,
+    parts:subjectParts,selected:subjectParts.indexOf(chosenPart),private:options.private||false,...options.list});
+  const reply=lastReply={content:first.answer,formula:mode.formula,text:mode.text,voice:mode.voice,card:null,parts,tone,conversational,entry};
   // A single downward glance, timed to speech onset even if TTS takes a while.
   // Written replies have no audio event, so react when the text appears.
   if(!shy||!reply.voice)window.sanaReactToReply?.(tone);
@@ -1033,7 +1142,7 @@ async function deliver(q,first,mode,options,id,signal){
       setStatus('ادامهٔ پاسخ آماده نشد. برای تلاش دوباره بگو «ادامه بده».');return;
     }
     reply.content+=(reply.text?'\n':' ')+data.answer;
-    lastAnswer=entry.content=reply.content;
+    lastAnswer=entry.content=reply.content;thread.save();
   }
 }
 async function respond(decision,q,parent,id,controller,timer){
@@ -1043,7 +1152,25 @@ async function respond(decision,q,parent,id,controller,timer){
   if(action==='clarify'){
     done();setStatus('');awaiting=decision.wanted;
     const prompt={formula:'فرمولِ چی رو بنویسم؟',image:'عکسِ چی رو بفرستم؟',video:'فیلمِ چی رو بفرستم؟'};
+    remember(q,prompt[awaiting],{kind:'clarify',written:true,awaiting});
     message('assistant',prompt[awaiting]);return;
+  }
+  if(action==='prompt'){
+    done();setStatus('');
+    remember(q,decision.prompt,{kind:'clarify',written:true});
+    message('assistant',decision.prompt);return;
+  }
+  if(action==='recall'){
+    done();
+    const t=decision.target;
+    if(t.topic)lastTopic=t.topic;
+    if(t.formula){
+      mode.formula=true;mode.text=true;mode.voice=mode.spoken;
+      subjectParts=t.parts||[];chosenPart=t.part||subjectParts[t.selected]||subjectParts[0]||null;
+      lastFormula=t.content;
+    }
+    return deliver(q,{answer:t.content,parts:t.part?[t.part]:t.parts},mode,
+      {parent,recall:true,selected:t.formula,private:t.private,list:decision.list},id,signal);
   }
   if(action==='repeat'){
     done();
@@ -1073,7 +1200,7 @@ async function respond(decision,q,parent,id,controller,timer){
     }
     card.append(row);log.scrollTop=log.scrollHeight;return;
   }
-  if(action==='draw'){done();showDiagram(decision.part,q);return;}
+  if(action==='draw'){done();if(decision.group)subjectParts=decision.group;showDiagram(decision.part,q);return;}
   if(action==='draw-new'){
     setStatus('در حال محاسبه و رسم…');
     const result=await answerDetails(q,signal,{presentation:'diagram'});
@@ -1092,7 +1219,9 @@ async function respond(decision,q,parent,id,controller,timer){
   const visual=action==='image'||action==='video';
   const intent=visual?{type:action,query:decision.query,recent:!!decision.recent,...(decision.url?{url:decision.url}:{})}:null;
   const presentation=mode.formula?(mode.voice?'formula-explained':'formula'):mode.text?(mode.voice?'both':'text'):'voice';
-  const options={parent,presentation,lookup:decision.lookup,reference:decision.reference,plot:decision.plot,keepTopic:action==='scene'};
+  const options={parent,presentation,lookup:decision.lookup,reference:decision.reference,plot:decision.plot,keepTopic:action==='scene',private:decision.source==='privacy',list:decision.list};
+  if(decision.group)subjectParts=decision.group;
+  if(decision.topic)lastTopic=decision.topic;
   if(decision.part)chosenPart=decision.part;
   form.dataset.replyMode=visual&&mode.mediaOnly?action:presentation;
   let data,selection;
@@ -1119,7 +1248,7 @@ async function respond(decision,q,parent,id,controller,timer){
     focus=selection?action:'';
     if(mode.mediaOnly||(!selection&&!data)){
       done();
-      if(selection)remember(q,(action==='image'?'عکس':'فیلم')+' انتخابی از منبع عمومی با عنوان '+String(selection.item.title||intent.query).slice(0,160));
+      if(selection)remember(q,(action==='image'?'عکس':'فیلم')+' انتخابی از منبع عمومی با عنوان '+String(selection.item.title||intent.query).slice(0,160),{kind:action});
       setStatus('');return;
     }
   }else if(action==='scene'){
@@ -1129,8 +1258,8 @@ async function respond(decision,q,parent,id,controller,timer){
     setStatus(mode.formula?'در حال نوشتن فرمول…':mode.text?'در حال نوشتن پاسخ…':'سانا در حال فکر کردن…');
     data=await answerDetails(q,signal,options);
     if(!live())return;
-    if(!data.conversational&&!decision.reference&&!mode.follow&&decision.source!=='privacy'){
-      const topic=cleanTopic(mediaTerms(q));
+    if(!data.conversational&&!data.needsClarification&&!decision.reference&&!mode.follow&&decision.source!=='privacy'&&!/^(?:چرا|چطور|ادامه|بیشتر|مثال|بازم|نه منظورم|یادته|یادت هست|اسمم|از این به بعد|به خاطر بسپار|یادت باشه|بهت گفتم)(?: |$)/.test(normalize(q))){
+      const topic=data.parts?.length===1?data.parts[0].title:cleanTopic(mediaTerms(q));
       if(topic.length>1&&!/^(?:سلام|ممنون|مرسی|باشه|خب|خوبی|بله|ادامه|ادامه بده|چی|چرا)$/.test(topic))lastTopic=topic;
     }
     if(data?.needsClarification&&live()){
@@ -1158,6 +1287,11 @@ async function ask(value,force){
  const normalized=normalize(q);
  // A subject supplied after a short clarification completes that one request.
  // Explicit new requests and topic changes take precedence.
+ const correction=/^(?:نه )?(?:اشتباه گفتم |اشتباه شد )?(?:منظورم|من گفتم|گفتم) (.+?)(?: بود| هست| است)?$/.exec(normalized);
+ if(!force&&(thread.subject?.formula||subjectParts.length)&&correction&&correction[1].length<64&&
+    !/[0-9۰-۹؟?!]|فرمول|متن|عکس|فیلم|ویدیو|بگو|توضیح|بنویس|چرا|چطور|نمی|نیست|بده/.test(correction[1])){
+    q='فرمول '+correction[1];
+ }
  if(awaiting&&!force){
    const next=readRequest(q);
    const clear=/^(?:بی ?خیال|ولش کن|لغو|نه|توقف|سلام|ممنون|انصراف)$/.test(normalized);
@@ -1168,7 +1302,7 @@ async function ask(value,force){
  }
  awaiting='';
  const lookAgain=/^(?:(?:پس|خب|داداش|لطفا) )*(?:خودت (?:ن?می ?تونی )?(?:پیدا|چک|بررسی|جستجو|جست و جو)(?:ش|شو)? (?:کن|کنی|بکن)|(?:ن?می ?تونی )خودت (?:پیدا|چک|بررسی)(?:ش)? کنی|دوباره (?:چک|بررسی|جستجو) کن)$/i;
- if(lookAgain.test(normalized))q=failedQuestion||[...history].reverse().find(m=>m.role==='user')?.content||q;
+ if(lookAgain.test(normalized))q=failedQuestion||thread.last?.q||q;
  const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
  if(failedQuestion&&retryText.test(q)){q=failedQuestion;force=failedForce;}
  if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
@@ -1184,7 +1318,7 @@ async function ask(value,force){
  if(busy)cancelTurn(true);
  window.sanaReactToReply?.('');
  readingReply=false;
- abortRecognition();busy=true;ui();input.value='';const userBubble=message('user',typed);setStatus('سانا در حال فکر کردن…');
+ typedQuestion=typed;abortRecognition();busy=true;ui();input.value='';const userBubble=message('user',typed);setStatus('سانا در حال فکر کردن…');
  const id=++activeTurn;const controller=new AbortController();request=controller;
  let timer=setTimeout(()=>controller.abort(),120000);
  try{
@@ -1209,8 +1343,12 @@ async function ask(value,force){
      retry.addEventListener('click',()=>{if(busy)return;retry.disabled=true;void ask(q,force);});card.append(retry);
      setStatus(problem);
    }
- }finally{clearTimeout(timer);if(id===activeTurn){readingReply=false;busy=false;request=null;ui();laterListen();}}
+ }finally{clearTimeout(timer);if(id===activeTurn){typedQuestion='';readingReply=false;busy=false;request=null;ui();laterListen();}}
 }
+$('sana-chat-new')?.addEventListener('click',()=>{
+ if((log.childElementCount||input.value)&&!window.confirm('پیام‌ها و حافظهٔ این گفت‌وگو در همین تب پاک شود؟'))return;
+ resetThread();
+});
 form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
 mic.addEventListener('click',()=>{if(voiceActive){endVoice();if(busy)cancelTurn(true);return;}if(!Recognition){setStatus('این مرورگر تشخیص گفتار ندارد؛ از سؤال تایپی استفاده کن.');return;}listenErrors=0;voiceActive=true;ui();if(!busy)listen();else setStatus('پس از پاسخ سانا، میکروفون فعال می‌شود.');});
 stop.addEventListener('click',()=>{endVoice(true);cancelTurn();});
@@ -1237,7 +1375,7 @@ $('sana-static-reader')?.addEventListener('submit',()=>{endVoice(true);cancelTur
 $('preview-silent')?.addEventListener('click',()=>{endVoice(true);cancelTurn(true);},{capture:true});
 window.addEventListener('pagehide',()=>{disposed=true;endVoice(true);cancelTurn(true);clearMedia();});
 window.addEventListener('pageshow',()=>{disposed=false;ui();});
-ui();
+restoreThread();ui();
 if(location.hash==='#sports-ask'){
  let entry=null;try{entry=JSON.parse(sessionStorage.getItem('sana-sports-question'));sessionStorage.removeItem('sana-sports-question');}catch{}
  window.history.replaceState(window.history.state,'',location.pathname+location.search+'#sana-conversation');
