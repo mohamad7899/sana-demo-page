@@ -1,5 +1,5 @@
 import { splitSpeech, openingAudio } from './speech-parts.js?v=20261221-9';
-import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
+import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261222-3';
 import { Dialogue, recall, listItems } from './dialogue.js?v=20261222-1';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
@@ -1139,6 +1139,7 @@ const sameMatchClip=/^(?:(?:خب|حالا|پس|لطفا|داداش|سانا|و|�
 async function interpretQuestion(q,force,signal,allowRetry=true){
   const mode=readRequest(q,force);
   const plan=(action,fields={})=>({action,mode,source:'conversation',...fields});
+  if(!force&&mode.inline)return plan('answer',{source:'inline'});
   const link=publicMediaURL(q);
   if(link&&force!=='image'&&!privateOrUnsafe.test(q.replace(/https:\/\/\S+/gi,'')))return plan('video',{url:link,query:'',source:'public-link'});
   if(privateOrUnsafe.test(q)||sensitiveSearch.test(q))return plan('answer',{source:'privacy'});

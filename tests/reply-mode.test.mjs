@@ -46,3 +46,16 @@ test('A request without a new subject retains the existing topic',()=>{
  for(const s of ['فیلمشو بفرست','عکسش رو هم بده','عکس بفرست','فیلم بفرست'])assert.equal(mediaTerms(s),'');
  assert.equal(mediaTerms('عکس برج ایفل رو بفرست'),'برج ایفل');
 });
+
+test('a question about a term is different from a request for a formula or film',()=>{
+  for(const q of ['فرمول یک چیه؟','تفاوت فرمول و معادله رو ساده بگو','معنی کلمه معادله چیست؟','اسم فیلم ساخته اصغر فرهادی رو بگو']){
+    const mode=readRequest(q);
+    assert.equal(mode.formula,false,q);
+    assert.equal(mode.requestMedia,false,q);
+    assert.equal(mode.voice,true,q);
+    assert.equal(mode.text,false,q);
+  }
+  assert.equal(readRequest('فرمول یک دایره رو بنویس').formula,true);
+  assert.equal(readRequest('فرمول سرعت چیه؟').formula,true);
+  assert.equal(readRequest('اسمش رو بگو و فیلمش رو هم بفرست').requestMedia,true);
+});

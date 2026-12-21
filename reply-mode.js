@@ -18,14 +18,42 @@ const readAloud=/(?:^| )(?:بگو|بخون(?:ش)?|بخوان(?:ش)?|صوتی|ب�
 const transcription=/^(?:(?:بابا|داداش|سانا|نه|لطفا|خب|پس|حالا|فقط|همون|همین|هم|و|این|اون|جواب(?:ت|ش|تو|شو)?|پاسخ(?:ت|ش|تو|شو)?|قبلی|آخری|رو|را|برام|به من|کامل|به صورت|به شکل|متن(?:ی|ش|شو|شم|شک|و)?|نوشته|کتبی|بده|بفرست|ارسال کن|بنویس(?:ش)?|تایپ کن|نمایش بده|بگو|بخون(?:ش)?|صوتی|دیگه|write it|text|please)(?: |$))+$/;
 const justExplain=/^(?:(?:سانا|حالا|خب|لطفا|پس|داداش|بابا|این|همین|همون|اون|اونو|اینو|درباره|در مورد|راجع بهش|در موردش|دربارش|درباره اش|رو|را|بیشتر|بهم|برام|کامل|دقیق|ساده|هم|و|یه|یک|توضیح(?:ات)?(?:ش|شو|و)?|بده|بگو|بنویس|متن(?:ی|ش|شم|شو)?|فقط|صوتی|با صدا|با صدات|تحلیل(?:ش|شو)?|کن|explain|it|describe)(?: |$))+$/;
 
+// Parse the instruction separately from quoted or pasted text. The API still
+// receives the unmodified question, including punctuation in the source text.
+function instructionOf(value){
+  const raw=String(value||'');
+  const outer=raw.replace(/«[^»]*»|“[^”]*”|"[^"]*"/gu,' نقل ');
+  const textTask=/(?:ترجمه|بازنویسی|خلاصه کن|رسمی کن|ویرایش کن|به (?:انگلیسی|فارسی|عربی|فرانسوی|آلمانی)|معنی|معنای|واژه|کلمه|جمله با|منظور از|(?:متن|نوشته|جمله|عبارت).*توضیح بده|translate|rewrite|summarize)/i;
+  const split=outer.search(/[:：\n]/);
+  const head=normalize(split>0?outer.slice(0,split):outer);
+  const supplied=split>0&&outer.slice(split+1).trim()&&textTask.test(head);
+  if(supplied){
+    const end=normalize(outer.slice(split+1)).match(/(?:^| )((?:فقط (?:متن|کتبی|صوتی)|هم بگو هم بنویس|بدون صدا)(?: بده| بگو| بنویس)?)$/);
+    return {s:head+' نقل'+(end?' '+end[1]:''),inline:true};
+  }
+  if(raw!==outer&&textTask.test(head))return {s:normalize(outer),inline:true};
+  return {s:normalize(raw),inline:false};
+}
+
+// "تفاوت عکس و فیلم" is a subject. "این فیلم رو توضیح بده" selects an
+// existing item. Leave explicit fetch requests and media buttons intact.
+const selectedMedia=/(?:^| )(?:این|همین|اون|همون|آن) (?:عکس|فیلم|وید[یئ]و|تصویر|کلیپ)(?: |$)|(?:عکس|فیلم|تصویر|وید[یئ]و)(?:ش|شو|شم| (?:اول|دوم|سوم|چهارم|پنجم|قبلی|فعلی))(?= |$)/;
+function asksAboutMedia(s){
+  if(/(?:^| )(?:عکس العمل|فیلم برداری|فیلم سازی|عکس برداری)(?: |$)/.test(s)&&!/(?:بفرست|پخش کن)/.test(s))return true;
+  if(/(?:^| )(?:بفرست|ارسال کن|نشونم? بده|نشانم? بده|پخش کن|بیار|ببینم|پیدا کن|بذار|بزار|می ?خوام|show|send|play|watch)(?= |$)/.test(s))return false;
+  if(/(?:اسم|نام|عنوان|خلاصه داستان|موضوع|محصول چه سالی|مدت زمان) (?:این )?(?:فیلم|کلیپ|وید[یئ]و)/.test(s))return true;
+  return /(?:معنی|معنای|تعریف|منظور از|چیست|چیه|یعنی|کدام|کدوم|تفاوت|فرق |فرقی|چرا|چطور|چگونه|چه کسی|کی ساخت|کارگردان|بازیگر|نویسنده|تاریخچه|انگلیسی|ترجمه|بنویس|جمله با|در یک جمله|توی یک جمله)/.test(s);
+}
+
 export function readRequest(value,force='') {
-  const s=normalize(value);
+  const {s,inline}=instructionOf(value);
   const calculation=/(?:مشتق|دیفرانسیل) (?:تابع |عبارت )?.*(?:\bx\b|ایکس|[xyf][=²0-9^]|[= ]\s*x)/.test(s)&&!/مفهوم|چرا|تعریف|فرق|تفاوت|یعنی/.test(s);
-  const formula=(calculation||/(?:^| )(?:فرمول(?:ها|های|ش|شو|شم|شون|و|ی)?|فرمل|فورمول|معادله(?:ش|شو)?|formula|equation)(?= |$)/.test(s))
+  const aboutFormulaWord=/(?:معنی|معنای|تعریف|مفهوم) (?:واژه |کلمه )?(?:فرمول|معادله)(?: |$)|(?:فرق|تفاوت) (?:بین )?(?:فرمول و معادله|معادله و فرمول)|(?:فرمول|معادله) (?:یعنی چه|یعنی چی|چیست|چیه)(?= |$)|فرمول (?:یک|۱|1|وان) (?:چیه|چیست|یعنی|کی|کجاست|چطور|چرا|ورزش|کدوم|چه سالی|برای چی|تاریخچه)(?= |$)/.test(s);
+  const formula=!inline&&!aboutFormulaWord&&(calculation||/(?:^| )(?:فرمول(?:ها|های|ش|شو|شم|شون|و|ی)?|فرمل|فورمول|معادله(?:ش|شو)?|formula|equation)(?= |$)/.test(s))
     && !/فرمول (?:یک|۱|1|وان)(?: مسابقه| ماشین| خودرو| گرند| راننده|$)|فرمول (?:یعنی چی|چیست|چیه)$|بدون فرمول|فرمول (?:نمی ?خوام|نویسی)/.test(s);
   const refers=reference.test(s);
   const explanation=explain.test(s) || /(?:^| )(?:توضیح|توضیحات|شرح|تحلیل)(?: |$)/.test(s) && /بده|بگو|بنویس|کن/.test(s);
-  const aboutText=/(?:این|همین|اون|همون|درباره|راجع به|در مورد) (?:متن|نوشته|فرمول|معادله)|(?:متن|فرمول|معادله) (?:قبلی|بالا)|متن(?: رو| را)? توضیح/.test(s);
+  const aboutText=!inline&&/(?:این|همین|اون|همون|درباره|راجع به|در مورد) (?:متن|نوشته|فرمول|معادله)|(?:متن|فرمول|معادله) (?:قبلی|بالا)|متن(?: رو| را)? توضیح/.test(s);
   const noVoice=/حرف نزن|نخون|نگو(?: |$)|صدا نمی ?خوام|صوتی نده|بدون صدا|بی صدا|فقط (?:متن|بنویس|کتبی|تایپ|فرمول)|text only/.test(s);
   const noText=/ننویس|متن (?:نمی ?خوام|نده|لازم نیست)|بدون متن|فقط (?:صوتی|با صدا|بگو|حرف بزن)|voice only/.test(s);
   const writing=!noText && (/بنویس|بنويس|تایپ کن|کتبی|نوشتاری|متنی(?: |$)|به صورت متن|به شکل متن|جواب متنی|written|write it|text only/.test(s)
@@ -33,7 +61,7 @@ export function readRequest(value,force='') {
     || /(?:^| )(?:یه|یک) متن |^متن (?:برای|درباره|راجع به) |(?:^| )(?:متنش[مو]?|هم متن|و متن|با متن)$/.test(s)
     || /^(?:(?:فقط|هم|خب|حالا|بابا|لطفا) )*(?:متن|متنش|متنشو|تکست|text)$/.test(s));
   const spoken=readAloud.test(s);
-  const previous=(writing||spoken) && (transcription.test(s)||/^(?:بابا )?بنویس (?:همش|هی|چرا) /.test(s)||/^(?:همون|هر) چی گفتی (?:رو )?بنویس/.test(s));
+  const previous=!inline&&(writing||spoken) && (transcription.test(s)||/^(?:بابا )?بنویس (?:همش|هی|چرا) /.test(s)||/^(?:همون|هر) چی گفتی (?:رو )?بنویس/.test(s));
   const formulaRef=formula && explanation && (refers ||
     /(?:^| )(?:فرمول|معادله)(?:ش|شو|و)?(?: رو| را)? (?:توضیح|شرح|تشریح|تحلیل)/.test(s) ||
     /(?:توضیح بده|توضیح می ?دی|شرح بده|تحلیل کن) (?:فرمول|معادله)(?:ش|شو|و)?(?: رو| را)?$/.test(s));
@@ -42,29 +70,34 @@ export function readRequest(value,force='') {
   const text=!noText && (writing || formulaOutput || noVoice);
   const alsoWritten=/(?:هم|و|با) (?:متن|بنویس)|متنشم|متن(?:ش|شو)?(?: رو| را)? هم/.test(s);
   const voice=!noVoice && (!text || spoken || (explanation && (formulaOutput || alsoWritten)));
+  const textOnly=/(?:^| )(?:فقط (?:متن|متنی|کتبی|نوشتاری|بنویس|تایپ)|به صورت متن|به شکل متن|text only)(?= |$)/.test(s);
+  const mediaWord=picture.test(s)||movie.test(s);
+  const subject=!force&&(inline||(!aboutText&&!selectedMedia.test(s)&&
+    (textOnly||(mediaWord&&asksAboutMedia(s)))));
   let kind=force || (movie.test(s)?'video':picture.test(s)?'image':'');
   if(!kind && /(?:پخش کن|نشون بده|ببینم|نمایش بده|بفرست)/.test(s) && /گل |گلش|صحنه|مسابقه/.test(s))kind='video';
   if(!force && /(?:عکس|تصویر|فیلم|کلیپ|وید[یئ]و)(?: رو)? (?:نفرست|نمی ?خوام|پخش نکن|نشون نده)|بدون (?:عکس|فیلم|تصویر)/.test(s))kind='';
+  if(subject)kind='';
   const visualWords=/(?:این|همین|اون|همون) (?:عکس|تصویر|فیلم|کلیپ|وید[یئ]و|صحنه)|(?:عکس|فیلم|تصویر|وید[یئ]و) (?:اول|دوم|سوم|چهارم|قبلی|فعلی)|(?:درباره|در مورد|راجع به) (?:عکس|فیلم|تصویر|وید[یئ]و)|صحنه/.test(s);
   const searchCommand=s.replace(/متن(?:شو|شم|ش)?(?: رو| را)?(?: هم)? (?:بفرست|ارسال کن|بده|نشون بده)/g,'');
   const show=!!force || /بفرست|ارسال|پخش کن|نشونم? بده|نشانم? بده|نمایش بده|بیار|ببینم|پیدا کن|بذار|بزار|show|send|play/.test(searchCommand) ||
     /(?:عکس|تصویر|فیلم|کلیپ|وید[یئ]و)(?:ش|شو|شم)?(?: رو| را)? (?:هم )?بده/.test(s);
-  const current=!force && !show && !aboutText && (visualWords || !!kind && explanation
+  const current=!subject && !force && !show && !aboutText && (visualWords || !!kind && explanation
     || /^(?:اولی|دومی|سومی|چهارمی)(?:شو|ش|و)?(?: |$)/.test(s));
   const elaboration=/^(?:(?:خب|حالا|لطفا|اینو|همینو|همین رو|اون رو|این رو|برام|یه|یک|با|عددی|ساده|ساده تر|ساده ترش|کوتاه|خلاصه|کامل|بیشتر|مفصل|دقیق|دقیق تر|مرحله به مرحله|جزئیات|مثال|دیگه|هم|و|متنش|متن|رو|را|توضیح|بده|بگو|بزن|بیار|کن|بنویس)(?: |$))+$/.test(s)&&/مثال|ساده تر|خلاصه|مرحله به مرحله|بیشتر|مفصل|توضیح|جزئیات/.test(s);
-  const follow=!kind && !aboutText && !formula && !previous && (elaboration||justExplain.test(s) && (explanation||spoken) || /^(?:اینو|اونو|این|این یکی) (?:چیه|چی هست|چی میگه)|^(?:چی می ?بینی|نظرت چیه|چی نوشته|توضیح بده|تحلیلش کن)$/.test(s));
+  const follow=!inline && !kind && !aboutText && !formula && !previous && (elaboration||justExplain.test(s) && (explanation||spoken) || /^(?:اینو|اونو|این|این یکی) (?:چیه|چی هست|چی میگه)|^(?:چی می ?بینی|نظرت چیه|چی نوشته|توضیح بده|تحلیلش کن)$/.test(s));
   const factual=/نتیجه|چند چند|چند شد|گل ?زن|کی گل زد|چه کسی|چرا |چطور |چطوری|چیست|کیه|چی هست|بهم بگو|scorers?|score/.test(s);
   const mediaQuestion=factual||/چیه|چگونه|معنی|فرق|چی میشه|فیلم برداری|چی می ?دونی|تعریف|چطور|نقد |چی می ?دانی|تفاوت|یعنی/.test(s);
   const requestMedia=!!kind&&!current&&(show||send.test(s)||/هایلایت|خلاصه (?:بازی|دیدار)/.test(s)||(!mediaQuestion&&s.length<65));
   const ordinal=['اول','دوم','سوم','چهارم','پنجم'].findIndex((n,i)=>new RegExp('(?:^| )'+n+'ی?(?:ش|شو|و)?(?: |$)|(?:شماره|فرمول|عکس|مورد) ['+(i+1)+'۱۲۳۴۵'.charAt(i)+'](?: |$)').test(s));
-  const drawing=!force&&!movie.test(s)&&!/عکس واقعی|تصویر واقعی|عکس از|رسم نکن|نکش|بدون نمودار|به شکل (?:متن|کتبی|صوتی|نوشتاری)/.test(s)&&
+  const drawing=!force&&!textOnly&&!inline&&!movie.test(s)&&!/عکس واقعی|تصویر واقعی|عکس از|رسم نکن|نکش|بدون نمودار|به شکل (?:متن|کتبی|صوتی|نوشتاری)/.test(s)&&
     (/(?:نمودار|شکل|دیاگرام|طرح)(?:ش|شو|شم|و)?(?: |$)/.test(s)&&/(?:بکش|رسم|نشون|بده|بیار|بفرست|نمایش|می ?خوام|^نمودار(?:ش|شو)?$|^نمودار (?:تابع |[xy]))/.test(s)&&!explanation||
       /(?:عکس|تصویر) (?:خود |همین |این )?(?:فرمول|معادله|نمودار)/.test(s)&&show);
   const aboutDrawing=/(?:این |همین |اون |^)(?:نمودار|شکل|دیاگرام)(?:ش|شو|و)?(?: |$)/.test(s)&&!drawing&&(explanation||/چیه|چی میگه|چرا|یعنی/.test(s));
-  return {kind,current,follow,requestMedia,previous,formula:formulaOutput,aboutText,formulaRef,
+  return {kind,current,inline,follow,requestMedia,previous,formula:formulaOutput,aboutText,formulaRef,
     text,voice,explanation,ordinal,factual,spoken,writing,drawing,aboutDrawing,
     mediaOnly:!!force||(!explanation&&!spoken&&!writing&&!formulaOutput&&!factual),
-    ambiguous:!!kind&&!requestMedia&&!current || /(?:نشون|پخش کن|نمایش بده|ببینم|تصویری|ویدیو|صحنه|مکتوب|نوشتار|تایپ|رابطه ریاضی|نوشته شده|یادداشت کن|دستور محاسبه)/.test(s)};
+    ambiguous:!subject&&(!!kind&&!requestMedia&&!current || /(?:نشون|پخش کن|نمایش بده|ببینم|تصویری|ویدیو|صحنه|مکتوب|نوشتار|تایپ|رابطه ریاضی|نوشته شده|یادداشت کن|دستور محاسبه)/.test(s))};
 }
 
 // Only fall back to a public topic when the planner is offline. A bare “عکسش”
