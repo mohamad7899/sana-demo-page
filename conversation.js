@@ -1,6 +1,6 @@
 import { splitSpeech, openingAudio } from './speech-parts.js?v=20261221-9';
 import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
-import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-9';
+import { Dialogue, recall, listItems } from './dialogue.js?v=20261222-1';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
 (() => {

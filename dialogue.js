@@ -20,8 +20,11 @@ const safeRecord=t=>t&&Number.isSafeInteger(t.seq)&&t.seq>0&&(!t.asked||typeof t
   (!t.awaiting||['image','video','formula'].includes(t.awaiting))&&typeof t.q==='string'&&t.q.length<=4000&&typeof t.content==='string'&&
   kinds.includes(t.kind)&&typeof t.topic==='string'&&
   (!t.parts||Array.isArray(t.parts)&&t.parts.length<=5&&t.parts.every(validPart));
-const canStore=t=>!t.private&&!sensitive.test([t.q,t.content,t.asked,t.topic,
-  ...(t.parts||[]).map(p=>[p.title,p.equation,p.note].join(' '))].join(' '));
+// The end of an answer and the start of its topic are unrelated numbers.
+// Joining them can make e.g. "۹۶۰." and "۱۰۰۰ ۲۰ درصد" look like one ID.
+const hasSensitiveField=fields=>fields.some(value=>typeof value==='string'&&sensitive.test(value));
+const canStore=t=>!t.private&&!hasSensitiveField([t.q,t.content,t.asked,t.topic])&&
+  !(t.parts||[]).some(p=>hasSensitiveField([p.title,p.equation,p.note]));
 const cachedTerms=new WeakMap();
 function indexed(t){
   let data=cachedTerms.get(t);

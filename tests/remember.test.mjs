@@ -73,6 +73,28 @@ test('private and sensitive inputs stay out of disk and future prompt excerpts',
   d.add('گذرواژه','محرمانه');
   assert.doesNotMatch(device.dump()+JSON.stringify(d.context('یادداشت و رمز من چی بود؟')),/محرمانه|گذرواژه|۶۰۳۷|۱۲۳۴/);
 });
+test('a new calculation stays in context when the answer ends and the topic starts with digits',()=>{
+  const tab=storage(),device=storage(),d=new Dialogue('',tab,device);
+  const q='۱۰۰۰ رو ۲۰ درصد کم کن بعد ۲۰ درصد زیاد کن، فقط متن بده';
+  const answer='۹۶۰\nمقدار شروع ۱۰۰۰، ۲۰ درصد کاهش می‌شود ۸۰۰، ۲۰ درصد افزایش می‌شود ۹۶۰.';
+  d.add('۳۰ درصد از ۲۰۰ چنده؟','۶۰');
+  d.add(q,answer,{topic:'۱۰۰۰ ۲۰ درصد کم کن بعد ۲۰ درصد زیاد کن'});
+  const lastPair=thread=>thread.context('حالا ۲۰ درصدش چقدره؟ هم بگو هم بنویس').history.slice(-2).map(m=>m.content);
+  assert.deepEqual(lastPair(d),[q,answer]);
+  assert.deepEqual(lastPair(new Dialogue('',tab,device)),[q,answer]);
+  d.setPersistent(true);
+  assert.deepEqual(lastPair(new Dialogue('',storage(),device)),[q,answer]);
+});
+test('a sensitive number inside any single field still excludes the entire turn',()=>{
+  const tab=storage(),device=storage(),d=new Dialogue('',tab,device);
+  const value='۱۲۳ ۴۵۶ ۷۸۹';
+  for(const key of ['q','asked','content','topic'])d.add('الف','ب',{[key]:value});
+  for(const key of ['title','equation','note'])d.add('الف','ب',{parts:[{kind:'formula',title:'x',equation:'y',[key]:value}]});
+  assert.equal(d.context('چه عددی؟').history.length,0);
+  assert.doesNotMatch(tab.dump(),/۱۲۳/);
+  d.setPersistent(true);
+  assert.doesNotMatch(device.dump(),/۱۲۳/);
+});
 test('corrected details come from the speaker after hundreds of unrelated turns',()=>{
   const device=storage(),d=new Dialogue('',storage(),device);
   d.add('اسم من محمده','من محمد هستم');
