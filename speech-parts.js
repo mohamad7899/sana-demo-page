@@ -30,3 +30,52 @@ export function splitSpeech(text){
   }
   return chunks.filter(Boolean);
 }
+
+// Start an MP3 as bytes arrive when the browser can decode the stream.
+// Keep a complete copy for phoneme timing, replay and non-streaming fallback.
+export async function openingAudio(response,signal){
+  const type=response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if(!response.body||!['audio/mpeg','audio/mp3'].includes(type)||
+    !globalThis.MediaSource?.isTypeSupported?.('audio/mpeg'))return null;
+  const source=new MediaSource();
+  const finished=response.clone().blob().then(blob=>blob.size?blob:null).catch(()=>null);
+  // If the whole clip is available already, normal playback is less work.
+  let timer;
+  const fast=await Promise.race([finished,new Promise(resolve=>{timer=setTimeout(resolve,45);})]);
+  clearTimeout(timer);
+  if(fast||signal.aborted){
+    response.body.cancel().catch(()=>{});
+    return fast;
+  }
+  const reader=response.body.getReader();
+  let stopped=false;
+  const stop=()=>{
+    if(stopped)return;
+    stopped=true;
+    signal.removeEventListener('abort',stop);
+    reader.cancel().catch(()=>{});
+  };
+  signal.addEventListener('abort',stop,{once:true});
+  source.addEventListener('sourceclose',stop,{once:true});
+  function attach(fail){
+    source.addEventListener('sourceopen',()=>{
+      if(stopped)return;
+      try{
+        const buffer=source.addSourceBuffer('audio/mpeg');
+        const next=async()=>{
+          if(stopped)return;
+          try{
+            const {done,value}=await reader.read();
+            if(stopped)return;
+            if(done){source.endOfStream();stop();return;}
+            buffer.appendBuffer(value);
+          }catch{if(!stopped)fail();}
+        };
+        buffer.addEventListener('updateend',next);
+        buffer.addEventListener('error',fail,{once:true});
+        void next();
+      }catch{fail();}
+    },{once:true});
+  }
+  return {source,attach,stop,finished,started:false};
+}

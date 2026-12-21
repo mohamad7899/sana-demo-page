@@ -1,4 +1,4 @@
-// One transcript per tab and specialist. Never persist audio, media, provider
+// One transcript per specialist, tab-only until the user opts in. Never persist audio, media, provider
 // URLs or DOM objects. Search the local archive before building a short prompt.
 import {normalize} from './reply-mode.js?v=20261221-5';
 
@@ -17,15 +17,16 @@ const excerpt=(s,n)=>s.length<=n?s:s.slice(0,Math.floor(n*.6)-2)+' … '+s.slice
 const validPart=p=>p&&typeof p.title==='string'&&typeof p.equation==='string'&&
   typeof p.kind==='string'&&(!p.note||typeof p.note==='string')&&p.title.length<240&&p.equation.length<=800;
 const safeRecord=t=>t&&Number.isSafeInteger(t.seq)&&t.seq>0&&(!t.asked||typeof t.asked==='string')&&
-  (!t.awaiting||['image','video','formula'].includes(t.awaiting))&&typeof t.q==='string'&&t.q.length<=700&&typeof t.content==='string'&&
+  (!t.awaiting||['image','video','formula'].includes(t.awaiting))&&typeof t.q==='string'&&t.q.length<=4000&&typeof t.content==='string'&&
   kinds.includes(t.kind)&&typeof t.topic==='string'&&
   (!t.parts||Array.isArray(t.parts)&&t.parts.length<=5&&t.parts.every(validPart));
-const canStore=t=>!t.private&&!sensitive.test([t.q,t.content,t.asked,t.topic].join(' '));
+const canStore=t=>!t.private&&!sensitive.test([t.q,t.content,t.asked,t.topic,
+  ...(t.parts||[]).map(p=>[p.title,p.equation,p.note].join(' '))].join(' '));
 const cachedTerms=new WeakMap();
 function indexed(t){
   let data=cachedTerms.get(t);
   if(!data||data.content!==t.content){
-    data={content:t.content,question:terms(t.q),answer:terms(t.content),pinned:pin.test(normalize(t.q))};
+    data={content:t.content,eligible:canStore(t),question:terms(t.q),answer:terms(t.content),pinned:pin.test(normalize(t.q))};
     cachedTerms.set(t,data);
   }
   return data;
@@ -41,7 +42,7 @@ function record(t,n,keys){
       answer='…'+t.content.slice(start,start+n-2)+'…';
     }
   }
-  return {question:t.q,answer};
+  return {question:excerpt(t.q,700),answer};
 }
 function parse(json){
   try{return JSON.parse(json);}catch{return null;}
@@ -57,55 +58,131 @@ function requestedMode(q){
 }
 
 export class Dialogue {
-  constructor(sport,storage){
+  constructor(sport,storage,device){
     const scope=sport?'sport:'+sport:'home';
-    this.key='sana:thread:1:'+scope; // Existing tabs may contain the old array.
-    this.prefix='sana:thread:2:'+JSON.stringify(scope)+':';
+    this.key='sana:thread:1:'+scope;
+    this.tabPrefix='sana:thread:2:'+JSON.stringify(scope)+':';
+    this.setting='sana:remember:1:'+JSON.stringify(scope);
+    this.devicePrefix='sana:thread:3:'+JSON.stringify(scope)+':';
     this.turns=[];
     this.mode='';
     this.unsaved=false;
+    this.generation='';
+    this.edits=new WeakMap();
+    try{this.tab=storage===undefined?globalThis.sessionStorage:storage;}catch{}
+    try{
+      this.device=device===undefined?(storage===undefined?globalThis.localStorage:null):device;
+      const version=this.device?.getItem(this.setting);
+      if(typeof version==='string'&&/^[a-z0-9-]{8,64}$/i.test(version))this.generation=version;
+    }catch{this.device=null;}
     const byNumber=new Map();
     try{
-      this.storage=storage===undefined?globalThis.sessionStorage:storage;
-      const previous=parse(this.storage.getItem(this.key));
-      if(Array.isArray(previous)){
-        for(const t of previous)if(safeRecord(t)&&canStore(t))byNumber.set(t.seq,t);
+      if(!this.persistent){
+        const previous=parse(this.storage.getItem(this.key));
+        if(Array.isArray(previous)){
+          for(const t of previous)if(safeRecord(t)&&canStore(t))byNumber.set(t.seq,t);
+        }
       }
       // sessionStorage enumeration order is unspecified. An updated record
       // shadows its old array entry without renumbering any references.
       for(const key of this.keys()){
-        const t=parse(this.storage.getItem(key));
-        if(safeRecord(t)&&this.prefix+t.seq===key&&canStore(t))byNumber.set(t.seq,t);
+        const raw=this.storage.getItem(key),t=parse(raw);
+        if(safeRecord(t)&&this.prefix+t.seq===key&&canStore(t)){
+          byNumber.set(t.seq,t);
+          if(this.persistent)this.edits.set(t,raw);
+        }
       }
     }catch{this.unsaved=true;}
     this.turns=[...byNumber.values()].sort((a,b)=>a.seq-b.seq);
     for(const t of this.turns)this.mode=requestedMode(t.q)??this.mode;
   }
-  keys(){
+  get persistent(){return !!this.generation;}
+  get storage(){return this.persistent?this.device:this.tab;}
+  get prefix(){return this.persistent?this.devicePrefix+this.generation+':':this.tabPrefix;}
+  keys(store=this.storage,prefix=this.prefix){
     const result=[];
-    for(let i=0,n=this.storage.length;i<n;i++){
-      const key=this.storage.key(i);
-      if(key?.startsWith(this.prefix))result.push(key);
+    for(let i=0,n=store.length;i<n;i++){
+      const key=store.key(i);
+      if(key?.startsWith(prefix))result.push(key);
     }
     return result;
   }
+  clearTab(){
+    if(!this.tab)return;
+    this.tab.removeItem(this.key);
+    for(const key of this.keys(this.tab,this.tabPrefix))this.tab.removeItem(key);
+  }
+  setPersistent(enable){
+    if(enable===this.persistent)return true;
+    if(!this.device)return false;
+    if(enable){
+      // Publish the pointer last. Quota failures leave the original tab alone.
+      if(!globalThis.crypto?.randomUUID)return false;
+      const id=crypto.randomUUID(),prefix=this.devicePrefix+id+':',staged=[];
+      try{
+        if(this.device.getItem(this.setting))return false;
+        for(const t of this.turns){
+          if(!canStore(t)||!safeRecord(t))continue;
+          const key=prefix+t.seq,raw=JSON.stringify(t);
+          this.device.setItem(key,raw);staged.push(key);
+          this.edits.set(t,raw);
+        }
+        if(this.device.getItem(this.setting))throw Error('another tab enabled memory');
+        this.device.setItem(this.setting,id);
+      }catch{
+        try{for(const k of staged)this.device.removeItem(k);}catch{}
+        return false;
+      }
+      this.generation=id;this.unsaved=false;
+      try{this.clearTab();}catch{this.unsaved=true;}
+    }else{
+      // Drop the persistent copy even when session storage is unavailable.
+      try{
+        if(this.device.getItem(this.setting)!==this.generation)return false;
+        for(const key of this.keys())this.device.removeItem(key);
+        this.device.removeItem(this.setting);
+      }catch{return false;}
+      this.generation='';this.unsaved=false;
+      try{this.clearTab();}catch{this.unsaved=true;}
+      for(const t of this.turns)this.save(t);
+    }
+    return true;
+  }
   reset(){
-    this.turns=[];
-    this.mode='';
     try{
-      this.storage.removeItem(this.key);
-      for(const key of this.keys())this.storage.removeItem(key);
+      if(this.persistent){
+        if(this.device.getItem(this.setting)!==this.generation)return false;
+        const old=this.keys(),id=crypto.randomUUID();
+        this.device.setItem(this.setting,id);
+        this.generation=id;
+        for(const k of old)this.device.removeItem(k);
+      }
+      this.clearTab();
       this.unsaved=false;
     }catch{this.unsaved=true;}
+    this.turns=[];
+    this.mode='';
+    return !this.unsaved;
   }
   save(turn=this.last){
     if(!turn)return;
     const key=this.prefix+turn.seq;
     try{
-      // Write only this pair. Never wipe previously saved conversations if
-      // the quota is full. The live conversation continues in memory.
-      if(canStore(turn))this.storage.setItem(key,JSON.stringify(turn));
-      else this.storage.removeItem(key);
+      if(this.persistent){
+        // A different tab may have cleared the chat or already used this slot.
+        if(this.device.getItem(this.setting)!==this.generation||
+            (this.device.getItem(key)??null)!==(this.edits.get(turn)??null)){
+          this.unsaved=true;return;
+        }
+      }
+      if(canStore(turn)){
+        const raw=JSON.stringify(turn);
+        this.storage.setItem(key,raw);
+        if(this.persistent)this.edits.set(turn,raw);
+      }else{
+        this.storage.removeItem(key);
+        this.edits.delete(turn);
+      }
     }catch{this.unsaved=true;}
   }
   add(q,content,meta={}){
@@ -120,8 +197,8 @@ export class Dialogue {
   preference(){return this.mode;}
   context(q){
     const s=normalize(q), keys=terms(q), remembering=hindsight.test(s);
-    const history=this.turns.slice(-recent).flatMap(t=>[
-      {role:'user',content:t.q},
+    const history=this.turns.slice(-recent).filter(canStore).flatMap(t=>[
+      {role:'user',content:excerpt(t.q,700)},
       {role:'assistant',content:excerpt(t.content,t===this.last?4800:1300)}
     ]);
     // Search only the older pairs. Include the neighbouring question when a
@@ -131,6 +208,7 @@ export class Dialogue {
     // Prefer the most recent item on ties, especially for corrected facts.
     for(let i=end-1;i>=0;i--){
       const data=indexed(this.turns[i]);
+      if(!data.eligible)continue;
       const score=overlap(keys,data.question)*5+Math.min(4,overlap(keys,data.answer)*3)+
         (data.pinned?4:0)+(remembering&&i===0?6:0);
       if(score<3&&!remembering)continue;
@@ -147,14 +225,14 @@ export class Dialogue {
       if(i+1<end&&selected.size<archiveMatches&&edit.test(this.turns[i+1].q))selected.add(i+1);
       if(selected.size>=archiveMatches)break;
     }
-    const earlier=[...selected].sort((a,b)=>a-b).map(i=>record(this.turns[i],460,keys));
+    const earlier=[...selected].filter(i=>canStore(this.turns[i])).sort((a,b)=>a-b).map(i=>record(this.turns[i],460,keys));
     return earlier.length?{history,earlier}:{history};
   }
   // The media planner needs only the active public subject. A prior personal
   // fact or recalled message is not a media search term.
   mediaHistory(){
     return this.turns.slice(-5).filter(t=>canStore(t)&&!pin.test(normalize(t.q))&&
-      !['chat','clarify'].includes(t.kind)).slice(-2)
+      !['chat','clarify','recall'].includes(t.kind)&&!slots.some(re=>re.test(noteText(t.q)))).slice(-2)
       .flatMap(t=>[{role:'user',content:t.q.slice(0,250)},{role:'assistant',content:t.content.slice(0,250)}]);
   }
 }
@@ -174,6 +252,45 @@ function ordinal(s,noun){
 const formulaName='(?:فرمول|رابطه|معادله)';
 const returnCue=/(?:برگرد|برگردیم|یادته|همون|دوباره|قبلی|قبل گفتی|اولی که|قبلا گفتی|نوشتی|داشتیم)/;
 const turnQuestion=/(?:چی (?:بود|گفتم|پرسیدم)|چه (?:بود|پرسیدم|گفتم)|یادته|یادت هست|تکرار کن|چی پرسیده بودم|برام بخون)/;
+// Quote an explicit user statement rather than inferring a personal fact from
+// an assistant's example. A short correction belongs to the preceding note.
+const slots=[
+  /^(?:اسم|نام) (?:پروژه|پروژم|پروژمون)(?: م| مون| ام| من| ما| جدید|م|مون)? /,
+  /^(?:اسم|نام) تیم(?: م| مون| من| ما|م|مون)? /,
+  /^تیم (?:مورد علاقه|محبوب)(?: م| ام| من|م)? /,
+  /^رنگ (?:مورد علاقه|محبوب)(?: م| ام| من|م)? /,
+  /^(?:اسم|نام)(?:م| من| خودم| منو) /
+];
+function noteText(s){
+  return normalize(s).replace(/ٔ/g,'')
+    .replace(/^(?:(?:یادته|یادت هست|یادت باشه|یادت بمونه|یادت میاد|به خاطر بسپار|قبلا|چی گفتم|گفتم|گفته بودم|بهت|که|نه|اشتباه گفتم|اصلاح می ?کنم|منظورم|سانا|داداش|راستی|خب|حالا|فقط|لطفا|بگو|می دونی|میدونی) )+/,'')
+    .replace(/(?: (?:فقط|متن|متنی|بده|بنویس|هم|و|متنش|بگو|با صدا|یادت باشه|یادت بمونه|یادته|یادت هست|بهم بگو|به خاطر بسپار))+$/,'').trim();
+}
+function storedFact(turns,q){
+  const text=noteText(q);
+  const slot=slots.find(re=>re.test(text));
+  if(!slot||!/^(?:چی|چیه|چیه الان|چی بود|چی بوده|چی شد|چی گذاشتم|چی گفتم|چی هست|چیه یادته|چی بودش|کدومه|کدوم بود|چه بود)$/.test(text.replace(slot,'')))return null;
+  for(let i=turns.length-1;i>=0;i--){
+    const row=turns[i];
+    if(row.kind==='recall'||!indexed(row).eligible)continue;
+    const statement=noteText(row.asked||row.q);
+    if(!slot.test(statement))continue;
+    const value=statement.replace(slot,'');
+    if(!value||/[؟?]/.test(row.q)||/^(?:چی|چیه|چند|چطور|چگونه|چه|کی|کدوم|کدام|فراموش|یادته|بگو|رو|را|به نظرت|نمی|نیست)(?: |$)/.test(value))continue;
+    if(value.length>95||/ (?:یا|بذار|بگو|انتخاب|پیشنهاد|بگویم|می خوام|عوض کن|بذارم) /.test(' '+value+' '))return null;
+    let quote=statement;
+    for(let j=i+1;j<turns.length;j++){
+      const edit=turns[j],v=normalize(edit.q);
+      if(!canStore(edit)||edit.kind==='recall'||edit.seq!==turns[j-1].seq+1||v.length>95||
+        !/^(?:نه |اشتباه گفتم |اصلاح می ?کنم |منظورم )/.test(v)||/[؟?]/.test(edit.q)||
+        slots.some(re=>re.test(noteText(v)))||/فرمول|عکس|فیلم|بازی |چطور|چرا|چی بود/.test(v))break;
+      quote=v;
+    }
+    return {quote};
+  }
+  return {ask:'توی پیام‌هایی که در دسترسمه جوابش رو پیدا نکردم. دوباره بهم می‌گی؟'};
+}
+
 export function recall(turns,q,mode){
   const s=normalize(q).replace(/سؤال/g,'سوال');
   // Asking whether an old message will expire is different from asking
@@ -183,6 +300,19 @@ export function recall(turns,q,mode){
   const capacity=/حافظه(?: ات|ت| مکالمه| گفت و گو| گفتگو| چت| این تب)|محدودیت (?:تعداد )?(?:پیام|نوبت|چت)/.test(wording);
   const retention=/پاک می|حذف می|از بین می|فراموش|یادت می ?مون|نگه می ?دار|ذخیره می|ظرفیت|محدود|سقف|چند (?:تا )?(?:پیام|نوبت|سوال)/.test(wording);
   if((age||capacity)&&retention&&!/چی (?:بود|پرسیدم|گفتم)|تکرار کن|برگرد به|بخون|حل کن|بازیابی کن|پاک کن|ترجمه کن|کد بنویس/.test(s))return {capacity:true};
+  if(/(?:بعد (?:از )?بستن|تب رو ببندم|مرورگر رو ببندم|صفحه رو ببندم|رفرش کنم)/.test(wording)&&
+    /یادت|پاک|ذخیره|پیام|گفتگو|چت|حافظه|می ?مونه/.test(wording))return {capacity:true};
+  const ago=/(?:^| )(یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|[0-9۰-۹٠-٩]+) (?:تا )?(?:پیام|سوال|نوبت) (?:پیش|قبل)(?: |$)/.exec(s);
+  if(ago&&turnQuestion.test(s)){
+    const n=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده'].indexOf(ago[1]);
+    const distance=n>0?n:indexOfOrder(ago[1])+1;
+    const wanted=(turns.at(-1)?.seq||turns.length)+1-distance;
+    const target=turns.find((t,i)=>(t.seq||i+1)===wanted);
+    if(!target)return {ask:'پیامی با این فاصله توی گفت‌وگو پیدا نکردم.'};
+    return /جواب|پاسخ/.test(s)?{target}:{quote:target.asked||target.q};
+  }
+  const fact=storedFact(turns,q);
+  if(fact)return fact;
   const wantsReturn=returnCue.test(s);
   const qi=ordinal(s,'(?:سوال|پرسش|پیام|درخواست)');
   const ai=ordinal(s,'(?:پاسخ|جواب|بحث|موضوع)');
@@ -213,7 +343,7 @@ export function recall(turns,q,mode){
     const keys=terms(s.replace(/برگردیم|برگرد|به بحث|به موضوع|سر بحث|سر موضوع|سراغ|راجع به|قبلیمون|خودمون/g,' '));
     const ranked=turns.filter(t=>!['chat','clarify','recall'].includes(t.kind))
       .map(t=>({t,score:overlap(keys,terms(t.q+' '+t.topic))})).filter(x=>x.score)
-      .sort((a,b)=>b.score-a.score);
+      .sort((a,b)=>b.score-a.score||b.t.seq-a.t.seq);
     if(ranked.length)return {target:ranked[0].t};
   }
   return null;

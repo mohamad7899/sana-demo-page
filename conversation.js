@@ -1,6 +1,6 @@
-import { splitSpeech } from './speech-parts.js?v=20261221-8';
+import { splitSpeech, openingAudio } from './speech-parts.js?v=20261221-9';
 import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
-import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-7';
+import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-9';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
 (() => {
@@ -15,7 +15,9 @@ const API='https://sana-admin-panel.pages.dev/api/';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let lastTopic='',lastAnswer='',activeTurn=0,request=null,audio=null,busy=false,voiceActive=false,rec=null,relistenTimer=null,mediaRequest=null,mediaSeq=0,disposed=false,nativeVoice=null;
 const sport=$('preview-card')?.hasAttribute('data-specialist') ? (new URLSearchParams(location.search).get('sport')||'فوتبال').slice(0,80) : '';
-const thread=new Dialogue(sport);
+let thread=new Dialogue(sport);
+const rememberControl=$('sana-remember-device');
+const audioCache=new WeakMap();
 let currentVideo=null,sceneCount=0,photos=[],currentPhoto=null,focus='',failedQuestion='',failedForce=null;
 let lastReply=null,lastFormula='',lastWritten='',playing=null,awaiting='';
 let subjectParts=[],chosenPart=null,activePlot=null;
@@ -28,11 +30,16 @@ function storageNotice(){
   if(notice)return;
   notice=document.createElement('p');notice.id='sana-memory-notice';
   notice.className='sana-conversation-sub';notice.setAttribute('role','status');
-  notice.textContent='ذخیره‌سازی این تب در دسترس نیست. می‌تونی ادامه بدی، ولی با رفرش ممکنه پیام‌های تازه از دست برن.';
+  notice.textContent='بخشی از گفت‌وگو ذخیره نشد. فضای مرورگر و باز بودن این گفتگو در تب دیگه رو بررسی کن.';
   status.after(notice);
 }
 function ui(){
   storageNotice();
+  if(rememberControl){
+    rememberControl.checked=thread.persistent;
+    rememberControl.disabled=busy;
+    $('sana-memory-label').textContent=thread.persistent?'حافظه روشن':'حافظه';
+  }
   send.disabled=busy&&!readingReply;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
   form.setAttribute('aria-busy',String(busy));
   mic.setAttribute('aria-pressed',String(voiceActive));
@@ -178,12 +185,19 @@ function restoreThread(){
   awaiting=thread.last?.awaiting||'';
   log.scrollTop=log.scrollHeight;
 }
-function resetThread(){
+function resetThread(remote=false){
   endVoice(true);cancelTurn(true);clearMedia();
-  thread.reset();firstVisible=0;log.replaceChildren();
+  if(remote)thread=new Dialogue(sport);
+  else if(!thread.reset()&&thread.turns.length){
+    setStatus('حافظه در تب دیگری تغییر کرده. برای دیدن وضعیت جدید صفحه رو باز کن.');ui();return;
+  }
+  firstVisible=0;log.replaceChildren();
   lastReply=null;lastAnswer=lastWritten=lastFormula=lastTopic=focus=failedQuestion=awaiting='';
   subjectParts=[];chosenPart=failedForce=playing=null;
-  input.value='';setStatus('گفت‌وگوی تازه شروع شد.');ui();input.focus({preventScroll:true});
+  if(remote){
+    restoreThread();ui();setStatus('تنظیمات حافظه در تب دیگه تغییر کرد.');return;
+  }
+  input.value='';setStatus(thread.unsaved?'پاک شدن حافظهٔ مرورگر تأیید نشد.':'گفت‌وگوی تازه شروع شد.');ui();input.focus({preventScroll:true});
 }
 function mediaTopic(q,type){
   const words=mediaTerms(q);
@@ -775,7 +789,7 @@ function showSources(parent,sources){
 }
 async function answerDetails(question,signal,{lookup,continueAnswer=false,presentation='voice',reference,noHistory=false}={}){
  const context=noHistory?{history:[]}:thread.context(question);
- const data=await requestJSON('assistant',{question,...context,lookup,continueAnswer,presentation,sport,reference:reference?.slice(0,4800)},signal,40000,2);
+ const data=await requestJSON('assistant',{question,...context,deviceMemory:thread.persistent,lookup,continueAnswer,presentation,sport,reference:reference?.slice(0,4800)},signal,40000,2);
  const answer=typeof data.answer==='string'?data.answer.trim():'';if(!answer)throw Error('empty answer');
  form.dataset.answerModel=typeof data.model==='string'?data.model:'';return {...data,answer};
 }
@@ -896,20 +910,33 @@ async function speechBlob(chunk,signal,first){
  // Do not leave a phone stuck in "preparing audio" if the provider stalls.
  const localVoice=window.speechSynthesis?.getVoices?.().some(v=>/^fa([-_]|$)/i.test(v.lang));
  const timer=setTimeout(abort,first?(localVoice?9000:18000):26000);
+ const cleanup=()=>{clearTimeout(timer);signal.removeEventListener('abort',abort);};
+ let streaming=false;
  try{
   const res=await fetch(API+'speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk,voice:'female'}),signal:controller.signal});
   if(!res.ok)throw Error('speech unavailable');
-  const blob=await res.blob();if(!blob.size||!blob.type.startsWith('audio/'))throw Error('invalid audio');
+  const opening=first?await openingAudio(res,signal):null;
+  if(opening?.source){
+    streaming=true;
+    opening.finished.finally(cleanup);
+    return opening;
+  }
+  const blob=opening||await res.blob();
+  if(!blob.size||!blob.type.startsWith('audio/'))throw Error('invalid audio');
   return blob;
- }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
+ }finally{if(!streaming)cleanup();}
 }
 async function playSpeechBlob(blob,chunk,signal,tone){
- const objectURL=URL.createObjectURL(blob),current=new Audio(objectURL);
+ const objectURL=URL.createObjectURL(blob.source||blob),current=new Audio();
  current.preload='auto';current.hidden=true;current.setAttribute('playsinline','');current.setAttribute('aria-hidden','true');
  document.body.append(current);audio=current;
  try{
   if(tone){current.preservesPitch=true;current.playbackRate=deliveryStyles[tone].rate;}
-  window.sanaAnimateAudio?.(current,chunk,tone);
+  current.addEventListener('playing',()=>{
+    if(blob.source)blob.started=true;
+    if(!signal.aborted&&audio===current)setStatus('سانا در حال صحبت است…');
+  },{once:true});
+  window.sanaAnimateAudio?.(current,chunk,tone,blob.finished);
   await new Promise((resolve,reject)=>{
    let watchdog,settled=false,lastPosition=0,lastProgress=Date.now();
    const done=err=>{if(settled)return;settled=true;clearInterval(watchdog);current.removeEventListener('ended',ended);current.removeEventListener('pause',paused);current.removeEventListener('error',failed);current.removeEventListener('timeupdate',advanced);signal.removeEventListener('abort',halt);err?reject(err):resolve();};
@@ -919,22 +946,31 @@ async function playSpeechBlob(blob,chunk,signal,tone){
    current.addEventListener('ended',ended);current.addEventListener('pause',paused);current.addEventListener('error',failed);current.addEventListener('timeupdate',advanced);signal.addEventListener('abort',halt,{once:true});
    watchdog=setInterval(()=>{advanced();if(current.ended){ended();return;}if(Date.now()-lastProgress>18000)done(Error('audio playback stalled'));},1000);
    if(signal.aborted){halt();return;}
-   try{current.play().catch(failed);}catch(e){done(e);}
+   try{blob.attach?.(failed);current.src=objectURL;current.play().catch(failed);}catch(e){done(e);}
   });
  }finally{
   if(audio===current)audio=null;
-  current.pause();current.remove();URL.revokeObjectURL(objectURL);
+  blob.stop?.();current.pause();current.remove();URL.revokeObjectURL(objectURL);
  }
 }
-async function speakAnswer(text,id,signal,tone){
+async function speakAnswer(text,id,signal,tone,reply){
  const chunks=splitSpeech(text);if(!chunks.length)return false;
  readingReply=true;ui();
  const live=()=>id===activeTurn&&!signal.aborted;
  // Keep at most one audio segment ahead. Stop cancels both playback and prefetch.
  const buffer=new AbortController(),cancel=()=>buffer.abort();
  signal.addEventListener('abort',cancel,{once:true});
+ // Cache only this reply in RAM. Never store audio in the transcript.
+ let cache=audioCache.get(reply);
+ if(!cache){cache=new Map();audioCache.set(reply,cache);}
  const prepare=async (chunk,first=false)=>{
-   try{return await speechBlob(chunk,buffer.signal,first);}catch{return null;}
+   if(cache.has(chunk))return cache.get(chunk);
+   try{
+     const blob=await speechBlob(chunk,buffer.signal,first);
+     const keep=audio=>{if(audio&&live()&&cache.size<6&&audio.size<=900000)cache.set(chunk,audio);};
+     if(blob.finished)blob.finished.then(keep);else keep(blob);
+     return blob;
+   }catch{return null;}
  };
  try{
   if(!live())return false;
@@ -945,12 +981,18 @@ async function speakAnswer(text,id,signal,tone){
    const blob=await next;
    if(!live())return false;
    if(i+1<chunks.length)next=prepare(chunks[i+1]);
-   setStatus('سانا در حال صحبت است…');
    try{
     if(!blob)throw Error('speech unavailable');
-    await playSpeechBlob(blob,chunks[i],signal,tone);
+    try{await playSpeechBlob(blob,chunks[i],signal,tone);}
+    catch(error){
+      if(!blob.finished||blob.started||!live())throw error;
+      const saved=await blob.finished;
+      if(!saved||!live())throw error;
+      await playSpeechBlob(saved,chunks[i],signal,tone);
+    }
    }catch{
-    if(!live())return false;
+    cache.delete(chunks[i]);
+    if(!live()||blob?.started)return false;
     try{if(!await nativeSpeak(chunks[i],id,signal,tone))throw Error('no Persian voice');}
     catch{if(live())setStatus('صدای فارسی در دسترس نیست. برای تلاش مجدد «پخش دوباره» را بزن.');return false;}
    }
@@ -1145,7 +1187,7 @@ async function playPart(reply,part,id,signal){
   try{
     // Do not feed symbolic notation to TTS when an explanation was requested.
     const prose=reply.formula?part.split('\n').filter(line=>/[آ-ی]/.test(line)).join(' '):'';
-    return await speakAnswer(prose||part,id,voice.signal,reply.tone);
+    return await speakAnswer(prose||part,id,voice.signal,reply.tone,reply);
   }finally{
     signal.removeEventListener('abort',cancel);
     if(playing?.reply===reply)playing=null;
@@ -1213,8 +1255,9 @@ async function respond(decision,q,parent,id,controller,timer){
   }
   if(action==='capacity'){
     done();
-    const storage=thread.unsaved?'الان ذخیره‌سازی این تب در دسترس نیست و با رفرش ممکنه پیام‌های تازه از دست برن.':
-      'ذخیرهٔ پیام‌ها توی همین تب به فضای مرورگر بستگی داره.';
+    const storage=thread.unsaved?'بعضی پیام‌ها ذخیره نشدن و با رفرش ممکنه از دست برن.':
+      thread.persistent?'حافظهٔ این چت روی همین مرورگر روشنه. بعد از بستن تب هم تا وقتی فضای کافی باشه و داده‌های مرورگر پاک نشن، پیام‌های ذخیره‌شده می‌مونن.':
+      'فعلاً پیام‌ها فقط توی همین تب می‌مونن و به فضای مرورگر بستگی دارن. برای ادامه بعد از بستن تب، گزینهٔ حفظ گفت‌وگو رو از بخش حافظه روشن کن.';
     const answer='تعداد نوبت‌ها سقف ثابت نداره و با بیشتر شدن پیام‌ها، پیام اول خودکار پاک نمی‌شه. '+storage+' برای هر جواب، پیام‌های اخیر و بخش‌های مرتبط قبلی رو در نظر می‌گیرم.';
     return deliver(q,{answer,conversational:true},mode,{parent},id,signal);
   }
@@ -1374,7 +1417,7 @@ async function ask(value,force){
  if(lookAgain.test(normalized))q=failedQuestion||thread.last?.q||q;
  const retryText=/جواب.*(?:چرا|ندادی|نمیدی|نمی.?دی|نمی.?ده)|چرا.*جواب|دوباره.*(?:جواب|تلاش)|retry/i;
  if(failedQuestion&&retryText.test(q)){q=failedQuestion;force=failedForce;}
- if(Array.from(q).length>700){setStatus('حداکثر ۷۰۰ نویسه در هر سؤال بنویس.');return;}
+ if(q.length>4000){setStatus('حداکثر ۴۰۰۰ نویسه در هر سؤال بنویس.');return;}
  if(busy&&!force&&lastReply&&!mediaRequest){
    const command=readRequest(q);
    if(command.previous&&command.text){
@@ -1414,8 +1457,20 @@ async function ask(value,force){
    }
  }finally{clearTimeout(timer);if(id===activeTurn){typedQuestion='';readingReply=false;busy=false;request=null;ui();laterListen();}}
 }
+rememberControl?.addEventListener('change',()=>{
+  const enabled=rememberControl.checked;
+  const ok=thread.setPersistent(enabled);
+  ui();
+  setStatus(!ok?'تنظیم حافظه تغییر نکرد. دسترسی مرورگر و فضای خالی رو بررسی کن.':
+    enabled?'این گفت‌وگو روی این مرورگر می‌مونه.':'نسخهٔ ذخیره‌شده روی دستگاه پاک شد. گفتگو فقط در این تب می‌مونه.');
+});
+window.addEventListener('storage',event=>{
+  if(thread.persistent&&(event.key===null||event.key===thread.setting&&event.oldValue===thread.generation)){
+    resetThread(true);
+  }
+});
 $('sana-chat-new')?.addEventListener('click',()=>{
- if((log.childElementCount||input.value)&&!window.confirm('پیام‌ها و حافظهٔ این گفت‌وگو در همین تب پاک شود؟'))return;
+ if((log.childElementCount||input.value)&&!window.confirm(thread.persistent?'همهٔ پیام‌های این گفت‌وگو از این مرورگر پاک شود؟':'پیام‌ها و حافظهٔ این گفت‌وگو در همین تب پاک شود؟'))return;
  resetThread();
 });
 form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
@@ -1448,7 +1503,7 @@ restoreThread();ui();
 if(location.hash==='#sports-ask'){
  let entry=null;try{entry=JSON.parse(sessionStorage.getItem('sana-sports-question'));sessionStorage.removeItem('sana-sports-question');}catch{}
  window.history.replaceState(window.history.state,'',location.pathname+location.search+'#sana-conversation');
- if(entry&&typeof entry.question==='string'&&entry.question.length<=700&&Date.now()-entry.time<300000){
+ if(entry&&typeof entry.question==='string'&&entry.question.length<=4000&&Date.now()-entry.time<300000){
   form.scrollIntoView({block:'center'});void ask(entry.question);
  }else input.focus();
 }
