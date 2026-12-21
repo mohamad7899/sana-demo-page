@@ -33,6 +33,12 @@ function storageNotice(){
   notice.textContent='بخشی از گفت‌وگو ذخیره نشد. فضای مرورگر و باز بودن این گفتگو در تب دیگه رو بررسی کن.';
   status.after(notice);
 }
+// The replay slot is free while a spoken answer is pending. Showing the
+// already available text must not issue another request or stop narration.
+function canRevealReply(){
+  return busy&&readingReply&&lastReply&&playing?.id===activeTurn&&playing.reply===lastReply&&
+    !lastReply.text&&!lastReply.entry?.written&&!lastReply.card?.isConnected;
+}
 function ui(){
   storageNotice();
   if(rememberControl){
@@ -40,7 +46,10 @@ function ui(){
     rememberControl.disabled=busy;
     $('sana-memory-label').textContent=thread.persistent?'حافظه روشن':'حافظه';
   }
-  send.disabled=busy&&!readingReply;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
+  send.disabled=busy&&!readingReply;stop.disabled=!busy&&!voiceActive;
+  const reveal=canRevealReply();
+  replay.textContent=reveal?'نمایش متن':'پخش دوباره';
+  replay.disabled=!reveal&&(busy||!lastAnswer);
   form.setAttribute('aria-busy',String(busy));
   mic.setAttribute('aria-pressed',String(voiceActive));
   mic.textContent=voiceActive?'■ پایان مکالمه صوتی':'🎙️ مکالمه صوتی';
@@ -884,10 +893,15 @@ const deliveryStyles={
   warm:{rate:.97,pitch:1.04},playful:{rate:1.035,pitch:1.08},
   shy:{rate:.955,pitch:1.055},gentle:{rate:.93,pitch:.98},neutral:{rate:1,pitch:1}
 };
+function persianVoice(){
+ const voices=window.speechSynthesis?.getVoices?.().filter(v=>/^fa([-_]|$)/i.test(v.lang))||[];
+ return voices.find(v=>v.localService)||voices[0];
+}
 async function nativeSpeak(text,id,signal,tone){
  const synth=window.speechSynthesis;if(!synth||typeof SpeechSynthesisUtterance!=='function'||signal.aborted)return false;
- const voice=synth.getVoices().find(v=>/^fa([-_]|$)/i.test(v.lang));if(!voice)return false;
+ const voice=persianVoice();if(!voice)return false;
  const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang='fa-IR';nativeVoice=u;
+ u.onstart=()=>{if(id===activeTurn&&!signal.aborted)setStatus('سانا در حال صحبت است…');};
  if(tone){u.rate=deliveryStyles[tone].rate;u.pitch=deliveryStyles[tone].pitch;}
  window.sanaAnimateUtterance?.(u,tone);
  try{
@@ -908,8 +922,8 @@ async function speechBlob(chunk,signal,first){
  const controller=new AbortController(),abort=()=>controller.abort();
  signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
  // Do not leave a phone stuck in "preparing audio" if the provider stalls.
- const localVoice=window.speechSynthesis?.getVoices?.().some(v=>/^fa([-_]|$)/i.test(v.lang));
- const timer=setTimeout(abort,first?(localVoice?9000:18000):26000);
+ const fallback=first&&typeof SpeechSynthesisUtterance==='function'&&persianVoice();
+ let timer=setTimeout(abort,first?(fallback?.localService?4000:fallback?9000:18000):26000);
  const cleanup=()=>{clearTimeout(timer);signal.removeEventListener('abort',abort);};
  let streaming=false;
  try{
@@ -917,6 +931,9 @@ async function speechBlob(chunk,signal,first){
   if(!res.ok)throw Error('speech unavailable');
   const opening=first?await openingAudio(res,signal):null;
   if(opening?.source){
+    // The startup deadline must not cut off a clip that has begun streaming.
+    clearTimeout(timer);
+    timer=setTimeout(abort,26000);
     streaming=true;
     opening.finished.finally(cleanup);
     return opening;
@@ -980,7 +997,7 @@ async function speakAnswer(text,id,signal,tone,reply){
    setStatus('سانا در حال آماده کردن صدا…');
    const blob=await next;
    if(!live())return false;
-   if(i+1<chunks.length)next=prepare(chunks[i+1]);
+   if(blob&&i+1<chunks.length)next=prepare(chunks[i+1]);
    try{
     if(!blob)throw Error('speech unavailable');
     try{await playSpeechBlob(blob,chunks[i],signal,tone);}
@@ -993,7 +1010,14 @@ async function speakAnswer(text,id,signal,tone,reply){
    }catch{
     cache.delete(chunks[i]);
     if(!live()||blob?.started)return false;
-    try{if(!await nativeSpeak(chunks[i],id,signal,tone))throw Error('no Persian voice');}
+    // Finish the segment in one voice. Do not wait for another slow request.
+    cancel();
+    try{
+     for(let j=i;j<chunks.length;j++){
+      if(!live()||!await nativeSpeak(chunks[j],id,signal,tone))throw Error('no Persian voice');
+     }
+     return live();
+    }
     catch{if(live())setStatus('صدای فارسی در دسترس نیست. برای تلاش مجدد «پخش دوباره» را بزن.');return false;}
    }
   }
@@ -1183,14 +1207,14 @@ async function playPart(reply,part,id,signal){
   const voice=new AbortController();
   const cancel=()=>voice.abort();
   signal.addEventListener('abort',cancel,{once:true});
-  playing={reply,cancel};
+  playing={reply,cancel,id};
   try{
     // Do not feed symbolic notation to TTS when an explanation was requested.
     const prose=reply.formula?part.split('\n').filter(line=>/[آ-ی]/.test(line)).join(' '):'';
     return await speakAnswer(prose||part,id,voice.signal,reply.tone,reply);
   }finally{
     signal.removeEventListener('abort',cancel);
-    if(playing?.reply===reply)playing=null;
+    if(playing?.cancel===cancel){playing=null;if(id===activeTurn)ui();}
   }
 }
 async function deliver(q,first,mode,options,id,signal){
@@ -1424,7 +1448,7 @@ async function ask(value,force){
      // Change delivery mid-sentence without losing a pending continuation.
      input.value='';lastReply.text=true;
      if(!command.voice){lastReply.voice=false;playing?.cancel();setStatus('');}
-     display(lastReply,{reveal:true});return;
+     display(lastReply,{reveal:true});ui();return;
    }
  }
  if(busy)cancelTurn(true);
@@ -1477,6 +1501,11 @@ form.addEventListener('submit',e=>{e.preventDefault();void ask(input.value);});
 mic.addEventListener('click',()=>{if(voiceActive){endVoice();if(busy)cancelTurn(true);return;}if(!Recognition){setStatus('این مرورگر تشخیص گفتار ندارد؛ از سؤال تایپی استفاده کن.');return;}listenErrors=0;voiceActive=true;ui();if(!busy)listen();else setStatus('پس از پاسخ سانا، میکروفون فعال می‌شود.');});
 stop.addEventListener('click',()=>{endVoice(true);cancelTurn();});
 replay.addEventListener('click',async()=>{
+ if(canRevealReply()){
+  lastReply.text=true;
+  display(lastReply,{reveal:true});
+  ui();return;
+ }
  if(busy||!lastAnswer)return;
  abortRecognition();busy=true;ui();
  const id=++activeTurn,c=new AbortController();request=c;
