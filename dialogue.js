@@ -176,6 +176,13 @@ const returnCue=/(?:برگرد|برگردیم|یادته|همون|دوباره|�
 const turnQuestion=/(?:چی (?:بود|گفتم|پرسیدم)|چه (?:بود|پرسیدم|گفتم)|یادته|یادت هست|تکرار کن|چی پرسیده بودم|برام بخون)/;
 export function recall(turns,q,mode){
   const s=normalize(q).replace(/سؤال/g,'سوال');
+  // Asking whether an old message will expire is different from asking
+  // for its content. This is a property of the tab, not a model prediction.
+  const wording=s.replace(/[ٔ]/g,'');
+  const age=/(?:بعد|پس) (?:از )?(?:[0-9۰-۹٠-٩]+|چند(?: تا)?|صد|شصت|هزار) (?:تا )?(?:پیام|نوبت|سوال|جواب)/.test(wording);
+  const capacity=/حافظه(?: ات|ت| مکالمه| گفت و گو| گفتگو| چت| این تب)|محدودیت (?:تعداد )?(?:پیام|نوبت|چت)/.test(wording);
+  const retention=/پاک می|حذف می|از بین می|فراموش|یادت می ?مون|نگه می ?دار|ذخیره می|ظرفیت|محدود|سقف|چند (?:تا )?(?:پیام|نوبت|سوال)/.test(wording);
+  if((age||capacity)&&retention&&!/چی (?:بود|پرسیدم|گفتم)|تکرار کن|برگرد به|بخون|حل کن|بازیابی کن|پاک کن|ترجمه کن|کد بنویس/.test(s))return {capacity:true};
   const wantsReturn=returnCue.test(s);
   const qi=ordinal(s,'(?:سوال|پرسش|پیام|درخواست)');
   const ai=ordinal(s,'(?:پاسخ|جواب|بحث|موضوع)');

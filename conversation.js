@@ -1,5 +1,5 @@
 import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
-import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-6';
+import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-7';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
 (() => {
@@ -1029,6 +1029,7 @@ function memoryTurn(q,mode,plan,visualFocus){
     }
   }
   const ref=recall(thread.turns,q,mode);
+  if(ref?.capacity)return plan('capacity');
   if(ref?.ask)return plan('prompt',{prompt:ref.ask});
   if(ref?.quote)return plan('recall',{target:{content:'گفتی «'+ref.quote+'»'}});
   if(ref?.target){
@@ -1203,6 +1204,13 @@ async function respond(decision,q,parent,id,controller,timer){
     const prompt={formula:'فرمولِ چی رو بنویسم؟',image:'عکسِ چی رو بفرستم؟',video:'فیلمِ چی رو بفرستم؟'};
     remember(q,prompt[awaiting],{kind:'clarify',written:true,awaiting});
     message('assistant',prompt[awaiting]);return;
+  }
+  if(action==='capacity'){
+    done();
+    const storage=thread.unsaved?'الان ذخیره‌سازی این تب در دسترس نیست و با رفرش ممکنه پیام‌های تازه از دست برن.':
+      'ذخیرهٔ پیام‌ها توی همین تب به فضای مرورگر بستگی داره.';
+    const answer='تعداد نوبت‌ها سقف ثابت نداره و با بیشتر شدن پیام‌ها، پیام اول خودکار پاک نمی‌شه. '+storage+' برای هر جواب، پیام‌های اخیر و بخش‌های مرتبط قبلی رو در نظر می‌گیرم.';
+    return deliver(q,{answer,conversational:true},mode,{parent},id,signal);
   }
   if(action==='prompt'){
     done();setStatus('');

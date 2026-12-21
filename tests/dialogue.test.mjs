@@ -186,3 +186,12 @@ test('older sessions upgrade without duplicate records and clear both formats',(
   assert.ok(ask(upgraded,'اولین سوالم چی بود؟').ask);
   upgraded.reset();assert.equal(store.length,0);
 });
+
+test('retention questions with ordinals are distinct from requests to retrieve messages',()=>{
+  const d=new Dialogue('',storage());
+  for(const q of ['حافظهٔ مکالمه‌ات چند نوبته؟ بعد از ۶۰ نوبت پیام اول پاک میشه؟ خیلی کوتاه فقط متن بده','بعد از ۱۰۰ پیام، اولین سوالم پاک میشه؟','بعد ۶۰ پیام سؤال اول رو یادت میمونه؟'])
+    assert.equal(ask(d,q)?.capacity,true,q);
+  d.add('مقدار اولیه','پاسخ');
+  assert.equal(ask(d,'بعد از ۶۰ پیام، اولین سوالم چی بود؟').quote,'مقدار اولیه');
+  assert.equal(ask(d,'حافظه گوشی بعد از چند سال محدود میشه؟'),null);
+});
