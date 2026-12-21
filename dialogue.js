@@ -2,7 +2,8 @@
 // URLs or DOM objects. Search the local archive before building a short prompt.
 import {normalize} from './reply-mode.js?v=20261221-5';
 
-const limit=60, recent=6;
+// The prompt has a budget. The transcript has no turn-count eviction policy.
+const recent=6, archiveMatches=6;
 const kinds=['answer','formula','diagram','image','video','chat','clarify','recall'];
 const sensitive=/https?:\/\/|www\.|@|(?:\p{N}[\s.()-]*){9}|رمز|گذرواژه|پسورد|کلید خصوصی|توکن|شماره (?:شناسنامه|حساب|کارت|موبایل|تلفن)|کد ?ملی|آدرس (?:خانه|منزل)|ایمیل|password|secret|api[_ -]?key|access[_ -]?token|passport|credit card/iu;
 const pin=/(?:یادت (?:باشه|بمونه)|یاد بگیر|به (?:خاطر|خاطرت|یاد) بسپار|از (?:این به بعد|حالا به بعد)|تا آخر|توی این (?:گفتگو|گفت و گو|چت)|اسمم|نامم|اسم پروژه|صدام کن|من (?:یه |یک )?\S+م(?= |$)|ترجیح می ?دم|رسمی (?:باش|حرف|جواب|صحبت|نباش)|خودمونی |لقب نده|منظورم|اصلاح می ?کنم|اشتباه گفتم)/;
@@ -17,55 +18,106 @@ const validPart=p=>p&&typeof p.title==='string'&&typeof p.equation==='string'&&
   typeof p.kind==='string'&&(!p.note||typeof p.note==='string')&&p.title.length<240&&p.equation.length<=800;
 const safeRecord=t=>t&&Number.isSafeInteger(t.seq)&&t.seq>0&&(!t.asked||typeof t.asked==='string')&&
   (!t.awaiting||['image','video','formula'].includes(t.awaiting))&&typeof t.q==='string'&&t.q.length<=700&&typeof t.content==='string'&&
-  t.content.length<=12000&&kinds.includes(t.kind)&&typeof t.topic==='string'&&
+  kinds.includes(t.kind)&&typeof t.topic==='string'&&
   (!t.parts||Array.isArray(t.parts)&&t.parts.length<=5&&t.parts.every(validPart));
-const record=(t,n)=>({question:t.q,answer:excerpt(t.content,n)});
+const canStore=t=>!t.private&&!sensitive.test([t.q,t.content,t.asked,t.topic].join(' '));
+const cachedTerms=new WeakMap();
+function indexed(t){
+  let data=cachedTerms.get(t);
+  if(!data||data.content!==t.content){
+    data={content:t.content,question:terms(t.q),answer:terms(t.content),pinned:pin.test(normalize(t.q))};
+    cachedTerms.set(t,data);
+  }
+  return data;
+}
+function record(t,n,keys){
+  let answer=excerpt(t.content,n);
+  // A relevant detail may be in the middle, outside the normal head/tail excerpt.
+  if(t.content.length>n&&keys.size&&!overlap(keys,terms(answer))){
+    const body=t.content.toLowerCase().replace(/آ/g,'ا').replace(/ي/g,'ی').replace(/ك/g,'ک');
+    const match=[...keys].sort((a,b)=>b.length-a.length).find(key=>body.includes(key));
+    if(match){
+      const start=Math.max(0,Math.min(body.length-n+2,body.indexOf(match)-Math.floor(n/3)));
+      answer='…'+t.content.slice(start,start+n-2)+'…';
+    }
+  }
+  return {question:t.q,answer};
+}
+function parse(json){
+  try{return JSON.parse(json);}catch{return null;}
+}
+function requestedMode(q){
+  const s=normalize(q);
+  if(!/از (?:این|حالا) به بعد|تا (?:آخر|پایان) (?:بحث|مکالمه|چت)|همیشه (?:فقط |جواب)|توی این (?:مکالمه|چت)/.test(s))return null;
+  if(/مثل قبل|حالت عادی|پیش فرض|لغو کن/.test(s))return '';
+  if(/هم (?:بگو|بنویس|متن|صوتی) .*هم |صوتی و متنی|متنی و صوتی/.test(s))return 'both';
+  if(/ننویس|فقط (?:با صدا|صوتی|بگو|حرف بزن)|متن نده/.test(s))return 'voice';
+  if(/متنی|بنویس|فقط متن|کتبی|بدون صدا|حرف نزن/.test(s))return 'text';
+  return null;
+}
 
 export class Dialogue {
   constructor(sport,storage){
-    this.key='sana:thread:1:'+(sport?'sport:'+sport:'home');
+    const scope=sport?'sport:'+sport:'home';
+    this.key='sana:thread:1:'+scope; // Existing tabs may contain the old array.
+    this.prefix='sana:thread:2:'+JSON.stringify(scope)+':';
     this.turns=[];
+    this.mode='';
+    this.unsaved=false;
+    const byNumber=new Map();
     try{
       this.storage=storage===undefined?globalThis.sessionStorage:storage;
-      const saved=JSON.parse(this.storage?.getItem(this.key)||'[]');
-      if(Array.isArray(saved))this.turns=saved.slice(-limit).filter(safeRecord);
-    }catch{ /* Private tabs may disable session storage. */ }
+      const previous=parse(this.storage.getItem(this.key));
+      if(Array.isArray(previous)){
+        for(const t of previous)if(safeRecord(t)&&canStore(t))byNumber.set(t.seq,t);
+      }
+      // sessionStorage enumeration order is unspecified. An updated record
+      // shadows its old array entry without renumbering any references.
+      for(const key of this.keys()){
+        const t=parse(this.storage.getItem(key));
+        if(safeRecord(t)&&this.prefix+t.seq===key&&canStore(t))byNumber.set(t.seq,t);
+      }
+    }catch{this.unsaved=true;}
+    this.turns=[...byNumber.values()].sort((a,b)=>a.seq-b.seq);
+    for(const t of this.turns)this.mode=requestedMode(t.q)??this.mode;
+  }
+  keys(){
+    const result=[];
+    for(let i=0,n=this.storage.length;i<n;i++){
+      const key=this.storage.key(i);
+      if(key?.startsWith(this.prefix))result.push(key);
+    }
+    return result;
   }
   reset(){
     this.turns=[];
-    try{this.storage?.removeItem(this.key);}catch{}
-  }
-  save(){
+    this.mode='';
     try{
-      const safe=this.turns.filter(t=>!t.private&&!sensitive.test(t.q+' '+t.content+' '+(t.asked||'')+' '+t.topic))
-        .map(t=>({...t,content:excerpt(t.content,12000)}));
-      this.storage?.setItem(this.key,JSON.stringify(safe));
-    }catch{
-      // Do not resurrect outdated data if a later write hits the quota.
-      try{this.storage?.removeItem(this.key);}catch{}
-    }
+      this.storage.removeItem(this.key);
+      for(const key of this.keys())this.storage.removeItem(key);
+      this.unsaved=false;
+    }catch{this.unsaved=true;}
+  }
+  save(turn=this.last){
+    if(!turn)return;
+    const key=this.prefix+turn.seq;
+    try{
+      // Write only this pair. Never wipe previously saved conversations if
+      // the quota is full. The live conversation continues in memory.
+      if(canStore(turn))this.storage.setItem(key,JSON.stringify(turn));
+      else this.storage.removeItem(key);
+    }catch{this.unsaved=true;}
   }
   add(q,content,meta={}){
-    const turn={seq:(this.last?.seq||this.turns.length)+1,q,content,kind:'answer',topic:'',...meta};
+    const turn={seq:(this.last?.seq||0)+1,q,content,kind:'answer',topic:'',...meta};
     this.turns.push(turn);
-    if(this.turns.length>limit)this.turns.shift();
-    this.save();
+    this.mode=requestedMode(q)??this.mode;
+    this.save(turn);
     return turn;
   }
   get last(){return this.turns.at(-1);}
   get subject(){return this.turns.findLast(t=>!['chat','clarify'].includes(t.kind));}
-  // A request to read one reply aloud or write it out never changes the default.
-  preference(){
-    for(const t of [...this.turns].reverse()){
-      const s=normalize(t.q);
-      if(!/از (?:این|حالا) به بعد|تا (?:آخر|پایان) (?:بحث|مکالمه|چت)|همیشه (?:فقط |جواب)|توی این (?:مکالمه|چت)/.test(s))continue;
-      if(/مثل قبل|حالت عادی|پیش فرض|لغو کن/.test(s))return '';
-      if(/هم (?:بگو|بنویس|متن|صوتی) .*هم |صوتی و متنی|متنی و صوتی/.test(s))return 'both';
-      if(/ننویس|فقط (?:با صدا|صوتی|بگو|حرف بزن)|متن نده/.test(s))return 'voice';
-      if(/متنی|بنویس|فقط متن|کتبی|بدون صدا|حرف نزن/.test(s))return 'text';
-    }
-    return '';
-  }
+  preference(){return this.mode;}
   context(q){
     const s=normalize(q), keys=terms(q), remembering=hindsight.test(s);
     const history=this.turns.slice(-recent).flatMap(t=>[
@@ -74,39 +126,45 @@ export class Dialogue {
     ]);
     // Search only the older pairs. Include the neighbouring question when a
     // correction or a short follow-up cannot stand on its own.
-    const older=this.turns.slice(0,-recent);
-    const hits=older.map((t,i)=>{
-      const matches=overlap(keys,terms(t.q)), note=pin.test(normalize(t.q));
-      const score=matches*5+Math.min(3,overlap(keys,terms(t.content.slice(0,950))))+
-        (note?4:0)+(remembering&&i===0?6:0);
-      return {i,score};
-    }).filter(r=>r.score>=3 || remembering)
-      .sort((a,b)=>b.score-a.score||b.i-a.i);
+    const end=this.turns.length-recent,hits=[];
+    // Scan cached terms, retaining just the best candidates for this question.
+    // Prefer the most recent item on ties, especially for corrected facts.
+    for(let i=end-1;i>=0;i--){
+      const data=indexed(this.turns[i]);
+      const score=overlap(keys,data.question)*5+Math.min(4,overlap(keys,data.answer)*3)+
+        (data.pinned?4:0)+(remembering&&i===0?6:0);
+      if(score<3&&!remembering)continue;
+      if(hits.length===archiveMatches&&score<=hits.at(-1).score)continue;
+      const at=hits.findIndex(item=>item.score<score);
+      hits.splice(at<0?hits.length:at,0,{i,score});
+      if(hits.length>archiveMatches)hits.pop();
+    }
     const selected=new Set();
+    const edit=/منظورم|اشتباه گفتم|اصلاح|^نه /;
     for(const {i} of hits){
       selected.add(i);
-      if(i>0&&selected.size<6&&/منظورم|اشتباه گفتم|اصلاح|^نه /.test(older[i].q))selected.add(i-1);
-      if(i+1<older.length&&selected.size<6&&/منظورم|اشتباه گفتم|اصلاح|^نه /.test(older[i+1].q))selected.add(i+1);
-      if(selected.size>=6)break;
+      if(i>0&&selected.size<archiveMatches&&edit.test(this.turns[i].q))selected.add(i-1);
+      if(i+1<end&&selected.size<archiveMatches&&edit.test(this.turns[i+1].q))selected.add(i+1);
+      if(selected.size>=archiveMatches)break;
     }
-    const earlier=[...selected].sort((a,b)=>a-b).map(i=>record(older[i],460));
+    const earlier=[...selected].sort((a,b)=>a-b).map(i=>record(this.turns[i],460,keys));
     return earlier.length?{history,earlier}:{history};
   }
   // The media planner needs only the active public subject. A prior personal
   // fact or recalled message is not a media search term.
   mediaHistory(){
-    return this.turns.slice(-5).filter(t=>!t.private&&!pin.test(normalize(t.q))&&
-      !sensitive.test(t.q+' '+t.content+' '+(t.asked||'')+' '+t.topic)&&!['chat','clarify'].includes(t.kind)).slice(-2)
+    return this.turns.slice(-5).filter(t=>canStore(t)&&!pin.test(normalize(t.q))&&
+      !['chat','clarify'].includes(t.kind)).slice(-2)
       .flatMap(t=>[{role:'user',content:t.q.slice(0,250)},{role:'assistant',content:t.content.slice(0,250)}]);
   }
 }
 
 const names=['اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم','دهم'];
-const order='('+names.join('|')+'|[0-9۰-۹]{1,2})';
+const order='('+names.join('|')+'|[0-9۰-۹٠-٩]+)';
 function indexOfOrder(token){
   if(!token)return -1;
   const id=names.indexOf(token);
-  return id>=0?id:Number(token.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))-1;
+  return id>=0?id:Number(token.replace(/[۰-۹٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10))-1;
 }
 function ordinal(s,noun){
   const post=new RegExp('(?:^| )'+noun+'(?:م|ت|مون|ای|ی)? (?:شماره )?'+order+'(?:ین|ی|م|ت|ش|شو|و)?(?: |$)').exec(s);

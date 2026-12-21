@@ -1,5 +1,5 @@
 import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
-import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-5';
+import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-6';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
 
 (() => {
@@ -21,17 +21,31 @@ let subjectParts=[],chosenPart=null,activePlot=null;
 let readingReply=false,listenErrors=0;
 let typedQuestion='';
 const setStatus=s=>{status.textContent=s;};
+function storageNotice(){
+  let notice=$('sana-memory-notice');
+  if(!thread.unsaved){notice?.remove();return;}
+  if(notice)return;
+  notice=document.createElement('p');notice.id='sana-memory-notice';
+  notice.className='sana-conversation-sub';notice.setAttribute('role','status');
+  notice.textContent='ذخیره‌سازی این تب در دسترس نیست. می‌تونی ادامه بدی، ولی با رفرش ممکنه پیام‌های تازه از دست برن.';
+  status.after(notice);
+}
 function ui(){
+  storageNotice();
   send.disabled=busy&&!readingReply;stop.disabled=!busy&&!voiceActive;replay.disabled=busy||!lastAnswer;
   form.setAttribute('aria-busy',String(busy));
   mic.setAttribute('aria-pressed',String(voiceActive));
   mic.textContent=voiceActive?'■ پایان مکالمه صوتی':'🎙️ مکالمه صوتی';
 }
-function message(role,text){
+function makeMessage(role,text){
   const item=document.createElement('article');item.className='sana-chat-message '+role;
   const label=document.createElement('strong');label.textContent=role==='user'?'شما':sport?'متخصص '+sport:'سانا';
   const body=document.createElement('p');body.textContent=text;item.append(label,body);
-  log.append(item);while(log.children.length>120)log.firstElementChild.remove();
+  return item;
+}
+function message(role,text){
+  const item=makeMessage(role,text);
+  log.append(item);
   log.scrollTop=log.scrollHeight;return item;
 }
 function cleanTopic(text){
@@ -93,7 +107,7 @@ function display(reply,{reveal=false}={}) {
   if(!existing)reply.card=message('assistant','');
   renderAnswer(reply.card,reply);
   lastWritten=reply.content;
-  if(reply.entry&&!reply.entry.written){reply.entry.written=true;thread.save();}
+  if(reply.entry&&!reply.entry.written){reply.entry.written=true;thread.save(reply.entry);storageNotice();}
   // A long reply should start at its beginning. Do not steal the scroll
   // position from somebody reading earlier lines during a continuation.
   if(!existing||reveal){
@@ -101,13 +115,46 @@ function display(reply,{reveal=false}={}) {
   }
 }
 function remember(q,content,meta={}){
-  return thread.add(q,content,{topic:lastTopic,...(busy&&typedQuestion!==q?{asked:typedQuestion}:{}),...meta});
+  const entry=thread.add(q,content,{topic:lastTopic,...(busy&&typedQuestion!==q?{asked:typedQuestion}:{}),...meta});
+  storageNotice();
+  return entry;
+}
+// Only render a page at a time on reload. Reading older pages must not
+// change the active subject, replay target, or presentation of a spoken reply.
+const pageSize=40;
+let firstVisible=0;
+function insertEarlier(){
+  const end=firstVisible;
+  if(!end)return;
+  firstVisible=Math.max(0,end-pageSize);
+  const fragment=document.createDocumentFragment();
+  if(firstVisible){
+    const more=document.createElement('button');
+    more.type='button';more.className='sana-scene-button';more.id='sana-chat-earlier';
+    more.textContent='نمایش پیام‌های قبلی';
+    more.addEventListener('click',()=>{
+      const anchor=more.nextElementSibling;
+      const before=anchor?.getBoundingClientRect().top;
+      more.remove();insertEarlier();
+      // Reveal the preceding messages while keeping a little visual overlap.
+      if(anchor)log.scrollTop+=anchor.getBoundingClientRect().top-before-log.clientHeight*.75;
+      log.focus({preventScroll:true});
+    });
+    fragment.append(more);
+  }
+  for(let i=firstVisible;i<end;i++){
+    const entry=thread.turns[i];
+    fragment.append(makeMessage('user',entry.asked||entry.q));
+    if(!entry.written)continue;
+    const card=makeMessage('assistant','');
+    renderAnswer(card,entry);fragment.append(card);
+    if(lastReply?.entry===entry)lastReply.card=card;
+  }
+  log.prepend(fragment);
 }
 function restoreThread(){
-  // Recreate text nodes and calculated plots' controls only. No requests,
-  // media loads or automatic speech on reload.
+  // Rebuild focus independently of the DOM page. Never replay media on reload.
   for(const entry of thread.turns){
-    message('user',entry.asked||entry.q);
     lastTopic=entry.topic;
     if(['image','video','diagram'].includes(entry.kind)){
       if(entry.kind==='diagram'&&entry.parts?.length){
@@ -123,14 +170,16 @@ function restoreThread(){
     }
     lastAnswer=entry.content;
     lastReply={content:entry.content,formula,parts,card:null,conversational:entry.kind==='chat',entry};
-    if(entry.written)display(lastReply);
+    if(entry.written)lastWritten=entry.content;
   }
+  firstVisible=thread.turns.length;
+  insertEarlier();
   awaiting=thread.last?.awaiting||'';
   log.scrollTop=log.scrollHeight;
 }
 function resetThread(){
   endVoice(true);cancelTurn(true);clearMedia();
-  thread.reset();log.replaceChildren();
+  thread.reset();firstVisible=0;log.replaceChildren();
   lastReply=null;lastAnswer=lastWritten=lastFormula=lastTopic=focus=failedQuestion=awaiting='';
   subjectParts=[];chosenPart=failedForce=playing=null;
   input.value='';setStatus('گفت‌وگوی تازه شروع شد.');ui();input.focus({preventScroll:true});
@@ -1142,7 +1191,7 @@ async function deliver(q,first,mode,options,id,signal){
       setStatus('ادامهٔ پاسخ آماده نشد. برای تلاش دوباره بگو «ادامه بده».');return;
     }
     reply.content+=(reply.text?'\n':' ')+data.answer;
-    lastAnswer=entry.content=reply.content;thread.save();
+    lastAnswer=entry.content=reply.content;thread.save(entry);
   }
 }
 async function respond(decision,q,parent,id,controller,timer){
