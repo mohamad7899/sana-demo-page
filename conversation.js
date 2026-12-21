@@ -1,3 +1,4 @@
+import { splitSpeech } from './speech-parts.js?v=20261221-8';
 import { readRequest, mediaTerms, normalize } from './reply-mode.js?v=20261221-5';
 import { Dialogue, recall, listItems } from './dialogue.js?v=20261221-7';
 import { canPlot, diagram } from './science-visuals.js?v=20261221-1';
@@ -253,7 +254,7 @@ async function requestJSON(path,payload,signal,timeout=16000,attempts=2){
    const data=await response.json();
    if(path==='assistant'&&!(typeof data?.answer==='string'&&data.answer.trim()))throw Error('empty answer');
    return data;
-  }catch(e){lastError=e;if(signal?.aborted||!retryable||n===attempts-1)throw e;}
+  }catch(e){lastError=e;if(signal?.aborted||controller.signal.aborted||!retryable||n===attempts-1)throw e;}
   finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
   if(path==='assistant')setStatus('در حال تلاش دوباره برای دریافت پاسخ…');
  }
@@ -820,16 +821,6 @@ async function explainVideo(selection,q,signal){
  return describeFromSource(item,q,signal,'فیلم');
 }
 
-function splitSpeech(text){
- const clean=String(text).replace(/https?:\/\/\S+/gi,'').replace(/[*#_`]/g,' ').replace(/\s+/g,' ').trim();
- const result=[];let left=clean;
- while(left){if(Array.from(left).length<=440){result.push(left);break;}
-  const head=Array.from(left).slice(0,440).join('');let cut=Math.max(head.lastIndexOf('。'),head.lastIndexOf('؟'),head.lastIndexOf('.'),head.lastIndexOf('!'),head.lastIndexOf('،'));
-  if(cut<180)cut=head.lastIndexOf(' ');if(cut<1)cut=head.length-1;
-  result.push(left.slice(0,cut+1).trim());left=left.slice(cut+1).trim();
- }
- return result.filter(Boolean);
-}
 function abortRecognition(){
  clearTimeout(relistenTimer);relistenTimer=null;if(rec){const current=rec;rec=null;try{current.abort()}catch(_){}}
 }
@@ -899,10 +890,12 @@ async function nativeSpeak(text,id,signal,tone){
   return id===activeTurn&&!signal.aborted;
  }finally{if(nativeVoice===u)nativeVoice=null;}
 }
-async function speechBlob(chunk,signal){
+async function speechBlob(chunk,signal,first){
  const controller=new AbortController(),abort=()=>controller.abort();
  signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
- const timer=setTimeout(abort,45000);
+ // Do not leave a phone stuck in "preparing audio" if the provider stalls.
+ const localVoice=window.speechSynthesis?.getVoices?.().some(v=>/^fa([-_]|$)/i.test(v.lang));
+ const timer=setTimeout(abort,first?(localVoice?9000:18000):26000);
  try{
   const res=await fetch(API+'speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk,voice:'female'}),signal:controller.signal});
   if(!res.ok)throw Error('speech unavailable');
@@ -940,12 +933,12 @@ async function speakAnswer(text,id,signal,tone){
  // Keep at most one audio segment ahead. Stop cancels both playback and prefetch.
  const buffer=new AbortController(),cancel=()=>buffer.abort();
  signal.addEventListener('abort',cancel,{once:true});
- const prepare=async chunk=>{
-   try{return await speechBlob(chunk,buffer.signal);}catch{return null;}
+ const prepare=async (chunk,first=false)=>{
+   try{return await speechBlob(chunk,buffer.signal,first);}catch{return null;}
  };
  try{
   if(!live())return false;
-  let next=prepare(chunks[0]);
+  let next=prepare(chunks[0],true);
   for(let i=0;i<chunks.length;i++){
    if(!live())return false;
    setStatus('سانا در حال آماده کردن صدا…');
@@ -1069,6 +1062,14 @@ function memoryTurn(q,mode,plan,visualFocus){
   }
   return null;
 }
+// Only remember the public fixture identity, never a media URL or clip.
+function fixtureInfo(match){
+  if(!Array.isArray(match?.teams)||match.teams.length!==2||
+    !match.teams.every(t=>typeof t==='string'&&/^[\p{L}\p{M} .'-]{2,55}$/u.test(t))||
+    !Number.isFinite(Date.parse(match.date)))return null;
+  return {teams:match.teams,date:match.date};
+}
+const sameMatchClip=/^(?:(?:خب|حالا|پس|لطفا|داداش|سانا|و|فیلمش?|فیلمشو|فیلمشم|وید[یئ]و(?:ی|ش|شو)?|کلیپش?|خلاصه(?:ش|اش)?|هایلایت|همین|همون|این|اون|بازی|دیدار|مسابقه|رو|را|هم|برام|بفرست|پخش|کن|بده|نشون|بیار|ببینم|بذار)(?: |$))+$/;
 async function interpretQuestion(q,force,signal,allowRetry=true){
   const mode=readRequest(q,force);
   const plan=(action,fields={})=>({action,mode,source:'conversation',...fields});
@@ -1086,6 +1087,11 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
     const recallPlan=memoryTurn(q,mode,plan,visualFocus);
     if(recallPlan)return recallPlan;
   }
+  if(mode.requestMedia&&mode.kind==='video'&&sameMatchClip.test(s)){
+    const fixture=fixtureInfo(thread.last?.match);
+    if(fixture)return plan('video',{query:fixture.teams.join(' ')+' highlights',fixture,
+      recent:Date.now()-Date.parse(fixture.date)<30*86400000});
+  }
   const related=scienceTurn(q,mode,plan,visualFocus);
   if(related)return related;
   if(!force){
@@ -1100,7 +1106,7 @@ async function interpretQuestion(q,force,signal,allowRetry=true){
       if(!reference)return plan('prompt',{prompt:mode.formulaRef?'کدوم فرمول رو توضیح بدم؟':'کدوم موضوع یا نوشته رو می‌خوای توضیح بدم؟'});
       return plan('answer',{reference});
     }
-    if(!mode.requestMedia&&!mode.ambiguous&&!failedQuestion)return plan('answer');
+    if(!mode.requestMedia&&!mode.ambiguous&&(!failedQuestion||mode.factual||failedQuestion===q))return plan('answer');
   }
   const recent=/آخرین|جدیدترین|تازه|امروز|دیشب|دیروز|latest|recent|today|yesterday/i.test(q);
   const type=force||mode.kind;
@@ -1158,7 +1164,7 @@ async function deliver(q,first,mode,options,id,signal){
     subjectParts=[];chosenPart=null;
   }
   const kind=first.needsClarification?'clarify':options.recall||options.selected?'recall':conversational?'chat':mode.formula?'formula':'answer';
-  const entry=remember(q,first.answer,{kind,formula:mode.formula,written:mode.text,awaiting,
+  const entry=remember(q,first.answer,{kind,match:fixtureInfo(first.match)||undefined,formula:mode.formula,written:mode.text,awaiting,
     parts:subjectParts,selected:subjectParts.indexOf(chosenPart),private:options.private||false,...options.list});
   const reply=lastReply={content:first.answer,formula:mode.formula,text:mode.text,voice:mode.voice,card:null,parts,tone,conversational,entry};
   // A single downward glance, timed to speech onset even if TTS takes a while.
@@ -1285,14 +1291,20 @@ async function respond(decision,q,parent,id,controller,timer){
   if(visual){
     if(!decision.part){subjectParts=[];chosenPart=null;}
     if(intent.query)lastTopic=intent.query;
-    const matchSearch=action==='video'&&/نتیجه|چند\s*چند|چند شد|گل[‌ ]?زن|کی گل زد|(?:خلاصه|هایلایت)\s+(?:بازی|دیدار|مسابقه)|\b(?:score|result|scorers?)\b/i.test(q);
+    if(decision.fixture)intent.match=decision.fixture;
+    const matchSearch=!decision.fixture&&action==='video'&&/نتیجه|چند\s*چند|چند شد|گل[‌ ]?زن|کی گل زد|(?:خلاصه|هایلایت|فیلم|وید[یئ]و|کلیپ)\s+(?:بازی|دیدار|مسابقه)|\b(?:score|result|scorers?)\b/i.test(q);
     let report=null;
     if(matchSearch || !mode.mediaOnly&&(mode.factual||mode.formula||decision.independentFacts)){
       setStatus('سانا در حال بررسی منابع…');
       try{data=await answerDetails(q,signal,options);}catch(error){if(!live())throw error;}
       if(!live())return;
+      if(matchSearch&&['match-clarification','match-unconfirmed'].includes(data?.model)){
+        // An unresolved opponent must not turn into a clip for a different game.
+        done();setStatus('');
+        return deliver(q,data,{...mode,text:true,mediaOnly:false},options,id,signal);
+      }
       if(matchSearch&&data?.match?.teams?.length===2){
-        intent.match={teams:data.match.teams,date:data.match.date};
+        intent.match=fixtureInfo(data.match);
         intent.query=data.match.teams.join(' ')+' highlights';
         intent.recent=Date.now()-Date.parse(data.match.date)<30*86400000;
         report={answer:data.answer,insight:data.match.insight,goals:data.match.goals,sources:data.sources};
@@ -1305,7 +1317,7 @@ async function respond(decision,q,parent,id,controller,timer){
     focus=selection?action:'';
     if(mode.mediaOnly||(!selection&&!data)){
       done();
-      if(selection)remember(q,(action==='image'?'عکس':'فیلم')+' انتخابی از منبع عمومی با عنوان '+String(selection.item.title||intent.query).slice(0,160),{kind:action});
+      if(selection)remember(q,(action==='image'?'عکس':'فیلم')+' انتخابی از منبع عمومی با عنوان '+String(selection.item.title||intent.query).slice(0,160),{kind:action,match:intent.match});
       setStatus('');return;
     }
   }else if(action==='scene'){
@@ -1316,7 +1328,7 @@ async function respond(decision,q,parent,id,controller,timer){
     data=await answerDetails(q,signal,options);
     if(!live())return;
     if(!data.conversational&&!data.needsClarification&&!decision.reference&&!mode.follow&&decision.source!=='privacy'&&!/^(?:چرا|چطور|ادامه|بیشتر|مثال|بازم|نه منظورم|یادته|یادت هست|اسمم|از این به بعد|به خاطر بسپار|یادت باشه|بهت گفتم)(?: |$)/.test(normalize(q))){
-      const topic=data.parts?.length===1?data.parts[0].title:cleanTopic(mediaTerms(q));
+      const topic=fixtureInfo(data.match)?.teams.join(' ')||(data.parts?.length===1?data.parts[0].title:cleanTopic(mediaTerms(q)));
       if(topic.length>1&&!/^(?:سلام|ممنون|مرسی|باشه|خب|خوبی|بله|ادامه|ادامه بده|چی|چرا)$/.test(topic))lastTopic=topic;
     }
     if(data?.needsClarification&&live()){
