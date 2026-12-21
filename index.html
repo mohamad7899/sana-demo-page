@@ -1438,7 +1438,7 @@ function sampleEye(dest,i,sx,sy){
  const a=(iy*EW+ix)*4,b=(iy*EW+xx)*4,c=(yy*EW+ix)*4,d=(yy*EW+xx)*4,src=eyeSource.data;
  for(let k=0;k<4;k++)dest[i+k]=(src[a+k]*(1-ax)+src[b+k]*ax)*(1-ay)+(src[c+k]*(1-ax)+src[d+k]*ax)*ay;
 }
-function renderEyes(blink,gx,gy,brow){
+function renderEyes(blink,gx,gy,brow,glance=0){
  if(!eyeCtx||!img.complete||!img.naturalWidth)return;
  if(!eyeSource){eyeCtx.drawImage(img,EX,EY,EW,EH,0,0,EW,EH);eyeSource=eyeCtx.getImageData(0,0,EW,EH);eyePixels=eyeCtx.createImageData(EW,EH);}
  if(Math.abs(blink-lastEye[0])<.017&&Math.abs(gx-lastEye[1])<.12&&Math.abs(gy-lastEye[2])<.12&&Math.abs(brow-lastEye[3])<.12)return;
@@ -1467,7 +1467,11 @@ function renderEyes(blink,gx,gy,brow){
            // Closed eyes sample the original dark upper lash, hiding iris.
            sy=close>.92?upper-.6:upper+f*gap;
            const aperture=Math.sin(Math.PI*f)*factor*(1-close);
-           sx-=gx*aperture;sy-=gy*aperture;
+           sx-=gx*aperture;
+           // When looking down, let the iris slip behind the lower lid
+           // instead of squeezing the full iris into the smaller opening.
+           const down=clamp(f*1.55)*factor*(1-close);
+           sy-=gy*aperture*(1-glance)+Math.min(gy,gap*.48)*down*glance;
          }else if(y>bottom&&y<lo)sy=lower+(y-bottom)*(lo-lower)/Math.max(1,lo-bottom);
       }
       sampleEye(dest,i,sx,sy);
@@ -1475,8 +1479,40 @@ function renderEyes(blink,gx,gy,brow){
  }
  eyeCtx.putImageData(eyePixels,0,0);eyeCanvas.style.display='block';
 }
+
+// A small, reusable colour layer in the portrait's own coordinates. Its
+// opacity changes over time. The same texture follows the head in every renderer.
+const BX=300,BY=228,BW=228,BH=104;
+const cheeks=document.createElement('canvas');
+cheeks.width=BW;cheeks.height=BH;
+cheeks.setAttribute('aria-hidden','true');
+cheeks.style.cssText=`position:absolute;pointer-events:none;display:none;left:${100*BX/800}%;top:${100*BY/875}%;width:${100*BW/800}%;height:${100*BH/875}%`;
+host.appendChild(cheeks);
+function prepareCheeks(){
+ const c=cheeks.getContext('2d');
+ if(!c)return;
+ c.drawImage(img,BX,BY,BW,BH,0,0,BW,BH);
+ const layer=c.getImageData(0,0,BW,BH),p=layer.data;
+ // The far cheek is narrower and lower. A second, more diffuse lobe
+ // follows each cheekbone toward the temple.
+ const falloff=(x,y,rx,ry)=>smooth(1-Math.hypot(x/rx,y/ry));
+ for(let j=0;j<BH;j++)for(let k=0;k<BW;k++){
+   const x=BX+k,y=BY+j,i=4*(j*BW+k);
+   const weight=x<400
+     ? .86*falloff(x-350,y-286,49,42)+.39*falloff(x-334,y-277,34,30)
+     : .84*falloff(x-465,y-270,59,42)+.42*falloff(x-490,y-258,38,30);
+   // Preserve fine skin detail and the portrait's light and shade. Fade
+   // out before the lashes, hair, nostrils and lip corners.
+   const skin=smooth((p[i+1]-50)/65)*smooth((p[i]-p[i+2]-12)/38);
+   p[i+3]*=clamp(weight)*skin;
+   p[i]+=(255-p[i])*.16;
+   p[i+1]*=.85;
+   p[i+2]*=.92;
+ }
+ c.putImageData(layer,0,0);
+}
 /* A light, local vertex mesh animates head and shoulders independently.
- * GPU samples the original picture and the two small animated patches.
+ * GPU samples the original picture and the animated facial patches.
  * The DOM image + patches remain a safe fallback if WebGL is unavailable.
  */
 const graphics={engine:'در حال بررسی',attempts:[],reason:'',verified:false};
@@ -1555,9 +1591,11 @@ function buildGLRenderer(canvas,gl,type,attempt){
  uniform sampler2D uBase;
  uniform sampler2D uMouth;
  uniform sampler2D uEyes;
+ uniform sampler2D uCheeks;
  uniform vec4 uMouthRect;
  uniform vec4 uEyeRect;
- uniform vec2 uUse;
+ uniform vec4 uCheekRect;
+ uniform vec3 uUse;
  varying mediump vec2 vUV;
  void main(){
    vec4 c=texture2D(uBase,vUV);
@@ -1565,6 +1603,13 @@ function buildGLRenderer(canvas,gl,type,attempt){
    vec2 e=(vUV-uEyeRect.xy)/uEyeRect.zw;
    if(uUse.x>.5 && m.x>=0. && m.x<=1. && m.y>=0. && m.y<=1.)c=texture2D(uMouth,m);
    if(uUse.y>.5 && e.x>=0. && e.x<=1. && e.y>=0. && e.y<=1.)c=texture2D(uEyes,e);
+   if(uUse.z>0.){
+     vec2 uv=(vUV-uCheekRect.xy)/uCheekRect.zw;
+     if(uv.x>=0. && uv.x<=1. && uv.y>=0. && uv.y<=1.){
+       vec4 flush=texture2D(uCheeks,uv)*uUse.z;
+       c=flush+c*(1.-flush.a);
+     }
+   }
    gl_FragColor=c;
  }`;
  if(type==='webgl2'){
@@ -1590,8 +1635,10 @@ function buildGLRenderer(canvas,gl,type,attempt){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
   return tex;
  }
- const base=texture(0,img),mouthTex=texture(1,patch),eyeTex=texture(2,eyeCanvas);
+ const base=texture(0,img),mouthTex=texture(1,patch),eyeTex=texture(2,eyeCanvas),cheekTex=texture(3,cheeks);
  gl.uniform1i(uni('uBase'),0);gl.uniform1i(uni('uMouth'),1);gl.uniform1i(uni('uEyes'),2);
+ gl.uniform1i(uni('uCheeks'),3);
+ gl.uniform4f(uni('uCheekRect'),BX/800,BY/875,BW/800,BH/875);
  gl.uniform4f(uni('uMouthRect'),X/800,Y/875,W/800,H/875);
  gl.uniform4f(uni('uEyeRect'),EX/800,EY/875,EW/800,EH/875);
  const poseUniform=uni('uPose'),useUniform=uni('uUse');
@@ -1605,8 +1652,8 @@ function buildGLRenderer(canvas,gl,type,attempt){
   engine:type,
   get lost(){return lost||gl.isContextLost();},
   mount(){host.append(canvas);img.style.visibility='hidden';patch.style.visibility='hidden';eyeCanvas.style.visibility='hidden';},
-  dispose(){disposed=true;canvas.remove();try{gl.deleteTexture(base);gl.deleteTexture(mouthTex);gl.deleteTexture(eyeTex);gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}catch(_){}},
-  draw(tilt,shiftX,shiftY,breath){
+  dispose(){disposed=true;canvas.remove();try{gl.deleteTexture(base);gl.deleteTexture(mouthTex);gl.deleteTexture(eyeTex);gl.deleteTexture(cheekTex);gl.deleteBuffer(vb);gl.deleteBuffer(ib);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}catch(_){}},
+  draw(tilt,shiftX,shiftY,breath,blush=0){
    if(lost)return;
    const w=Math.min(800,Math.max(200,Math.round(host.clientWidth*Math.min(devicePixelRatio||1,2))));
    const h=Math.round(w*875/800);
@@ -1614,7 +1661,7 @@ function buildGLRenderer(canvas,gl,type,attempt){
    const showM=patch.style.display==='block',showE=eyeCanvas.style.display==='block';
    if(showM)update(1,mouthTex,patch);
    if(showE)update(2,eyeTex,eyeCanvas);
-   gl.uniform4f(poseUniform,tilt,shiftX,shiftY,breath);gl.uniform2f(useUniform,showM?1:0,showE?1:0);
+   gl.uniform4f(poseUniform,tilt,shiftX,shiftY,breath);gl.uniform3f(useUniform,showM?1:0,showE?1:0,blush);
    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
   }
  };
@@ -1629,7 +1676,7 @@ function createCanvasMotionRenderer(){
  const c=canvas.getContext('2d'),src=source.getContext('2d');
  if(!c||!src)return null;
  host.append(canvas);img.style.visibility='hidden';patch.style.visibility='hidden';eyeCanvas.style.visibility='hidden';
- let w=0,h=0,dirty=true,lastM=false,lastE=false;
+ let w=0,h=0,dirty=true,lastM=false,lastE=false,lastBlush=0;
  function point(x,y,tilt,shiftX,shiftY,breath){
   const head=1-smooth((y-.43)/.21),dx=(x-.51)*800,dy=(y-.46)*875;
   const cos=Math.cos(tilt),sin=Math.sin(tilt);
@@ -1637,15 +1684,20 @@ function createCanvasMotionRenderer(){
   return [(x+head*((cos*dx-sin*dy-dx)/800+shiftX)+(x-.5)*chest*breath*.008)*w,
     (y+head*((sin*dx+cos*dy-dy)/875+shiftY)-chest*breath*.0038)*h];
  }
- return {engine:'canvas2d',get lost(){return false;},dispose(){canvas.remove();source.width=source.height=1;},draw(tilt,sx,sy,breath){
+ return {engine:'canvas2d',get lost(){return false;},dispose(){canvas.remove();source.width=source.height=1;},draw(tilt,sx,sy,breath,blush=0){
    const nw=Math.min(620,Math.max(240,Math.round(host.clientWidth*Math.min(devicePixelRatio||1,1.5))));
    if(w!==nw){w=nw;h=Math.round(w*875/800);canvas.width=source.width=w;canvas.height=source.height=h;dirty=true;}
    const m=patch.style.display==='block',e=eyeCanvas.style.display==='block';
-   if(dirty||m||e||m!==lastM||e!==lastE){
+   if(dirty||m||e||m!==lastM||e!==lastE||blush!==lastBlush){
      src.clearRect(0,0,w,h);src.drawImage(img,0,0,w,h);
      if(m)src.drawImage(patch,X*w/800,Y*h/875,W*w/800,H*h/875);
      if(e)src.drawImage(eyeCanvas,EX*w/800,EY*h/875,EW*w/800,EH*h/875);
-     dirty=false;lastM=m;lastE=e;
+     if(blush>0){
+       src.globalAlpha=blush;
+       src.drawImage(cheeks,BX*w/800,BY*h/875,BW*w/800,BH*h/875);
+       src.globalAlpha=1;
+     }
+     dirty=false;lastM=m;lastE=e;lastBlush=blush;
    }
    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
    const rows=28;
@@ -1679,14 +1731,15 @@ let expression=0,question=0,open=0,spread=0,smileAmount=0,last=0;
 const expressions={
   warm:{smile:1.35,tilt:.017,brow:.75,nod:.003},
   playful:{smile:2.05,tilt:-.034,brow:1.5,nod:.005},
+  shy:{smile:1.9,tilt:-.016,brow:.45,nod:.0018},
   gentle:{smile:.12,tilt:.018,brow:.35,nod:.0025}
 };
 let reaction=null,reactionStart=0,releaseAt=0,lean=0;
 function react(tone){
   const next=Object.hasOwn(expressions,tone)?expressions[tone]:null;
   const now=performance.now();
-  if(!next||reaction!==next||now>releaseAt)reactionStart=now;
-  reaction=next;releaseAt=now+1950;
+  if(!next||next===expressions.shy||reaction!==next||now>releaseAt)reactionStart=now;
+  reaction=next;releaseAt=now+(next===expressions.shy?3150:1950);
 }
 window.sanaReactToReply=react;
 let nextBlink=performance.now()+2400,blinkStart=-1,blinkLength=160;
@@ -1722,6 +1775,7 @@ function selectGraphics(){
 }
 function init(){
   if(!img.complete||!img.naturalWidth)return;
+  prepareCheeks();
   selectGraphics();
   if(!frame&&visible)frame=requestAnimationFrame(tick);
 }
@@ -1738,6 +1792,11 @@ function tick(now){
   const natural=motionToggle.checked;
   const age=(now-reactionStart)/1000;
   const strength=natural&&reaction?smooth(age/.36)*smooth((releaseAt-now)/650):0;
+  // Look down first, lift the eyes back up, then let the colour subside.
+  // Both curves run once, independently of the length of the spoken answer.
+  const shy=natural&&reaction===expressions.shy;
+  const glance=shy?smooth((age-.06)/.28)*smooth((1.48-age)/.62):0;
+  const blush=shy?smooth((age-.10)/1.08)*smooth((4.85-age)/2.48):0;
   const warmth=strength*(reaction?.smile||0);
   const baseSmile=speaking?expression*(.35+.65*pose.level):0;
   const smile=Math.max(baseSmile*.025,warmth*.024);
@@ -1755,16 +1814,19 @@ function tick(now){
     gazeX+=(targetX-gazeX)*(1-Math.exp(-dt/.15));gazeY+=(targetY-gazeY)*(1-Math.exp(-dt/.15));
   }else{gazeX=0;gazeY=0;}
   const brow=(natural&&speaking?(question*.9+expression*.45)*pose.level:0)+strength*(reaction?.brow||0)*Math.exp(-age*.95);
-  renderEyes(Math.max(blink,warmth*.046),gazeX,gazeY,brow);
-  lean+=(strength*(reaction?.tilt||0)-lean)*(1-Math.exp(-dt/.19));
+  renderEyes(Math.max(blink,warmth*.046+.14*glance),
+    gazeX*(1-glance)-4.7*glance,gazeY*(1-glance)+8.2*glance,brow,glance);
+  lean+=(strength*(reaction?.tilt||0)-.027*glance-lean)*(1-Math.exp(-dt/.19));
   const tilt=natural?(lean+Math.sin(t*.72)*.007+(speaking?Math.sin(t*1.1)*.008*pose.level:0)):0;
   const sx=natural?Math.sin(t*.52)*.0035:0;
   const nod=strength*(reaction?.nod||0)*Math.sin(age*5.2)*Math.exp(-age*.9);
-  const sy=natural?(nod+Math.cos(t*.68)*.0015-(speaking?pose.level*.002:0)):0;
+  const sy=natural?(nod+.007*glance+Math.cos(t*.68)*.0015-(speaking?pose.level*.002:0)):0;
   const breath=natural?(Math.sin(t*1.35)+1)/2:0;
   if(renderer?.lost)useCanvas('ارتباط با WebGL قطع شد؛ موتور Canvas 2D بدون توقف گفتار جایگزین شد.');
+  cheeks.style.display=!renderer&&blush>0?'block':'none';
+  if(!renderer)cheeks.style.opacity=String(blush);
   if(renderer&&!renderer.lost){
-    try{renderer.draw(tilt,sx,sy,breath);host.style.transform='';}
+    try{renderer.draw(tilt,sx,sy,breath,blush);host.style.transform='';}
     catch(e){
       if(renderer.engine==='canvas2d'){
         renderer.dispose();renderer=null;img.style.visibility='';patch.style.visibility='';eyeCanvas.style.visibility='';
@@ -1902,7 +1964,7 @@ if(img.complete&&img.naturalWidth)init();else img.addEventListener('load',init,{
 
 
 </script>
-<script type="module" src="conversation.js?v=20261221-3"></script>
+<script type="module" src="conversation.js?v=20261221-4"></script>
 <style id="sana-home-hide-specialist">#sana-public-ai-toggle,#sd-sana-orb-button{display:none!important}</style>
 <script>
 (function(){function hide(){const el=document.getElementById('sana-public-ai-toggle');if(el){el.hidden=true;el.style.setProperty('display','none','important');}for(const b of document.querySelectorAll('button,a,[role="button"]')){const t=b.textContent.replace(/[\s\u200c\u200d✦✨]/g,'');if(t==='گفتوگوبامتخصص'||t==='گفتگوبامتخصص'){b.hidden=true;b.style.setProperty('display','none','important');}}}hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});})();

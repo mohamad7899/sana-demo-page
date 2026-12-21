@@ -793,7 +793,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 const deliveryStyles={
   warm:{rate:.97,pitch:1.04},playful:{rate:1.035,pitch:1.08},
-  gentle:{rate:.93,pitch:.98},neutral:{rate:1,pitch:1}
+  shy:{rate:.955,pitch:1.055},gentle:{rate:.93,pitch:.98},neutral:{rate:1,pitch:1}
 };
 async function nativeSpeak(text,id,signal,tone){
  const synth=window.speechSynthesis;if(!synth||typeof SpeechSynthesisUtterance!=='function'||signal.aborted)return false;
@@ -991,7 +991,8 @@ async function playPart(reply,part,id,signal){
 async function deliver(q,first,mode,options,id,signal){
   const entry=remember(q,first.answer);
   const conversational=first.conversational===true;
-  const tone=typeof first.tone==='string'&&Object.hasOwn(deliveryStyles,first.tone)?first.tone:'';
+  const shy=!sport&&conversational&&first.expression==='shy'&&['warm','playful'].includes(first.tone);
+  const tone=shy?'shy':typeof first.tone==='string'&&Object.hasOwn(deliveryStyles,first.tone)?first.tone:'';
   const parts=Array.isArray(first.parts)?first.parts.slice(0,5).filter(p=>p&&typeof p.title==='string'&&typeof p.equation==='string'):[];
   if(activePlot&&!conversational&&!options.plot&&!options.reference&&!mode.follow)clearMedia();
   if(parts.length&&!options.selected){
@@ -1001,7 +1002,9 @@ async function deliver(q,first,mode,options,id,signal){
     subjectParts=[];chosenPart=null;
   }
   const reply=lastReply={content:first.answer,formula:mode.formula,text:mode.text,voice:mode.voice,card:null,parts,tone,conversational};
-  window.sanaReactToReply?.(tone);
+  // A single downward glance, timed to speech onset even if TTS takes a while.
+  // Written replies have no audio event, so react when the text appears.
+  if(!shy||!reply.voice)window.sanaReactToReply?.(tone);
   lastAnswer=reply.content;
   if(!conversational)focus=options.plot?'diagram':reply.formula?'formula':'answer';
   let data=first,soundFailed=false;
@@ -1019,6 +1022,7 @@ async function deliver(q,first,mode,options,id,signal){
       if(id!==activeTurn||signal.aborted)return;
       if(!spoken&&reply.voice){
         soundFailed=true;reply.voice=false;reply.text=true;display(reply);
+        if(shy)window.sanaReactToReply?.(tone);
       }
     }
     if(!next){setStatus(soundFailed?'صدا در دسترس نبود. پاسخ را نوشتم.':'');return;}
