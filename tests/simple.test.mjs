@@ -64,3 +64,35 @@ for(const [q,expected] of modes)test('presentation • '+q,()=>{
   const mode=readRequest(q);
   for(const [k,v] of Object.entries(expected))assert.equal(mode[k],v,k);
 });
+
+for(const q of [
+  'این جمله رو به انگلیسی ترجمه کن: لطفاً پنجره را ببند. فقط ترجمه رو بنویس.',
+  'از فرانسه به فارسی ترجمه کن: Merci ! فقط ترجمه‌اش را بنویس',
+  'ترجمه کن: Turn on the video.\nجواب رو کتبی بده.',
+  'شکل رسمی «می‌خوام برم خونه» رو بنویس. فقط جملهٔ رسمی رو بنویس.',
+  'صورت محاوره‌ای «من فردا به خانه می‌روم» را بنویس.',
+  'به شکل رسمی بنویس: سلام، فیلم رو بذار',
+  'این جمله را بازنویسی کن: «نمودار رو رسم کن» فقط بازنویسی را بنویس.',
+  'در جملهٔ «عکس را پاک کن» فعل را بنویس.'
+])test('written language task stays in chat • '+q,()=>{
+  const r=readRequest(q);
+  assert.ok(r.inline&&r.text&&!r.voice);
+  for(const key of ['drawing','current','previous','requestMedia','follow','aboutText','formula'])
+    assert.equal(r[key],false,key);
+});
+test('only real instructions outside quoted or pasted data control delivery',()=>{
+  for(const [q,text,voice] of [
+    ['این جمله رو ترجمه کن: «فقط ترجمه رو بنویس»',false,true],
+    ['به انگلیسی ترجمه کن: فقط بنویس',false,true],
+    ['ترجمه کن: "فیلم را بفرست. فقط متن بده."',false,true],
+    ['ترجمه کن: «فقط صدایش کن». هم بگو هم بنویس',true,true],
+    ['به انگلیسی ترجمه کن: پنجره را باز کن. فقط صوتی بگو',false,true],
+    ['ترجمه کن: «نمودار رسم کن» فقط متن بده',true,false]
+  ]){
+    const r=readRequest(q);
+    assert.deepEqual([r.text,r.voice,r.drawing,r.requestMedia],[text,voice,false,false],q);
+  }
+  assert.ok(readRequest('شکل یک مثلث رو رسم کن').drawing);
+  assert.ok(readRequest('نمودار تابع y=x² را رسم کن').drawing);
+  assert.ok(!readRequest('شکل رسمی درخواست رو چطور بنویسم؟').drawing);
+});

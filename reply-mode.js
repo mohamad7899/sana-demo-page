@@ -2,7 +2,7 @@
 // answer or a specific visual without requesting a new search.
 export function normalize(value) {
   return String(value || '').normalize('NFKC').toLowerCase()
-    .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ً-ْـ]/g,'')
+    .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ً-ْـٔ]/g,'')
     .replace(/[\u200c\u200d،؛؟?!.,:«»"()[\]]/g,' ')
     .replace(/(توضیحات|عکسش?|فیلمش?|متنش?|فرمولش?)(رو|را)(?=\s|$)/g,'$1 $2')
     .replace(/(فرمول|متن|فیلم|عکس|تصویر|ویدیو|ویدئو|توضیح)(بده|بگو|بفرست|بنویس)(?=\s|$)/g,'$1 $2')
@@ -18,20 +18,29 @@ const readAloud=/(?:^| )(?:بگو|بخون(?:ش)?|بخوان(?:ش)?|صوتی|ب�
 const transcription=/^(?:(?:بابا|داداش|سانا|نه|لطفا|خب|پس|حالا|فقط|همون|همین|هم|و|این|اون|جواب(?:ت|ش|تو|شو)?|پاسخ(?:ت|ش|تو|شو)?|قبلی|آخری|رو|را|برام|به من|کامل|به صورت|به شکل|متن(?:ی|ش|شو|شم|شک|و)?|نوشته|کتبی|بده|بفرست|ارسال کن|بنویس(?:ش)?|تایپ کن|نمایش بده|بگو|بخون(?:ش)?|صوتی|دیگه|write it|text|please)(?: |$))+$/;
 const justExplain=/^(?:(?:سانا|حالا|خب|لطفا|پس|داداش|بابا|این|همین|همون|اون|اونو|اینو|درباره|در مورد|راجع بهش|در موردش|دربارش|درباره اش|رو|را|بیشتر|بهم|برام|کامل|دقیق|ساده|هم|و|یه|یک|توضیح(?:ات)?(?:ش|شو|و)?|بده|بگو|بنویس|متن(?:ی|ش|شم|شو)?|فقط|صوتی|با صدا|با صدات|تحلیل(?:ش|شو)?|کن|explain|it|describe)(?: |$))+$/;
 
-// Parse the instruction separately from quoted or pasted text. The API still
-// receives the unmodified question, including punctuation in the source text.
+// Quoted commands belong to the input. Only a separate delivery clause after
+// the source can change the default mode of a colon-delimited translation.
+const delivery=/^(?:لطفا )?(?:فقط )?(?:(?:(?:متن|ترجمه|خلاصه|بازنویسی|جواب|پاسخ|نتیجه)(?:ش|شو| اش)?(?: رو| را)? )?(?:(?:به صورت )?(?:کتبی|صوتی|متنی|با صدا|بدون صدا) )?(?:بنویس|بگو|بفرست|بده|بخون|تایپ کن|ارسال کن)|متن|کتبی|صوتی|بدون صدا|هم بگو هم بنویس|هم بنویس هم بگو)$/;
+function deliveryAfter(source){
+  const trimmed=source.trim().replace(/[،؛.؟?!\s]+$/u,'');
+  const clause=/(?:[،؛.؟?!\n]+[ \t]*|(?<=نقل)\s+|\s+(?=فقط (?:متن|کتبی|صوتی)|هم بگو هم بنویس|بدون صدا))([^،؛.؟?!\n]{1,84})$/u.exec(trimmed);
+  if(!clause||!trimmed.slice(0,clause.index).trim())return '';
+  const end=normalize(clause[1]);
+  return delivery.test(end)?' '+end:'';
+}
+
 function instructionOf(value){
   const raw=String(value||'');
   const outer=raw.replace(/«[^»]*»|“[^”]*”|"[^"]*"/gu,' نقل ');
-  const textTask=/(?:ترجمه|بازنویسی|خلاصه کن|رسمی کن|ویرایش کن|به (?:انگلیسی|فارسی|عربی|فرانسوی|آلمانی)|معنی|معنای|واژه|کلمه|جمله با|منظور از|(?:متن|نوشته|جمله|عبارت).*توضیح بده|translate|rewrite|summarize)/i;
+  const textTask=/(?:ترجمه|بازنویسی|خلاصه کن|رسمی کن|ویرایش کن|(?:شکل|صورت|لحن|نگارش|معادل|بیان|نمونه|نسخه) (?:رسمی|غیر ?رسمی|محاوره ای|ادبی|گفتاری|نوشتاری|عامیانه)|به (?:انگلیسی|فارسی|عربی|فرانسوی|آلمانی)|معنی|معنای|واژه|کلمه|جمله با|منظور از|از بین نقل|(?:در|توی|تو|از) (?:جمله|عبارت|متن|فهرست|لیست) نقل|(?:روی|تو) (?:بلیت|تابلو|برگه) نوشته نقل|(?:متن|نوشته|جمله|عبارت).*توضیح بده|translate|rewrite|summarize)/i;
   const split=outer.search(/[:：\n]/);
   const head=normalize(split>0?outer.slice(0,split):outer);
   const supplied=split>0&&outer.slice(split+1).trim()&&textTask.test(head);
   if(supplied){
-    const end=normalize(outer.slice(split+1)).match(/(?:^| )((?:فقط (?:متن|کتبی|صوتی)|هم بگو هم بنویس|بدون صدا)(?: بده| بگو| بنویس)?)$/);
-    return {s:head+' نقل'+(end?' '+end[1]:''),inline:true};
+    return {s:head+' نقل'+deliveryAfter(outer.slice(split+1)),inline:true};
   }
-  if(raw!==outer&&textTask.test(head))return {s:normalize(outer),inline:true};
+  const extraction=/(?:^| )(?:توی|تو|در|از) نقل(?: |$)/.test(head)&&/چه کسی|کی |کدوم|کدام|فعل|رنگ|صفت|مکان|فاعل/.test(head);
+  if(raw!==outer&&(textTask.test(head)||extraction))return {s:normalize(outer),inline:true};
   return {s:normalize(raw),inline:false};
 }
 
@@ -91,7 +100,7 @@ export function readRequest(value,force='') {
   const requestMedia=!!kind&&!current&&(show||send.test(s)||/هایلایت|خلاصه (?:بازی|دیدار)/.test(s)||(!mediaQuestion&&s.length<65));
   const ordinal=['اول','دوم','سوم','چهارم','پنجم'].findIndex((n,i)=>new RegExp('(?:^| )'+n+'ی?(?:ش|شو|و)?(?: |$)|(?:شماره|فرمول|عکس|مورد) ['+(i+1)+'۱۲۳۴۵'.charAt(i)+'](?: |$)').test(s));
   const drawing=!force&&!textOnly&&!inline&&!movie.test(s)&&!/عکس واقعی|تصویر واقعی|عکس از|رسم نکن|نکش|بدون نمودار|به شکل (?:متن|کتبی|صوتی|نوشتاری)/.test(s)&&
-    (/(?:نمودار|شکل|دیاگرام|طرح)(?:ش|شو|شم|و)?(?: |$)/.test(s)&&/(?:بکش|رسم|نشون|بده|بیار|بفرست|نمایش|می ?خوام|^نمودار(?:ش|شو)?$|^نمودار (?:تابع |[xy]))/.test(s)&&!explanation||
+    (/(?:^| )(?:نمودار|شکل|دیاگرام|طرح)(?:ش|شو|شم|و)?(?: |$)/.test(s)&&/(?:بکش|(?:^| )رسم(?= |$)|نشون|بده|بیار|بفرست|نمایش|می ?خوام|^نمودار(?:ش|شو)?$|^نمودار (?:تابع |[xy]))/.test(s)&&!explanation||
       /(?:عکس|تصویر) (?:خود |همین |این )?(?:فرمول|معادله|نمودار)/.test(s)&&show);
   const aboutDrawing=/(?:این |همین |اون |^)(?:نمودار|شکل|دیاگرام)(?:ش|شو|و)?(?: |$)/.test(s)&&!drawing&&(explanation||/چیه|چی میگه|چرا|یعنی/.test(s));
   return {kind,current,inline,follow,requestMedia,previous,formula:formulaOutput,aboutText,formulaRef,
