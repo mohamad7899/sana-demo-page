@@ -272,7 +272,12 @@ async function requestJSON(path,payload,signal,timeout=16000,attempts=2){
    const response=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
    if(!response.ok){
     retryable=[500,502,503,504].includes(response.status);
-    const error=Error('service '+response.status);error.status=response.status;throw error;
+    const error=Error('service '+response.status);error.status=response.status;
+    if(path==='assistant'&&response.status===429){
+      const detail=await response.json().catch(()=>null);
+      error.dailyQuota=detail?.code==='daily_ai_quota';
+    }
+    throw error;
    }
    const data=await response.json();
    if(path==='assistant'&&!(typeof data?.answer==='string'&&data.answer.trim()))throw Error('empty answer');
@@ -1473,9 +1478,11 @@ async function ask(value,force){
    if(id===activeTurn&&controller.signal.aborted)throw Error('timeout');
  }catch(e){
    if(id===activeTurn){
-     const problem=controller.signal.aborted?'پاسخ به‌موقع نرسید.':'فعلاً سرور پاسخ نداد، حتی بعد از تلاش دوباره.';
+     const problem=e?.dailyQuota?'سهمیهٔ روزانهٔ مدل‌ها تمام شده. محاسبات و بعضی از کارهای متنی همچنان در دسترس‌اند.':
+       e?.status===429?'الان تعداد درخواست‌ها زیاده. کمی بعد دوباره امتحان کن.':
+       controller.signal.aborted?'پاسخ به‌موقع نرسید.':'فعلاً سرور پاسخ نداد، حتی بعد از تلاش دوباره.';
      failedQuestion=q;failedForce=force;
-     const card=message('assistant',problem+' می‌توانی همان سؤال را دوباره بفرستی.');
+     const card=message('assistant',problem+(e?.dailyQuota?' بعد از تمدید سهمیه دوباره امتحان کن.':e?.status===429?'':' می‌توانی همان سؤال را دوباره بفرستی.'));
      const retry=document.createElement('button');retry.type='button';retry.className='sana-scene-button';retry.textContent='↻ تلاش دوباره برای همین سؤال';
      retry.addEventListener('click',()=>{if(busy)return;retry.disabled=true;void ask(q,force);});card.append(retry);
      setStatus(problem);
