@@ -293,21 +293,6 @@ document.addEventListener("DOMContentLoaded", function () {
             if(clockNodeLatest&&clockLatest){if(clockLatest.label){clockNodeLatest.setAttribute("aria-label",clockLatest.label);clockNodeLatest.title=clockLatest.label;}if(clockLatest.is_visible===false)clockNodeLatest.hidden=true;else if(clockLatest.is_visible===true)clockNodeLatest.hidden=false;}
             const ai=get("home_ai_assistant"),aiNode=document.querySelector("#sd-sana-assistant");
             if(aiNode&&ai){if(ai.title)sanaCmsText(aiNode.querySelector("#sd-sana-title"),ai.title);if(ai.is_visible===false)aiNode.hidden=true;else if(ai.is_visible===true)aiNode.hidden=false;}
-            const guide=get("home_voice_guide"),guideNode=document.querySelector(".sd-voice-guide");
-            if(guide&&guideNode){
-                sanaCmsText(guideNode.querySelector(".sd-voice-guide-head strong"),guide.title);
-                sanaCmsText(guideNode.querySelector(".sd-voice-guide-current"),guide.text);
-                sanaCmsText(guideNode.querySelector("#sd-voice-test"),guide.button_text);
-                sanaCmsText(guideNode.querySelector("#sd-voice-check"),guide.label);
-                const voiceSelect=guideNode.querySelector("#sd-voice-select");
-                if(voiceSelect){
-                    const female=voiceSelect.querySelector('option[value="female"]');
-                    const male=voiceSelect.querySelector('option[value="male"]');
-                    sanaCmsText(female,guide.female_voice_label);
-                    sanaCmsText(male,guide.male_voice_label);
-                }
-                if(guide.is_visible===false)guideNode.hidden=true;
-            }
         } else if(sanaCmsPage==="features"){
             const intro=get("features_intro"),heading=document.querySelector(".feature-page-heading");
             if(intro&&heading){sanaCmsText(heading.querySelector("h1"),intro.title);sanaCmsText(heading.querySelector("p"),intro.text);if(intro.is_visible===false)heading.hidden=true;}
@@ -1824,49 +1809,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* =========================================
-       SANA VOICE GUIDE — synchronous speech playback
-    ========================================= */
+    // Announce a card only when the visitor activates its link.
     const iconDock = document.querySelector(".sd-home-icon-dock");
     if (iconDock && !iconDock.dataset.voiceNamesReady) {
         iconDock.dataset.voiceNamesReady = "true";
 
-        const guide = document.createElement("aside");
-        guide.className = "sd-voice-guide";
-        guide.setAttribute("aria-live", "polite");
-        guide.innerHTML = '<div class="sd-voice-guide-head"><span class="sd-voice-guide-orb" aria-hidden="true"><i></i><b></b></span><span><strong>راهنمای صوتی Sana</strong><small id="sd-voice-status">برای شنیدن نام آیکون، روی آن بزن</small><span class="sd-guide-avatar-pair"><img class="sd-guide-avatar is-female" data-sana-avatar="female" src="assets/sana-female.webp" alt="آواتار خانم Sana"><img class="sd-guide-avatar is-male" data-sana-avatar="male" src="assets/sana-male.webp" alt="آواتار آقای Sana"></span><small class="sd-sana-avatar-label" data-sana-avatar-label>هر دو آواتار Sana</small></span></div><button type="button" id="sd-guide-mic" class="sd-voice-guide-test" style="margin-top:9px">🎙️ شروع مکالمه با Sana</button><label for="sd-voice-select" style="display:block;margin:10px 0 5px;font-size:12px">انتخاب گوینده</label><select id="sd-voice-select" class="sd-voice-guide-test" style="width:100%;padding:9px"><option value="female">صدای زن فارسی</option><option value="male">صدای مرد فارسی</option></select><div class="sd-voice-guide-current" id="sd-voice-current">هنوز آیکونی انتخاب نشده</div><button type="button" class="sd-voice-guide-test" id="sd-voice-test">آزمایش صدای آنلاین</button><button type="button" class="sd-voice-guide-test" id="sd-voice-check" style="margin-top:7px">بررسی صدای فارسی دستگاه</button>';
-        document.body.appendChild(guide);
-        sanaApplyCmsComponents();
-
-        const status = guide.querySelector("#sd-voice-status");
-        const current = guide.querySelector("#sd-voice-current");
-        const testButton = guide.querySelector("#sd-voice-test");
-        const checkButton = guide.querySelector("#sd-voice-check");
-        const guideMicButton = guide.querySelector("#sd-guide-mic");
-        const voiceSelect = guide.querySelector("#sd-voice-select");
-        voiceSelect.value = sanaSelectedVoice;
-        voiceSelect.addEventListener("change", () => {
-            sanaSelectedVoice = voiceSelect.value === "male" ? "male" : "female";
-            try { sessionStorage.setItem(SANA_VOICE_SESSION_KEY, sanaSelectedVoice); } catch (_) {}
-            status.textContent = sanaSelectedVoice === "male"
-                ? "گوینده مرد فارسی انتخاب شد"
-                : "گوینده زن فارسی انتخاب شد";
-        });
-        if (guideMicButton) guideMicButton.addEventListener("click", () => {
-            const assistantToggle = document.getElementById("sd-sana-orb-button");
-            if (assistantToggle) assistantToggle.click();
-            const assistantMic = document.getElementById("sd-sana-mic");
-            if (assistantMic) {
-                sanaStartVoiceInput(guideMicButton, text => {
-                    const assistantInput = document.getElementById("sd-sana-input");
-                    const assistantForm = document.getElementById("sd-sana-form");
-                    if (assistantInput && assistantForm) { assistantInput.value = text; assistantForm.requestSubmit(); }
-                }, message => { status.textContent = message; });
-            } else status.textContent = "دستیار مکالمه در این صفحه در دسترس نیست.";
-        });
-        let hoverTimer = null;
-        let lastSpokenName = "";
-        let lastSpokenAt = 0;
         let voiceCache = [];
 
         const deviceSpeech = sanaDeviceSpeech();
@@ -1879,9 +1826,6 @@ document.addEventListener("DOMContentLoaded", function () {
             refreshVoices();
             try { deviceSpeech.addEventListener?.("voiceschanged", refreshVoices); }
             catch { /* Refresh on demand when subscriptions are unavailable. */ }
-        } else {
-            status.textContent = "این مرورگر از گفتار پشتیبانی نمی‌کند";
-            testButton.disabled = true;
         }
 
         function getIconName(item) {
@@ -1895,21 +1839,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         async function speakName(name) {
             try {
-                status.textContent = sanaSelectedVoice === "male"
-                    ? "در حال دریافت صدای مرد فارسی…"
-                    : "در حال دریافت صدای زن فارسی…";
-                guide.classList.add("is-speaking");
                 await playSanaOnline(name);
-                status.textContent = "پخش تمام شد؛ آماده‌ام";
-                lastSpokenName = name;
-                lastSpokenAt = Date.now();
                 return true;
             } catch (error) {
-                guide.classList.remove("is-speaking");
-                status.textContent = "خطای سرویس آنلاین: " + (error.message || "نامشخص");
-                current.textContent = "برای فعال شدن صدای آنلاین، سرویس سمت سرور باید پیکربندی شود.";
-                console.error("Sana Voice Guide:", error);
-
                 if (!deviceSpeech) return false;
                 refreshVoices();
                 const faVoice = voiceCache.find(voice =>
@@ -1926,95 +1858,30 @@ document.addEventListener("DOMContentLoaded", function () {
                     utterance.onstart = () => avatarSpeech(true);
                     utterance.onend = () => {
                         avatarSpeech(false);
-                        status.textContent = "پخش صدای دستگاه تمام شد";
                         resolve(true);
                     };
                     utterance.onerror = () => { avatarSpeech(false); resolve(false); };
                     window.speechSynthesis.cancel();
                     window.speechSynthesis.speak(utterance);
                 });
-            } finally {
-                guide.classList.remove("is-speaking");
             }
         }
-
-        function announceIconName(item, force) {
-            const name = getIconName(item);
-            if (!name) return;
-
-            current.textContent = name;
-            guide.classList.add("has-selection");
-
-            const now = Date.now();
-            if (!force && name === lastSpokenName && now - lastSpokenAt < 1400) return;
-
-            speakName(name);
-        }
-
-        iconDock.querySelectorAll(".sd-home-icon-link").forEach(item => {
-            item.addEventListener("pointerenter", event => {
-                if (event.pointerType === "touch") return;
-
-                clearTimeout(hoverTimer);
-                const name = getIconName(item);
-                if (name) {
-                    current.textContent = name;
-                    guide.classList.add("has-selection");
-                }
-
-                hoverTimer = window.setTimeout(() => {
-                    // Preview label only; speech starts on click.
-                }, 500);
-            });
-
-            item.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
-            // Click is the sole speech trigger; avoid overlapping focus and hover playback.
-        });
 
         iconDock.addEventListener("click", event => {
             const link = event.target.closest("a.sd-home-icon-link");
             if (!link || event.button !== 0 ||
                 event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-            clearTimeout(hoverTimer);
             const name = getIconName(link);
             if (!name) return;
 
             event.preventDefault();
             const destination = link.href;
-            current.textContent = name;
-            guide.classList.add("has-selection");
             Promise.race([speakName(name), new Promise(resolve => setTimeout(resolve, 12000))]).finally(() => {
                 avatarSpeech(false);
                 window.location.href = destination;
             });
         }, true);
-
-        // No async work before speakName: the call stays inside the click gesture.
-        testButton.addEventListener("click", () => {
-            speakName("راهنمای صوتی سانا آماده است");
-        });
-
-        // Show the actual voices exposed by this browser; never assume Persian is installed.
-        checkButton.addEventListener("click", () => {
-            refreshVoices();
-            const persianVoices = voiceCache.filter(voice =>
-                /^fa([-_]|$)/i.test(voice.lang || "")
-            );
-            if (persianVoices.length) {
-                current.textContent = "صدای فارسی پیدا شد: " +
-                    persianVoices.map(voice => voice.name + " (" + voice.lang + ")").join("، ");
-                status.textContent = "صدای فارسی در مرورگر موجود است؛ حالا «آزمایش صدا» را بزن";
-            } else {
-                current.textContent = voiceCache.length
-                    ? "هیچ صدای فارسی fa-IR در فهرست مرورگر نیست. صداهای موجود: " +
-                      voiceCache.slice(0, 8).map(voice => voice.name + " (" + voice.lang + ")").join("، ")
-                    : "مرورگر هنوز هیچ صدایی معرفی نکرده است. چند ثانیه بعد دوباره بررسی کن.";
-                status.textContent = voiceCache.length
-                    ? "صدای فارسی نصب یا در دسترس نیست"
-                    : "فهرست صداها خالی است";
-            }
-        });
     }
 
     console.log(
@@ -2028,7 +1895,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const experts=[
     ["home_icon_device","اطلاعات دستگاه"],["home_icon_speed","تست اینترنت"],["home_icon_music","موزیک"],
     ["home_icon_security","آزمایشگاه امنیتی"],["home_icon_network","اتصالات"],["home_icon_status","وضعیت سیستم"],
-    ["home_icon_weather","آب‌وهوا"],["home_icon_clock","ساعت زنده"],["home_voice_guide","راهنمای صوتی Sana"],
+    ["home_icon_weather","آب‌وهوا"],["home_icon_clock","ساعت زنده"],
     ["home_ai_assistant","دستیار هوش مصنوعی Sana"]
   ];
   const SUPABASE_URL="https://qtuhpiybzgaepdndjlvf.supabase.co";

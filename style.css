@@ -6305,22 +6305,6 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(prefers-reduced-motion:reduce){.sd-sana-orb-core,.sd-sana-orb-ring,.sd-sana-panel{animation:none!important;transition:none!important}}
 
 
-/* Sana Voice Guide — visual feedback for icon-name speech */
-.sd-voice-guide{position:fixed;z-index:1190;left:clamp(12px,2.4vw,28px);bottom:clamp(16px,3vh,26px);width:min(245px,calc(100vw - 150px));padding:12px;border:1px solid rgba(75,210,226,.34);border-radius:17px;background:linear-gradient(145deg,rgba(10,25,42,.96),rgba(15,13,35,.96));box-shadow:0 12px 35px rgba(0,0,0,.4),0 0 22px rgba(65,205,220,.1);color:#eaf6fb;direction:rtl;backdrop-filter:blur(14px);font-family:Tahoma,Arial,sans-serif}
-.sd-voice-guide-head{display:flex;align-items:center;gap:10px}
-.sd-voice-guide-head>span:last-child{display:flex;min-width:0;flex-direction:column;gap:4px}
-.sd-voice-guide-head strong{font-size:11px;color:#ffe4ad}
-.sd-voice-guide-head small{font-size:9px;line-height:1.6;color:#9eb8ca}
-.sd-voice-guide-orb{position:relative;display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(235,197,125,.8);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff1c7,#c99a51 22%,#15384b 58%,#07111d 78%);box-shadow:0 0 14px rgba(72,212,225,.35),inset 0 0 9px rgba(255,255,255,.2)}
-.sd-voice-guide-orb i,.sd-voice-guide-orb b{position:absolute;width:24px;height:9px;border:1px solid #62dce8;border-radius:50%;transform:rotate(35deg);opacity:.85}
-.sd-voice-guide-orb b{transform:rotate(-35deg);border-color:#e8c47d}
-.sd-voice-guide-current{margin:10px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.045);color:#fff;font-size:11px;text-align:center;min-height:32px}
-.sd-voice-guide-test{width:100%;padding:7px;border:1px solid rgba(225,190,120,.35);border-radius:10px;background:rgba(225,190,120,.09);color:#f3d9a8;font:inherit;font-size:10px;cursor:pointer}
-.sd-voice-guide-test:hover{background:rgba(65,205,220,.13);border-color:rgba(65,205,220,.55)}
-.sd-voice-guide.is-speaking .sd-voice-guide-orb{animation:sdVoicePulse .55s ease-in-out infinite alternate;box-shadow:0 0 22px rgba(72,212,225,.75)}
-@keyframes sdVoicePulse{to{transform:scale(1.12);filter:brightness(1.3)}}
-@media(max-width:520px){.sd-voice-guide{left:10px;bottom:12px;width:min(205px,calc(100vw - 135px));padding:9px}.sd-voice-guide-current{margin:7px 0}}
-@media(prefers-reduced-motion:reduce){.sd-voice-guide.is-speaking .sd-voice-guide-orb{animation:none}}
 
 
 /* Sana AI assistant — clear composer, typing state and accessible controls */
@@ -6348,18 +6332,6 @@ body:not(.home-page) .sd-back-top { display: none !important; }
 @media(prefers-reduced-motion:reduce){.sd-sana-typing::after{animation:none}}
 
 
-/* Layout repair: keep the voice guide and Sana chat inside the viewport */
-.sd-voice-guide{
-  position:fixed!important;
-  left:max(16px,env(safe-area-inset-left))!important;
-  right:auto!important;
-  bottom:max(16px,env(safe-area-inset-bottom))!important;
-  width:min(270px,calc(100vw - 32px))!important;
-  max-width:calc(100vw - 32px)!important;
-  max-height:calc(100dvh - 32px)!important;
-  overflow-y:auto!important;
-  z-index:1100!important;
-}
 .sd-sana-assistant{
   position:fixed!important;
   right:max(16px,env(safe-area-inset-right))!important;
@@ -6374,18 +6346,7 @@ body:not(.home-page) .sd-back-top { display: none !important; }
   max-width:calc(100vw - 32px)!important;
   max-height:min(570px,calc(100dvh - 130px))!important;
 }
-body:has(.sd-sana-panel:not([hidden])) .sd-voice-guide{
-  display:none!important;
-}
 @media(max-width:600px){
-  .sd-voice-guide{
-    left:12px!important;
-    right:auto!important;
-    bottom:12px!important;
-    width:min(250px,calc(100vw - 24px))!important;
-    max-width:calc(100vw - 24px)!important;
-    padding:10px!important;
-  }
   .sd-sana-assistant{
     right:12px!important;
     left:auto!important;
@@ -6413,14 +6374,12 @@ body:has(.sd-sana-panel:not([hidden])) .sd-voice-guide{
 .sd-sana-panel-head{flex-wrap:wrap}
 .sd-sana-avatar{width:54px;height:54px;object-fit:cover;border-radius:50%;border:1px solid rgba(232,196,125,.85);box-shadow:0 0 18px rgba(72,212,225,.25)}
 .sd-sana-avatar-label{font-size:9px;color:#9ec8d3}
-.sd-guide-avatar{width:44px;height:44px;object-fit:cover;border-radius:50%;border:1px solid rgba(232,196,125,.85);margin-inline-start:auto}
 .sd-sana-mic{flex:0 0 48px;border:1px solid rgba(83,211,226,.55)!important;border-radius:12px;background:rgba(57,185,202,.15)!important;color:#d9fbff!important;font-size:19px;cursor:pointer}
 .sd-sana-mic:disabled{opacity:.5;cursor:wait}
 #sd-sana-form{align-items:center}
 .sd-sana-panel-head .sd-sana-avatar-label{flex-basis:100%;text-align:right}
 
 /* Always show both Sana avatar choices side by side */
-.sd-sana-avatar-pair,.sd-guide-avatar-pair{display:flex;align-items:center;gap:7px}
+.sd-sana-avatar-pair{display:flex;align-items:center;gap:7px}
 .sd-sana-avatar-pair .sd-sana-avatar{width:48px;height:48px}
-.sd-guide-avatar-pair .sd-guide-avatar{width:40px;height:40px;object-fit:cover;border-radius:50%;border:1px solid rgba(232,196,125,.85)}
 [data-sana-avatar].is-selected{outline:2px solid #65dce7;outline-offset:3px;transform:scale(1.06)}
