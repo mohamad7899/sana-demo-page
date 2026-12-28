@@ -1,11 +1,11 @@
 // One transcript per specialist, tab-only until the user opts in. Never persist audio, media, provider
 // URLs or DOM objects. Search the local archive before building a short prompt.
-import {normalize} from './reply-mode.js?v=20261221-5';
+import {normalize} from './reply-mode.js?v=10cef03dcbb5999b';
 
 // The prompt has a budget. The transcript has no turn-count eviction policy.
 const recent=6, archiveMatches=6;
 const kinds=['answer','formula','diagram','image','video','chat','clarify','recall'];
-const sensitive=/https?:\/\/|www\.|@|(?:\p{N}[\s.()-]*){9}|رمز|گذرواژه|پسورد|کلید خصوصی|توکن|شماره (?:شناسنامه|حساب|کارت|موبایل|تلفن)|کد ?ملی|آدرس (?:خانه|منزل)|ایمیل|password|secret|api[_ -]?key|access[_ -]?token|passport|credit card/iu;
+const sensitive=/https?:\/\/|www\.|@|(?:\p{N}[\s.()-]*){9}|رمز|گذرواژه|پسورد|کلید خصوصی|توکن|شماره[ \u200c]+(?:شناسنامه|حساب|کارت|موبایل|تلفن|ملی)|کد[ \u200c]?ملی|آدرس (?:خانه|منزل)|ایمیل|password|secret|api[_ -]?key|access[_ -]?token|passport|credit card/iu;
 const pin=/(?:یادت (?:باشه|بمونه)|یاد بگیر|به (?:خاطر|خاطرت|یاد) بسپار|از (?:این به بعد|حالا به بعد)|تا آخر|توی این (?:گفتگو|گفت و گو|چت)|اسمم|نامم|اسم پروژه|صدام کن|من (?:یه |یک )?\S+م(?= |$)|ترجیح می ?دم|رسمی (?:باش|حرف|جواب|صحبت|نباش)|خودمونی |لقب نده|منظورم|اصلاح می ?کنم|اشتباه گفتم)/;
 const hindsight=/یادته|یادت هست|گفته بودم|گفتم|قبلا|قبلاً|اول (?:بحث|حرف|چت)|بهت (?:چی )?گفتم|یادت میاد|صحبت کردیم|مرور کن|خلاصه (?:گفت|بحث)|برگرد|شروع کردیم/;
 const filler=new Set('ا و از به در با برای که این اون یا را رو هم اگر اگه یک یه من تو بود شد کن بده چی چیه چند چقدر قبلا یادته گفتم بگو بنویس بفرست می میشه هست های حالا مورد درباره همین همون توضیح فقط متن همونطور قبل قبلی باشه گفته بودم سانا سوال جواب اصلا کردم الان رو بگم اسم بهت لطفا'.split(' '));
@@ -22,14 +22,20 @@ const safeRecord=t=>t&&Number.isSafeInteger(t.seq)&&t.seq>0&&(!t.asked||typeof t
   (!t.parts||Array.isArray(t.parts)&&t.parts.length<=5&&t.parts.every(validPart));
 // The end of an answer and the start of its topic are unrelated numbers.
 // Joining them can make e.g. "۹۶۰." and "۱۰۰۰ ۲۰ درصد" look like one ID.
-const hasSensitiveField=fields=>fields.some(value=>typeof value==='string'&&sensitive.test(value));
+// The standalone colour قرمز contains the substring رمز. Keep checking
+// every field for actual credential markers, including a separate رمز.
+// Check digit groups across bidi marks, non-joiners and Unicode dash separators.
+const separatedId=/(?:\p{N}[\s.()\p{Pd}\p{Cf}]*){9}/u;
+const hasSensitiveField=fields=>fields.some(value=>typeof value==='string'&&
+  (separatedId.test(value)||sensitive.test(value.replace(/(^|[^\p{L}\p{N}])قرمز(?=$|[^\p{L}\p{N}])/gu,'$1رنگ'))));
 const canStore=t=>!t.private&&!hasSensitiveField([t.q,t.content,t.asked,t.topic])&&
   !(t.parts||[]).some(p=>hasSensitiveField([p.title,p.equation,p.note]));
+export function mayShareTurn(t){return !!t&&canStore(t);}
 const cachedTerms=new WeakMap();
 function indexed(t){
   let data=cachedTerms.get(t);
-  if(!data||data.content!==t.content){
-    data={content:t.content,eligible:canStore(t),question:terms(t.q),answer:terms(t.content),pinned:pin.test(normalize(t.q))};
+  if(!data||data.content!==t.content||data.q!==t.q||data.private!==t.private||data.topic!==t.topic||data.asked!==t.asked||data.parts!==t.parts){
+    data={content:t.content,q:t.q,private:t.private,topic:t.topic,asked:t.asked,parts:t.parts,eligible:canStore(t),question:terms(t.q),answer:terms(t.content),pinned:pin.test(normalize(t.q))};
     cachedTerms.set(t,data);
   }
   return data;
@@ -49,6 +55,10 @@ function record(t,n,keys){
 }
 function parse(json){
   try{return JSON.parse(json);}catch{return null;}
+}
+// A local quote retains the privacy of its source, even when the quote alone looks harmless.
+function quotedTurn(t){
+  return {quote:t.asked||t.q,...(canStore(t)?{}:{private:true})};
 }
 function requestedMode(q){
   const s=normalize(q);
@@ -269,10 +279,22 @@ function noteText(s){
     .replace(/^(?:(?:یادته|یادت هست|یادت باشه|یادت بمونه|یادت میاد|به خاطر بسپار|قبلا|چی گفتم|گفتم|گفته بودم|بهت|که|نه|اشتباه گفتم|اصلاح می ?کنم|منظورم|سانا|داداش|راستی|خب|حالا|فقط|لطفا|بگو|می دونی|میدونی) )+/,'')
     .replace(/(?: (?:فقط|متن|متنی|بده|بنویس|هم|و|متنش|بگو|با صدا|یادت باشه|یادت بمونه|یادته|یادت هست|بهم بگو|به خاطر بسپار))+$/,'').trim();
 }
+// An implicit edit must be a short value, not a second proposition.
+// Explicit field names are handled by the ordinary backwards scan below.
+function isValueEdit(text){
+  const value=noteText(text).replace(/ (?:بود|است|هست|شد|باشه)$/,'');
+  if(!value||value.length>40||slots.some(re=>re.test(value)))return false;
+  if(!/^[\p{L}]+(?: [\p{L}]+){0,2}$/u.test(value))return false;
+  const topic=/^(?:جلسه|اندازه|درجه|تاریخ|زمان|مهلت|شروع|پایان|تحویل|ساعت|امروز|دیروز|فردا|پسفردا|روز|هفته|سال|تعداد|مبلغ|قیمت|شماره|آدرس|نشانی|مدت|وزن|قد|محل|مکان|قرار|بازی|عکس|فیلم|فرمول|کد|سوال|سؤال|شهر|چرا|چطور|چی|می|بود|نیست|است|شد|هست|نه|را|رو|از|به|برای|در|که|و|یا)$/;
+  return !value.split(' ').some(word=>topic.test(word));
+}
 function storedFact(turns,q){
   const text=noteText(q);
   const slot=slots.find(re=>re.test(text));
-  if(!slot||!/^(?:چی|چیه|چیه الان|چی بود|چی بوده|چی شد|چی گذاشتم|چی گفتم|چی هست|چیه یادته|چی بودش|کدومه|کدوم بود|چه بود)$/.test(text.replace(slot,'')))return null;
+  if(!slot)return null;
+  const suffix=text.replace(slot,'').replace(/^که (?:گفتم|گفته بودم) /,'');
+  const explicitRecall=/^(?:رو|را)$/.test(suffix)&&/(?:رو|را) (?:یادته|یادت هست)(?: |$)/.test(normalize(q));
+  if(!explicitRecall&&!/^(?:چی|چیه|چیه الان|چی بود|چی بوده|چی شد|چی گذاشتم|چی گفتم|چی گفته بودم|چی هست|چیه یادته|چی بودش|کدومه|کدوم بود|چه بود)$/.test(suffix))return null;
   for(let i=turns.length-1;i>=0;i--){
     const row=turns[i];
     if(row.kind==='recall'||!indexed(row).eligible)continue;
@@ -286,7 +308,7 @@ function storedFact(turns,q){
       const edit=turns[j],v=normalize(edit.q);
       if(!canStore(edit)||edit.kind==='recall'||edit.seq!==turns[j-1].seq+1||v.length>95||
         !/^(?:نه |اشتباه گفتم |اصلاح می ?کنم |منظورم )/.test(v)||/[؟?]/.test(edit.q)||
-        slots.some(re=>re.test(noteText(v)))||/فرمول|عکس|فیلم|بازی |چطور|چرا|چی بود/.test(v))break;
+        !isValueEdit(v))break;
       quote=v;
     }
     return {quote};
@@ -312,7 +334,7 @@ export function recall(turns,q,mode){
     const wanted=(turns.at(-1)?.seq||turns.length)+1-distance;
     const target=turns.find((t,i)=>(t.seq||i+1)===wanted);
     if(!target)return {ask:'پیامی با این فاصله توی گفت‌وگو پیدا نکردم.'};
-    return /جواب|پاسخ/.test(s)?{target}:{quote:target.asked||target.q};
+    return /جواب|پاسخ/.test(s)?{target}:quotedTurn(target);
   }
   const fact=storedFact(turns,q);
   if(fact)return fact;
@@ -325,7 +347,7 @@ export function recall(turns,q,mode){
     const index=first?0:replay?turns.length-1:Math.max(qi,ai);
     const target=replay?turns.at(-1):turns.find((t,i)=>(t.seq||i+1)===index+1);
     if(!target)return {ask:'اون نوبت رو توی این گفت‌وگو ندارم. موضوعش چی بود؟'};
-    if((qi>=0||first||replay)&&!mode.explanation&&!/جواب|پاسخ|حل کن/.test(s))return {quote:target.asked||target.q};
+    if((qi>=0||first||replay)&&!mode.explanation&&!/جواب|پاسخ|حل کن/.test(s))return quotedTurn(target);
     return {target};
   }
   const fi=ordinal(s,formulaName), isFormula=/(?:فرمول|رابطه|معادله)/.test(s);

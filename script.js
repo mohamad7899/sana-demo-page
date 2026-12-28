@@ -130,17 +130,21 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         return id;
     }
+    // URL fragments may carry private application state. Only report known page sections.
+    const usageSections=new Set(["dashboard","sana-conversation","sana-network-panel","system-status","weather-card","cms-about-section","home-cms-extra"]);
+    let usageBlocked=false;
     async function sanaSendUsageEvent(sectionKey) {
-        if (localStorage.getItem(SANA_ANALYTICS_CONSENT)!=="yes") return;
-        const payload={
-            device_id:sanaDeviceId(),
-            page_key:sanaPageKey(),
-            section_key:sectionKey ? String(sectionKey).slice(0,80) : null,
-            device_type:sanaDeviceType(),
-            os_name:sanaOSName(),
-            browser_name:sanaBrowserName()
-        };
+        if(usageBlocked)return;
         try {
+            if (localStorage.getItem(SANA_ANALYTICS_CONSENT)!=="yes") return;
+            const payload={
+                device_id:sanaDeviceId(),
+                page_key:sanaPageKey(),
+                section_key:usageSections.has(sectionKey)&&document.getElementById(sectionKey)?sectionKey:"page",
+                device_type:sanaDeviceType(),
+                os_name:sanaOSName(),
+                browser_name:sanaBrowserName()
+            };
             await fetch(SANA_ANALYTICS_URL+"/rest/v1/site_usage_events",{
                 method:"POST",
                 headers:{
@@ -153,7 +157,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 keepalive:true
             });
         } catch(error) {
-            console.warn("SanaDemo usage event was not sent:",error);
+            if(error?.name==="SecurityError"||error?.name==="QuotaExceededError")usageBlocked=true;
+            else console.warn("SanaDemo usage event was not sent.");
         }
     }
     function sanaShowAnalyticsConsent() {
@@ -162,12 +167,11 @@ document.addEventListener("DOMContentLoaded", function () {
         banner.id="sana-analytics-consent";
         banner.setAttribute("role","dialog");
         banner.setAttribute("aria-label","رضایت تحلیل استفاده از سایت");
-        banner.style.cssText="position:fixed;z-index:10000;bottom:16px;right:16px;left:16px;max-width:680px;margin:auto;padding:18px;border:1px solid rgba(32,217,237,.45);border-radius:16px;background:#10152e;color:#f4f7ff;box-shadow:0 12px 40px rgba(0,0,0,.4);font:14px/1.9 Tahoma,Arial,sans-serif";
+        // Both choices must sit above the floating specialist (99990) and below the emergency dialog.
+        banner.style.cssText="position:fixed;z-index:99991;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;bottom:16px;right:16px;left:16px;max-width:680px;margin:auto;padding:18px;border:1px solid rgba(32,217,237,.45);border-radius:16px;background:#10152e;color:#f4f7ff;box-shadow:0 12px 40px rgba(0,0,0,.4);font:14px/1.9 Tahoma,Arial,sans-serif";
         const text=document.createElement("p");
         const consentConfig=sanaCmsGet("home_consent");
         text.textContent=consentConfig?.text || "برای بهبود SanaDemo، می‌توانی اجازه بدهی نوع دستگاه، مرورگر و صفحاتی که در همین سایت بازدید می‌کنی به‌صورت مستعار ثبت شوند. IP، نام و اطلاعات شخصی جمع‌آوری نمی‌شود. این انتخاب اختیاری است.";
-        if(consentConfig?.button_text)accept.textContent=consentConfig.button_text;
-        if(consentConfig?.label)decline.textContent=consentConfig.label;
         const actions=document.createElement("div");
         actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
         const accept=document.createElement("button");
@@ -176,15 +180,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const decline=document.createElement("button");
         decline.type="button"; decline.textContent=consentConfig?.label || "موافق نیستم";
         decline.style.cssText="padding:9px 18px;border:1px solid #71809e;border-radius:9px;background:transparent;color:#f4f7ff;cursor:pointer";
-        accept.addEventListener("click",()=>{
-            localStorage.setItem(SANA_ANALYTICS_CONSENT,"yes");
+        function decide(choice){
+            try{localStorage.setItem(SANA_ANALYTICS_CONSENT,choice);}
+            catch{usageBlocked=true;}
             banner.remove();
-            sanaSendUsageEvent(location.hash.slice(1)||"page");
-        });
-        decline.addEventListener("click",()=>{
-            localStorage.setItem(SANA_ANALYTICS_CONSENT,"no");
-            banner.remove();
-        });
+            if(choice==="yes"&&!usageBlocked)sanaSendUsageEvent(location.hash.slice(1)||"page");
+        }
+        accept.addEventListener("click",()=>decide("yes"));
+        decline.addEventListener("click",()=>decide("no"));
         actions.append(accept,decline); banner.append(text,actions);
         document.body.appendChild(banner);
     }
@@ -198,21 +201,18 @@ document.addEventListener("DOMContentLoaded", function () {
             document.addEventListener("click",event=>{
                 const link=event.target.closest("a[href]");
                 if (!link) return;
-                const url=new URL(link.href,location.href);
-                if (url.origin!==location.origin) return;
-                const samePage=url.pathname===location.pathname;
-                const section=url.hash ? url.hash.slice(1) : link.id || null;
-                if (samePage && url.hash) sanaSendUsageEvent(section);
-                else if (!samePage) {
-                    // The next page records its own visit after consent.
-                }
+                if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||
+                    link.target==="_blank"||link.hasAttribute("download"))return;
+                // A changed fragment is counted by hashchange. A repeat has no hashchange.
+                let url;
+                try{url=new URL(link.getAttribute("href"),document.baseURI);}catch{return;}
+                if(url.hash&&url.href===location.href)sanaSendUsageEvent(url.hash.slice(1));
             },{passive:true});
             window.addEventListener("hashchange",()=>sanaSendUsageEvent(location.hash.slice(1)||"page"));
         } catch(error) {
             console.warn("SanaDemo analytics initialization skipped:",error);
         }
     }
-    sanaCmsReady.then(sanaInitUsageAnalytics);
 
     // =========================================
     // ADMIN-PUBLISHED PAGE COMPONENTS
@@ -378,6 +378,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }catch(error){console.warn("SanaDemo page components could not be loaded:",error);}
     }
     const sanaCmsReady=sanaLoadPublishedPageComponents();
+    sanaCmsReady.then(sanaInitUsageAnalytics);
 
     // =========================================
     // ADMIN-PUBLISHED SITE APPEARANCE
@@ -521,6 +522,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 reject(error);
             });
         });
+    }
+
+    // Embedded browsers may expose the API while denying device voices.
+    function sanaDeviceSpeech() {
+        try {
+            const synth = window.speechSynthesis;
+            return typeof synth?.getVoices === "function" && typeof synth.speak === "function" &&
+                typeof synth.cancel === "function" && typeof window.SpeechSynthesisUtterance === "function"
+                ? synth : null;
+        } catch { return null; }
+    }
+    function sanaDeviceVoices(synth) {
+        try {
+            const voices = synth?.getVoices();
+            return Array.isArray(voices) ? voices : [];
+        } catch { return []; }
     }
 
     const portrait = document.getElementById("sana-portrait");
@@ -739,39 +756,28 @@ document.addEventListener("DOMContentLoaded", function () {
     const navLinks = $(".nav-links");
 
     if (menuToggle && navLinks) {
-        menuToggle.addEventListener("click", function () {
-            const isOpen =
-                navLinks.classList.toggle("active");
-
-            menuToggle.setAttribute(
-                "aria-expanded",
-                String(isOpen)
-            );
+        const bar=menuToggle.closest(".navbar");
+        if(navLinks.id)menuToggle.setAttribute("aria-controls",navLinks.id);
+        function setMenu(open) {
+            navLinks.classList.toggle("active",open);
+            menuToggle.setAttribute("aria-expanded",String(open));
+            menuToggle.setAttribute("aria-label",open?"بستن منو":"باز کردن منو");
+        }
+        menuToggle.addEventListener("click",()=>{
+            setMenu(!navLinks.classList.contains("active"));
         });
-
-        navLinks.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", function () {
-                navLinks.classList.remove("active");
-
-                menuToggle.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            });
+        navLinks.querySelectorAll("a").forEach(link=>{
+            link.addEventListener("click",()=>setMenu(false));
         });
-
-        document.addEventListener("click", function (event) {
-            if (
-                !navLinks.contains(event.target) &&
-                !menuToggle.contains(event.target)
-            ) {
-                navLinks.classList.remove("active");
-
-                menuToggle.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            }
+        document.addEventListener("click",event=>{
+            if (bar?.classList.contains("sd-home-nav")&&bar.contains(event.target))return;
+            if (!navLinks.contains(event.target)&&!menuToggle.contains(event.target))setMenu(false);
+        });
+        document.addEventListener("keydown",event=>{
+            if (event.key!=="Escape"||!navLinks.classList.contains("active"))return;
+            const inMenu=navLinks.contains(document.activeElement);
+            setMenu(false);
+            if(inMenu)menuToggle.focus({preventScroll:true});
         });
     }
 
@@ -1863,17 +1869,16 @@ document.addEventListener("DOMContentLoaded", function () {
         let lastSpokenAt = 0;
         let voiceCache = [];
 
-        const speechSupported =
-            "speechSynthesis" in window &&
-            typeof window.SpeechSynthesisUtterance !== "undefined";
+        const deviceSpeech = sanaDeviceSpeech();
 
         function refreshVoices() {
-            if (speechSupported) voiceCache = window.speechSynthesis.getVoices() || [];
+            voiceCache = sanaDeviceVoices(deviceSpeech);
         }
 
-        if (speechSupported) {
+        if (deviceSpeech) {
             refreshVoices();
-            window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+            try { deviceSpeech.addEventListener?.("voiceschanged", refreshVoices); }
+            catch { /* Refresh on demand when subscriptions are unavailable. */ }
         } else {
             status.textContent = "این مرورگر از گفتار پشتیبانی نمی‌کند";
             testButton.disabled = true;
@@ -1905,7 +1910,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 current.textContent = "برای فعال شدن صدای آنلاین، سرویس سمت سرور باید پیکربندی شود.";
                 console.error("Sana Voice Guide:", error);
 
-                if (!speechSupported) return false;
+                if (!deviceSpeech) return false;
                 refreshVoices();
                 const faVoice = voiceCache.find(voice =>
                     /^fa([-_]|$)/i.test(voice.lang || "")

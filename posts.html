@@ -415,10 +415,30 @@
     const SUPABASE_PUBLIC_KEY =
       "sb_publishable_7ZXhYgrrVKNNh5VuOnF-zw_6rBYAwkj";
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLIC_KEY
-    );
+    let client;
+    const fields = "id, title, body, image_url, created_at";
+    async function readPublishedPosts() {
+      const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined;
+      if (typeof window.supabase?.createClient === "function") {
+        client ??= window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+        const query = client.from("posts").select(fields).eq("published", true)
+          .order("created_at", { ascending: false });
+        const {data, error} = await (signal && query.abortSignal ? query.abortSignal(signal) : query);
+        if (error) throw error;
+        return data;
+      }
+      // The same public read remains available when the external SDK is unavailable.
+      const url = new URL("/rest/v1/posts", SUPABASE_URL);
+      url.search = new URLSearchParams({select: fields.replaceAll(" ", ""), published: "eq.true", order: "created_at.desc"});
+      const response = await fetch(url, {
+        headers: {apikey: SUPABASE_PUBLIC_KEY, Accept: "application/json"},
+        credentials: "omit", referrerPolicy: "no-referrer", signal
+      });
+      if (!response.ok) throw new Error("posts unavailable");
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("invalid posts list");
+      return rows;
+    }
 
     const postsGrid = document.getElementById("posts-grid");
     const postsCount = document.getElementById("posts-count");
@@ -505,17 +525,12 @@
     }
 
     async function loadPosts() {
+      if (refreshButton.disabled) return;
       refreshButton.disabled = true;
       refreshButton.textContent = "در حال بروزرسانی...";
 
       try {
-        const { data, error } = await client
-          .from("posts")
-          .select("id, title, body, image_url, created_at")
-          .eq("published", true)
-          .order("created_at", { ascending: false });
-
-        if (error) throw error;
+        const data = await readPublishedPosts();
 
         postsGrid.replaceChildren();
 
@@ -539,7 +554,7 @@
         });
 
       } catch (error) {
-        console.error("Supabase error:", error);
+        console.warn("SanaDemo: published posts unavailable.");
 
         postsCount.textContent = "خطا در دریافت اطلاعات";
 
@@ -548,7 +563,6 @@
           "دریافت مطالب با مشکل مواجه شد. اتصال اینترنت و تنظیمات دسترسی Supabase را بررسی کن."
         );
 
-        console.error(error.message);
 
       } finally {
         refreshButton.disabled = false;
